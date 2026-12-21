@@ -1,0 +1,119 @@
+<main class="login-page">
+  <div class="login-shell club-card">
+    <!-- Brand -->
+    <section class="brand-panel">
+      <div class="brand-logo">
+        <img src="images/club-logo.png" alt="{{ clubName }} logo" width="72" height="72" />
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-club">{{ clubName }}</h1>
+        <p class="brand-system">{{ systemName }}</p>
+      </div>
+      <ul class="brand-modules">
+        @for (module of modules; track module.key) {
+          <li>{{ module.name }}</li>
+        }
+      </ul>
+    </section>
+
+    <!-- Form -->
+    <section class="form-panel" aria-labelledby="login-title">
+      <h2 id="login-title" class="h4 fw-semibold mb-1">Sign in</h2>
+      <p class="text-muted-club mb-4">Enter your username and password, then choose a module.</p>
+
+      @if (sessionExpired()) {
+        <div class="alert alert-warning py-2" role="status">Your session has expired. Sign in again.</div>
+      }
+      @if (errorMessage()) {
+        <div class="alert alert-danger py-2" role="alert">{{ errorMessage() }}</div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+        <!-- Username -->
+        <div class="mb-3">
+          <label for="userName" class="form-label">Username</label>
+          <input
+            id="userName"
+            type="text"
+            class="form-control"
+            formControlName="userName"
+            autocomplete="username"
+            autocapitalize="off"
+            spellcheck="false"
+            [class.is-invalid]="hasError('userName')"
+            [attr.aria-invalid]="hasError('userName')"
+            aria-describedby="userName-error"
+          />
+          @if (hasError('userName')) {
+            <div id="userName-error" class="invalid-feedback">Enter your username.</div>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-group has-validation">
+            <input
+              id="password"
+              class="form-control"
+              formControlName="password"
+              autocomplete="current-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              [class.is-invalid]="hasError('password')"
+              [attr.aria-invalid]="hasError('password')"
+              aria-describedby="password-error"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary password-toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              [attr.aria-pressed]="showPassword()"
+            >
+              @if (showPassword()) {
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a12.6 12.6 0 0 1-3.2 4.3M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>
+              } @else {
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              }
+            </button>
+            @if (hasError('password')) {
+              <div id="password-error" class="invalid-feedback">Enter your password.</div>
+            }
+          </div>
+        </div>
+
+        <!-- Module -->
+        <div class="mb-4">
+          <label for="module" class="form-label">Module</label>
+          <select
+            id="module"
+            class="form-select"
+            formControlName="module"
+            [class.is-invalid]="hasError('module')"
+            [attr.aria-invalid]="hasError('module')"
+            aria-describedby="module-error"
+          >
+            <option value="" disabled>Select a module</option>
+            @for (module of modules; track module.key) {
+              <option [value]="module.key">{{ module.name }}</option>
+            }
+          </select>
+          @if (hasError('module')) {
+            <div id="module-error" class="invalid-feedback">Select the module you want to open.</div>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="isSubmitting()" [attr.aria-busy]="isSubmitting()">
+          @if (isSubmitting()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Signing in…
+          } @else {
+            Sign in
+          }
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <p class="login-footer">© {{ year }} {{ clubName }}</p>
+</main>

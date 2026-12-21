@@ -1,0 +1,216 @@
+<div class="mb-4">
+  <h1 class="h3 mb-1">Sales Void</h1>
+  <p class="text-muted-club mb-0">Void lines of an invoice made today. A waiter with void permission must authorise.</p>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="find-heading">
+  <h2 id="find-heading" class="h5 mb-3">Invoice</h2>
+  <form [formGroup]="findForm" (ngSubmit)="find()" novalidate class="find-form">
+    <div class="flex-grow-1">
+      <label for="void-invoice" class="form-label">Invoice number</label>
+      <input
+        id="void-invoice"
+        type="text"
+        class="form-control"
+        formControlName="invoice"
+        maxlength="50"
+        autocomplete="off"
+        placeholder="S010000001"
+        [class.is-invalid]="findHasError()"
+        [attr.aria-invalid]="findHasError()"
+        aria-describedby="void-invoice-error"
+      />
+      @if (findHasError()) {
+        <div id="void-invoice-error" class="invalid-feedback">Enter the invoice number.</div>
+      }
+    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="isFinding()" [attr.aria-busy]="isFinding()">
+      @if (isFinding()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        Finding…
+      } @else {
+        Find
+      }
+    </button>
+  </form>
+  @if (findError()) {
+    <div class="alert alert-danger mt-3 mb-0" role="alert">{{ findError() }}</div>
+  }
+</section>
+
+@if (creditInvoice()) {
+  <div class="alert alert-success d-flex flex-wrap align-items-center justify-content-between gap-3" role="status">
+    <span>Invoice Voided Successfully. Credit note <strong>{{ creditInvoice() }}</strong> for {{ voidedInvoice() }}.</span>
+    <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="isPrinting()" [attr.aria-busy]="isPrinting()" (click)="print()">
+      @if (isPrinting()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        Printing…
+      } @else {
+        Print
+      }
+    </button>
+  </div>
+  @if (printMessage()) {
+    <p class="small mb-3" role="status">{{ printMessage() }}</p>
+  }
+  @if (printError()) {
+    <div class="alert alert-danger" role="alert">{{ printError() }}</div>
+  }
+}
+
+@if (invoice(); as data) {
+  <section class="club-card p-4" aria-labelledby="lines-heading">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+      <h2 id="lines-heading" class="h5 mb-0">{{ data.Invoice }}</h2>
+      <div class="text-muted-club">{{ data.MemberName }} · {{ data.CardMembership }}</div>
+    </div>
+
+    <div class="table-responsive mb-3">
+      <table class="table table-sm align-middle mb-0 void-table">
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Void</span></th>
+            <th scope="col">Item</th>
+            <th scope="col" class="text-end">Rate</th>
+            <th scope="col" class="text-end">Sold</th>
+            <th scope="col" class="text-end">Voided</th>
+            <th scope="col" class="text-end">Void qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of data.Lines; track $index; let i = $index) {
+            @let p = pick(i);
+            <tr [class.row-option]="!canPick(line)" [class.selected]="p?.checked">
+              <td>
+                @if (canPick(line)) {
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [id]="'void-line-' + i"
+                    [checked]="p?.checked"
+                    (change)="toggle(i, line)"
+                  />
+                }
+              </td>
+              <td>
+                @if (canPick(line)) {
+                  <label [for]="'void-line-' + i" class="mb-0">{{ line.ItemName }}</label>
+                } @else {
+                  {{ line.ItemName }} <span class="small">(follows its item)</span>
+                }
+              </td>
+              <td class="text-end">{{ line.Rpu | number: '1.2-2' }}</td>
+              <td class="text-end">{{ line.SQty | number: '1.0-2' }}</td>
+              <td class="text-end">{{ line.RQty | number: '1.0-2' }}</td>
+              <td class="text-end">
+                @if (p?.checked) {
+                  @let qtyMessage = qtyError(i, line);
+                  <input
+                    type="number"
+                    class="form-control form-control-sm qty-input ms-auto"
+                    [id]="'void-qty-' + i"
+                    min="1"
+                    [max]="line.SQty"
+                    inputmode="numeric"
+                    [value]="p?.qty"
+                    [class.is-invalid]="!!qtyMessage"
+                    [attr.aria-invalid]="!!qtyMessage"
+                    [attr.aria-describedby]="'void-qty-error-' + i"
+                    [attr.aria-label]="'Void quantity of ' + line.ItemName"
+                    (change)="setQty(i, $event)"
+                  />
+                  @if (qtyMessage) {
+                    <div [id]="'void-qty-error-' + i" class="invalid-feedback">{{ qtyMessage }}</div>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="void-reason" class="form-label">Void reason</label>
+        <select
+          id="void-reason"
+          class="form-select"
+          [formControl]="reason"
+          [class.is-invalid]="reasonHasError()"
+          [attr.aria-invalid]="reasonHasError()"
+          aria-describedby="void-reason-error"
+        >
+          <option value="">Select a reason</option>
+          @for (r of data.Reasons; track r.Id) {
+            <option [value]="r.Reason">{{ r.Reason }}</option>
+          }
+        </select>
+        @if (reasonHasError()) {
+          <div id="void-reason-error" class="invalid-feedback">Select Void Reason</div>
+        }
+      </div>
+      <div class="col-md-6 text-md-end align-self-start mt-md-5">
+        <button type="button" class="btn btn-danger" (click)="startVoid()">Void selected</button>
+      </div>
+    </div>
+
+    @if (voidError()) {
+      <div class="alert alert-danger mt-3 mb-0" role="alert">{{ voidError() }}</div>
+    }
+  </section>
+}
+
+<app-fo-dialog title="Authorise void" size="sm" [open]="authOpen()" [closable]="!isVoiding()" (closed)="authOpen.set(false)">
+  <p class="text-muted-club">A waiter with void permission signs in to authorise.</p>
+  <form id="void-auth-form" [formGroup]="authForm" (ngSubmit)="authorise()" novalidate>
+    <div class="mb-3">
+      <label for="auth-user" class="form-label">Username</label>
+      <input
+        id="auth-user"
+        type="text"
+        class="form-control"
+        formControlName="userName"
+        maxlength="50"
+        autocomplete="off"
+        [class.is-invalid]="authHasError('userName')"
+        [attr.aria-invalid]="authHasError('userName')"
+        aria-describedby="auth-user-error"
+      />
+      @if (authHasError('userName')) {
+        <div id="auth-user-error" class="invalid-feedback">Enter the username.</div>
+      }
+    </div>
+    <div>
+      <label for="auth-password" class="form-label">Password</label>
+      <input
+        id="auth-password"
+        type="password"
+        class="form-control"
+        formControlName="password"
+        maxlength="100"
+        autocomplete="off"
+        [class.is-invalid]="authHasError('password')"
+        [attr.aria-invalid]="authHasError('password')"
+        aria-describedby="auth-password-error"
+      />
+      @if (authHasError('password')) {
+        <div id="auth-password-error" class="invalid-feedback">Enter the password.</div>
+      }
+    </div>
+  </form>
+  @if (authError()) {
+    <div class="alert alert-danger mt-3 mb-0" role="alert">{{ authError() }}</div>
+  }
+  <div dialogFooter>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="isVoiding()" (click)="authOpen.set(false)">Cancel</button>
+    <button type="submit" form="void-auth-form" class="btn btn-danger" [disabled]="isVoiding()" [attr.aria-busy]="isVoiding()">
+      @if (isVoiding()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        Voiding…
+      } @else {
+        Void
+      }
+    </button>
+  </div>
+</app-fo-dialog>

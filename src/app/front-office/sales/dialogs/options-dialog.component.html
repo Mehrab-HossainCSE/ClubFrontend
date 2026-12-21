@@ -1,0 +1,61 @@
+<app-fo-dialog [title]="'Options for ' + itemName()" size="lg" [open]="open()" (closed)="closed.emit()">
+  @for (section of sections(); track section.group.GroupName) {
+    <fieldset class="option-group">
+      <legend class="h6 mb-1">{{ section.index + 1 }}. {{ section.group.GroupName }}</legend>
+      <p class="small text-muted-club mb-2">
+        @if (section.group.MinOption === 1) {
+          Choose at least 1 and up to {{ section.group.MaxOption }}.
+        } @else {
+          Optional, up to {{ section.group.MaxOption }}.
+        }
+        Chosen: {{ groupTotal(section.group.GroupName) }}
+      </p>
+      <ul class="choice-list">
+        @for (option of section.choices; track option.OptionsId) {
+          @let count = qty(section.group.GroupName, option.OptionsId);
+          <li class="choice" [class.chosen]="count > 0">
+            <label class="form-check mb-0 flex-grow-1">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                [checked]="count > 0"
+                (change)="toggle(section.group.GroupName, option)"
+              />
+              <span class="form-check-label">{{ option.OptionsName }}</span>
+              <span class="small text-muted-club ms-2">{{ price(option) | number: '1.2-2' }}</span>
+            </label>
+            <div class="qty-stepper" role="group" [attr.aria-label]="'Quantity of ' + option.OptionsName">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                [disabled]="count <= 1"
+                [attr.aria-label]="'Less ' + option.OptionsName"
+                (click)="step(section.group.GroupName, option, -1)"
+              >
+                −
+              </button>
+              <span class="qty-value" aria-live="polite">{{ count }}</span>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                [attr.aria-label]="'More ' + option.OptionsName"
+                (click)="step(section.group.GroupName, option, 1)"
+              >
+                +
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    </fieldset>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger text-pre-line mb-0" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <div dialogFooter>
+    <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Close</button>
+    <button type="button" class="btn btn-primary" (click)="finish()">Finish</button>
+  </div>
+</app-fo-dialog>

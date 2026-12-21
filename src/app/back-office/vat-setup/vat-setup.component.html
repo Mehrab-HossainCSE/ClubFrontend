@@ -1,0 +1,59 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">VAT Setup</h1>
+</div>
+
+<section class="club-card p-4" aria-labelledby="vat-heading">
+  <h2 id="vat-heading" class="h5 mb-3">VAT</h2>
+
+  @if (isLoading()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading VAT percent…
+    </div>
+  } @else if (loadError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-md-4">
+          <label for="vat-percent" class="form-label">VAT percent</label>
+          <div class="input-group has-validation">
+            <input
+              id="vat-percent"
+              type="text"
+              inputmode="decimal"
+              class="form-control"
+              formControlName="VatPercent"
+              maxlength="8"
+              autocomplete="off"
+              [class.is-invalid]="hasError()"
+              [attr.aria-invalid]="hasError()"
+              aria-describedby="vat-percent-unit vat-percent-error"
+            />
+            <span id="vat-percent-unit" class="input-group-text">%</span>
+            @if (hasError()) {
+              <div id="vat-percent-error" class="invalid-feedback">{{ vatMessage() }}</div>
+            }
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
+        @if (isSaving()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          Saving…
+        } @else {
+          Save
+        }
+      </button>
+    </form>
+    @if (message()) {
+      <div class="alert alert-success mt-3 mb-0" role="status">{{ message() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ error() }}</div>
+    }
+  }
+</section>

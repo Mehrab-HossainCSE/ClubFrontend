@@ -1,0 +1,29 @@
+<app-fo-dialog title="Member PIN" size="sm" [open]="open()" (closed)="closed.emit()">
+  <p class="text-muted-club">{{ memberName() }}, enter your PIN to confirm the order.</p>
+  <form id="pin-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <label for="member-pin" class="form-label">PIN</label>
+    <input
+      id="member-pin"
+      type="password"
+      class="form-control form-control-lg mb-1"
+      formControlName="pin"
+      inputmode="numeric"
+      autocomplete="off"
+      maxlength="50"
+      [class.is-invalid]="hasError()"
+      [attr.aria-invalid]="hasError()"
+      aria-describedby="member-pin-error"
+    />
+    @if (hasError()) {
+      <div id="member-pin-error" class="invalid-feedback">{{ serverError() || 'Enter the member PIN.' }}</div>
+    }
+    <div class="form-check mt-3">
+      <input id="invoice-print" type="checkbox" class="form-check-input" formControlName="printInvoice" />
+      <label for="invoice-print" class="form-check-label">Invoice Print</label>
+    </div>
+  </form>
+  <div dialogFooter>
+    <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Cancel</button>
+    <button type="submit" form="pin-form" class="btn btn-primary">OK</button>
+  </div>
+</app-fo-dialog>

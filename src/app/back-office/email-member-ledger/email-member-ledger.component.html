@@ -1,0 +1,196 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Email Member Ledger</h1>
+</div>
+
+@if (isLoading()) {
+  <section class="club-card p-4 mb-3" aria-label="Loading">
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading members…
+    </div>
+  </section>
+} @else if (loadError()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 text-pre-line" role="alert">
+    <span>{{ loadError() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+    <section class="club-card p-4 mb-3" aria-labelledby="ledger-email-filter-heading">
+      <h2 id="ledger-email-filter-heading" class="h5 mb-3">Filters</h2>
+
+      <fieldset class="mb-3">
+        <legend class="form-label fs-6 mb-2">Report type</legend>
+        <div class="d-flex flex-wrap gap-3">
+          @for (type of types; track type.value) {
+            <div class="form-check">
+              <input class="form-check-input" type="radio" id="ledger-email-type-{{ type.value }}" formControlName="Type" [value]="type.value" />
+              <label class="form-check-label" for="ledger-email-type-{{ type.value }}">{{ type.label }}</label>
+            </div>
+          }
+        </div>
+      </fieldset>
+
+      <div class="row g-3 align-items-start">
+        <div class="col-sm-6 col-lg-3">
+          <label for="ledger-email-find" class="form-label">Find member</label>
+          <input
+            id="ledger-email-find"
+            type="search"
+            class="form-control"
+            formControlName="MemberSearch"
+            maxlength="50"
+            autocomplete="off"
+            placeholder="Name, card or membership no"
+            aria-describedby="ledger-email-find-hint"
+            (keydown.enter)="findExact($event)"
+          />
+          <div id="ledger-email-find-hint" class="form-text">
+            @if (memberMatches().total > memberMatches().shown.length) {
+              Showing {{ memberMatches().shown.length }} of {{ memberMatches().total }} members. Type to narrow the list.
+            } @else {
+              {{ memberMatches().total }} {{ memberMatches().total === 1 ? 'member' : 'members' }}
+            }
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="ledger-email-member" class="form-label">Member</label>
+          <select
+            id="ledger-email-member"
+            class="form-select"
+            formControlName="MemberId"
+            [class.is-invalid]="fieldError('MemberId')"
+            [attr.aria-invalid]="!!fieldError('MemberId')"
+            aria-describedby="ledger-email-member-error"
+          >
+            <option value="" disabled>Select</option>
+            @for (member of memberMatches().shown; track member.PrvCusId) {
+              <option [ngValue]="member.PrvCusId">{{ memberLabel(member) }}</option>
+            }
+          </select>
+          @if (fieldError('MemberId'); as message) {
+            <div id="ledger-email-member-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label for="ledger-email-from" class="form-label">Date from</label>
+          <input
+            id="ledger-email-from"
+            type="date"
+            class="form-control"
+            formControlName="FromDate"
+            [class.is-invalid]="fieldError('FromDate')"
+            [attr.aria-invalid]="!!fieldError('FromDate')"
+            aria-describedby="ledger-email-from-error"
+          />
+          @if (fieldError('FromDate'); as message) {
+            <div id="ledger-email-from-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label for="ledger-email-to" class="form-label">Date to</label>
+          <input
+            id="ledger-email-to"
+            type="date"
+            class="form-control"
+            formControlName="ToDate"
+            [class.is-invalid]="fieldError('ToDate')"
+            [attr.aria-invalid]="!!fieldError('ToDate')"
+            aria-describedby="ledger-email-to-error"
+          />
+          @if (fieldError('ToDate'); as message) {
+            <div id="ledger-email-to-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <!-- Keeps the button level with the inputs while messages show under them. -->
+          <span class="form-label d-none d-lg-inline-block" aria-hidden="true">&nbsp;</span>
+          <button type="submit" class="btn btn-primary w-100" [disabled]="view.isGenerating()" [attr.aria-busy]="view.isGenerating()">
+            @if (view.isGenerating()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Generating…
+            } @else {
+              Generate
+            }
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="club-card p-4 mb-3" aria-labelledby="ledger-email-mail-heading">
+      <h2 id="ledger-email-mail-heading" class="h5 mb-3">E-mail</h2>
+
+      @if (!lookups()?.IsEmailReady) {
+        <div class="alert alert-warning" role="status">E-mail is not set up on the server yet, so reports can be viewed but not sent.</div>
+      }
+
+      <div class="row g-3">
+        <div class="col-lg-5">
+          <div class="mb-3">
+            <label for="ledger-email-address" class="form-label">To</label>
+            <input
+              id="ledger-email-address"
+              type="text"
+              class="form-control"
+              [class.text-danger]="recipient()?.Problem"
+              [value]="recipientText()"
+              readonly
+            />
+          </div>
+          <div>
+            <label for="ledger-email-subject" class="form-label">Subject</label>
+            <input
+              id="ledger-email-subject"
+              type="text"
+              class="form-control"
+              formControlName="Subject"
+              [maxlength]="subjectMax"
+              autocomplete="off"
+              [class.is-invalid]="fieldError('Subject')"
+              [attr.aria-invalid]="!!fieldError('Subject')"
+              aria-describedby="ledger-email-subject-error"
+              (keydown.enter)="$event.preventDefault()"
+            />
+            @if (fieldError('Subject'); as message) {
+              <div id="ledger-email-subject-error" class="invalid-feedback">{{ message }}</div>
+            }
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <label for="ledger-email-body" class="form-label">Message</label>
+          <textarea
+            id="ledger-email-body"
+            class="form-control"
+            rows="5"
+            formControlName="Body"
+            [maxlength]="bodyMax"
+            [class.is-invalid]="fieldError('Body')"
+            [attr.aria-invalid]="!!fieldError('Body')"
+            aria-describedby="ledger-email-body-error"
+          ></textarea>
+          @if (fieldError('Body'); as message) {
+            <div id="ledger-email-body-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary mt-3" [disabled]="isSending() || !canSend()" [attr.aria-busy]="isSending()" (click)="send()">
+        @if (isSending()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          Sending…
+        } @else {
+          Send e-mail
+        }
+      </button>
+
+      @if (mailMessage()) {
+        <div class="alert alert-success mt-3 mb-0" role="status">{{ mailMessage() }}</div>
+      }
+      @if (mailError()) {
+        <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ mailError() }}</div>
+      }
+    </section>
+  </form>
+}
+
+<app-paged-report #view />

@@ -1,0 +1,200 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Table Setup</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New Table</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="table-list-heading"
+    [appGrid]="visibleTables()"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="table-list-heading" class="h5 mb-0">
+        Tables
+        @if (areas().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length }}</span>
+        }
+      </h2>
+      @if (areas().length > 0) {
+        <div class="bo-grid-tools">
+          <span class="small text-muted-club" aria-live="polite">{{ visibleChairs() }} chairs</span>
+          <div class="d-flex align-items-center gap-2">
+            <label for="table-area-filter" class="form-label mb-0 small text-muted-club">Area</label>
+            <select id="table-area-filter" class="form-select form-select-sm w-auto" [value]="areaFilter()" (change)="showArea($any($event.target).value)">
+              @for (a of areas(); track a.Id) {
+                <option [value]="a.Id" [selected]="a.Id === areaFilter()">{{ a.Name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && tables().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading tables…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (areas().length === 0) {
+      <p class="text-muted-club mb-0">Add an area in Area Setup first.</p>
+    } @else if (visibleTables().length === 0) {
+      <p class="text-muted-club mb-0">No tables in this area yet.</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Tables">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="Id">ID</th>
+              <th scope="col" appSort="Name">Table name</th>
+              <th scope="col" class="text-end" appSort="NoOfChair">Chairs</th>
+              <th scope="col" class="text-end" appSort="BookedChairs">Booked now</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of grid.rows(); track t.Id) {
+              <tr [class.table-active]="editing()?.Id === t.Id">
+                <td class="text-muted-club" data-label="ID">{{ t.Id }}</td>
+                <td class="fw-semibold" data-label="Table name">{{ t.Name || '—' }}</td>
+                <td class="text-end" data-label="Chairs">{{ t.NoOfChair }}</td>
+                <td class="text-end" data-label="Booked now">{{ t.BookedChairs || '—' }}</td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + t.Name" (click)="edit(t)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="table-form-heading"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving() || isDeleting()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="table-form-heading" class="h5 mb-0">
+    @if (editing(); as t) {
+      Edit Table {{ t.Id }}
+    } @else {
+      New Table
+    }
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="mb-3">
+      <label for="table-area" class="form-label">Area</label>
+      <select
+        id="table-area"
+        class="form-select"
+        formControlName="AreaId"
+        [class.is-invalid]="hasError('AreaId')"
+        [attr.aria-invalid]="hasError('AreaId')"
+        aria-describedby="table-area-error"
+      >
+        <option [ngValue]="null" disabled>Select the area</option>
+        @for (a of areas(); track a.Id) {
+          <option [ngValue]="a.Id">{{ a.Name }}</option>
+        }
+      </select>
+      @if (hasError('AreaId')) {
+        <div id="table-area-error" class="invalid-feedback">{{ errorMessage('AreaId') }}</div>
+      }
+    </div>
+    <div class="mb-3">
+      <label for="table-name" class="form-label">Table name</label>
+      <input
+        #nameInput
+        id="table-name"
+        type="text"
+        class="form-control"
+        formControlName="Name"
+        [maxlength]="nameMax"
+        autocomplete="off"
+        placeholder="e.g. Table 12"
+        [class.is-invalid]="hasError('Name')"
+        [attr.aria-invalid]="hasError('Name')"
+        aria-describedby="table-name-error"
+      />
+      @if (hasError('Name')) {
+        <div id="table-name-error" class="invalid-feedback">{{ errorMessage('Name') }}</div>
+      }
+    </div>
+    <div class="mb-3">
+      <label for="table-chairs" class="form-label">Number of chairs</label>
+      <input
+        id="table-chairs"
+        type="number"
+        inputmode="numeric"
+        class="form-control"
+        formControlName="NoOfChair"
+        [min]="chairsMin"
+        [max]="chairsMax"
+        step="1"
+        [class.is-invalid]="hasError('NoOfChair')"
+        [attr.aria-invalid]="hasError('NoOfChair')"
+        aria-describedby="table-chairs-error table-chairs-note"
+      />
+      @if (hasError('NoOfChair')) {
+        <div id="table-chairs-error" class="invalid-feedback">{{ errorMessage('NoOfChair') }}</div>
+      }
+      @if (bookedChairs() > 0) {
+        <div id="table-chairs-note" class="form-text">
+          {{ bookedChairs() }} chair{{ bookedChairs() === 1 ? ' is' : 's are' }} booked right now, so the number of chairs can't change.
+        </div>
+      }
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving() || isDeleting()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editing()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="drawer.cancel()">Cancel</button>
+        @if (editing()) {
+          @if (canDelete()) {
+            <button
+              type="button"
+              class="btn btn-outline-danger ms-auto"
+              [disabled]="isSaving() || isDeleting() || bookedChairs() > 0"
+              [attr.aria-busy]="isDeleting()"
+              (click)="delete()"
+            >
+              @if (isDeleting()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Deleting…
+              } @else {
+                Delete
+              }
+            </button>
+          }
+        }
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

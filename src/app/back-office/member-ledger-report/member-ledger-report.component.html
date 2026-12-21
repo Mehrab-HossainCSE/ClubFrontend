@@ -1,0 +1,26 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Member Ledger Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3">
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-4"><label class="form-label">Member</label><select class="form-select" [ngModel]="customerId()" (ngModelChange)="customerId.set($event)"><option value="ALL">ALL</option>@for (member of members(); track member.PrvCusID) { <option [value]="member.PrvCusID">{{ member.CusName }}@if (member.MembershipNO) { · {{ member.MembershipNO }}}</option> }</select></div>
+    <div class="col-lg-2"><label class="form-label">Card no.</label><input class="form-control" [ngModel]="cardNo()" (ngModelChange)="cardNo.set($event)" /></div>
+    <div class="col-lg-2"><label class="form-label">Start date</label><input class="form-control" type="date" [ngModel]="fromDate()" (ngModelChange)="fromDate.set($event)" /></div>
+    <div class="col-lg-2"><label class="form-label">End date</label><input class="form-control" type="date" [ngModel]="toDate()" (ngModelChange)="toDate.set($event)" /></div>
+    <div class="col-lg-2"><button class="btn btn-primary w-100" type="button" (click)="generate()">Generate</button></div>
+  </div>
+  @if (error()) { <p class="text-danger mt-3 mb-0">{{ error() }}</p> }
+</section>
+@if (report(); as data) {
+  <app-report-sheet title="Member Ledger Report" [company]="data.Company" [generatedAt]="data.GeneratedAt" [generatedBy]="data.GeneratedBy" orientation="landscape">
+    @if (data.Rows.length === 0) { <p class="mb-0">No data found.</p> } @else {
+      @let first = data.Rows[0];
+      <div class="mb-3"><strong>{{ first.Title }} {{ first.CusName }}</strong><br />Membership no.: {{ first.MembershipNO }} · Card no.: {{ first.CardNo }} · Phone: {{ first.Phone }}</div>
+      <div class="table-responsive"><table class="report-table"><thead><tr><th>#</th><th>Date</th><th>Transaction</th><th>Top up / Ref</th><th>Payment</th><th>Notes</th><th class="text-end">Debit / credit</th><th class="text-end">Balance</th></tr></thead><tbody>
+        @for (row of visible(); track row.CustomerLedgerID; let i = $index) { <tr><td>{{ (page() - 1) * 25 + i + 1 }}</td><td>{{ row.Dates | date:'dd MMM yyyy' }}</td><td>{{ row.Description }}</td><td>{{ row.TOPUPID }}</td><td>{{ row.PayType }}@if (row.BankCreditCardName) { · {{ row.BankCreditCardName }} }@if (row.ChequeCardNo) { · {{ row.ChequeCardNo }} }</td><td>{{ row.Notes }}</td><td class="text-end">{{ row.Amount2 ?? row.Amount | number:'1.2-2' }}</td><td class="text-end">{{ row.Balance | number:'1.2-2' }}</td></tr> }
+      </tbody></table></div>
+      <nav class="d-flex align-items-center justify-content-between mt-3 no-print" aria-label="Report pages"><span>Page {{ page() }} of {{ pages() }} · {{ data.Rows.length }} transactions</span><div class="btn-group"><button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="page() <= 1" (click)="setPage(page() - 1)">Previous</button>@for (p of pageNumbers(); track p) { <button class="btn btn-sm" [class.btn-primary]="page() === p" [class.btn-outline-secondary]="page() !== p" (click)="setPage(p)">{{ p }}</button> }<button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="page() >= pages()" (click)="setPage(page() + 1)">Next</button></div></nav>
+    }
+  </app-report-sheet>
+}

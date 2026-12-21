@@ -1,0 +1,84 @@
+<div class="mb-4">
+  <h1 class="h3 mb-1">Back Office Dashboard</h1>
+  <p class="text-muted-club mb-0">Welcome, {{ user()?.UserName }}.</p>
+</div>
+
+@if (isLoading()) {
+  <div class="club-card p-4 d-flex align-items-center gap-2" role="status">
+    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+    Loading dashboard…
+  </div>
+} @else if (errorMessage()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3" role="alert">
+    <span>{{ errorMessage() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+  </div>
+} @else if (info(); as info) {
+  <div class="row g-3">
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Signed in as</div>
+        <div class="fs-5 fw-semibold">{{ info.UserName }}</div>
+        <div class="small text-muted-club">ID: {{ info.UserId }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Module</div>
+        <div class="fs-5 fw-semibold">Back Office</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Server date</div>
+        <div class="fs-5 fw-semibold">{{ info.ServerDate | date: 'mediumDate' }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Session ends</div>
+        <div class="fs-5 fw-semibold">{{ user()?.ExpiresAt | date: 'shortTime' }}</div>
+      </div>
+    </div>
+  </div>
+
+  @if (topupRoute() || dayCloseRoute()) {
+    <nav class="row g-3 mt-0" aria-label="Shortcuts">
+      @if (topupRoute(); as route) {
+        <div class="col-6 col-md-4 col-xl-2">
+          <a class="club-card dashboard-tile p-3 h-100" [routerLink]="route">
+            <span class="dashboard-tile-icon dashboard-tile-icon-topup" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 12V5h16v7" />
+                <rect x="10" y="12" width="28" height="32" rx="4" />
+                <rect x="15" y="17" width="18" height="8" rx="1.5" />
+                <path d="M17 31h2M23 31h2M29 31h2M17 37h2M23 37h2M29 37h2" />
+              </svg>
+            </span>
+            <span class="fw-semibold">Topup</span>
+          </a>
+        </div>
+      }
+      @if (dayCloseRoute(); as route) {
+        <div class="col-6 col-md-4 col-xl-2">
+          <a class="club-card dashboard-tile p-3 h-100" [routerLink]="route">
+            <span class="dashboard-tile-icon dashboard-tile-icon-day-close" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="24" cy="26" r="15" />
+                <path d="M24 18v8l5 4" />
+                <path d="M6 13a7 7 0 0 1 9-7M42 13a7 7 0 0 0-9-7" />
+                <path d="M13 38l-4 5M35 38l4 5" />
+              </svg>
+            </span>
+            <span class="fw-semibold">Day Close</span>
+          </a>
+        </div>
+      }
+    </nav>
+  }
+
+  <div class="club-card p-4 mt-4 text-center">
+    <h2 class="h5 mb-1">Back Office pages</h2>
+    <p class="text-muted-club mb-0">The pages you may open are in the menu. Ask an administrator if a page you need is missing.</p>
+  </div>
+}

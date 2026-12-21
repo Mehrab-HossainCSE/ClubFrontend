@@ -1,0 +1,43 @@
+.kd-column {
+  background: var(--club-surface);
+  border: 1px solid var(--club-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.kd-column-title {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--club-sage-dark);
+}
+
+.kd-card {
+  background: var(--club-bg);
+  border: 1px solid var(--club-border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  box-shadow: var(--club-shadow-sm);
+}
+
+/* New orders stand out, like the legacy beige cards. */
+.kd-card-new {
+  border-left: 4px solid var(--club-champagne);
+}
+
+.kd-kot {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--club-text);
+}
+
+.kd-items td {
+  background: transparent;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+}
+
+.kd-voided td {
+  text-decoration: line-through;
+  color: var(--club-muted);
+}

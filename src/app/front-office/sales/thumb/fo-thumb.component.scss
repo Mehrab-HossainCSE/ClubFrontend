@@ -1,0 +1,38 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+.fo-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--bs-border-radius);
+  object-fit: cover;
+  animation: fo-pop 0.25s ease-out both;
+}
+
+.fo-thumb-sm {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.875rem;
+}
+
+.fo-thumb-md {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 1.25rem;
+}
+
+.fo-thumb-initials {
+  background: var(--club-champagne);
+  color: var(--club-text);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fo-thumb {
+    animation: none;
+  }
+}

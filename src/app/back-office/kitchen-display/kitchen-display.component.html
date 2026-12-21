@@ -1,0 +1,196 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <h1 class="h3 mb-0">
+    Kitchen Display
+    @if (data()?.KitchenName && !data()?.CanChooseKitchen) {
+      <span class="text-muted-club fs-5 fw-normal">— {{ data()!.KitchenName }}</span>
+    }
+  </h1>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    @if (data()?.CanChooseKitchen) {
+      <label for="kd-kitchen" class="visually-hidden">Kitchen</label>
+      <select id="kd-kitchen" class="form-select form-select-sm w-auto" [value]="kitchenId() ?? ''" (change)="chooseKitchen($any($event.target).value)">
+        <option value="">Select a kitchen</option>
+        @for (k of data()!.Kitchens; track k.Id) {
+          <option [value]="k.Id" [selected]="k.Id === kitchenId()">{{ k.Name }}</option>
+        }
+      </select>
+    }
+    @if (data()?.LoadedAt; as at) {
+      <span class="small text-muted-club">Updated {{ at | date: 'h:mm:ss a' }}</span>
+    }
+    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isLoading()" (click)="load()">Refresh</button>
+  </div>
+</div>
+
+@if (message()) {
+  <div class="alert alert-success py-2" role="status">{{ message() }}</div>
+}
+@if (error()) {
+  <div class="alert alert-danger py-2 text-pre-line" role="alert">{{ error() }}</div>
+}
+@if (refreshError()) {
+  <div class="alert alert-warning py-2" role="status">Couldn't refresh: {{ refreshError() }} Showing the last orders loaded.</div>
+}
+
+@if (isLoading() && !data()) {
+  <div class="d-flex align-items-center gap-2" role="status">
+    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+    Loading orders…
+  </div>
+} @else if (loadError()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 text-pre-line" role="alert">
+    <span>{{ loadError() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+  </div>
+} @else if (data(); as d) {
+  @if (!d.KitchenId) {
+    <p class="text-muted-club">Select a kitchen to see its orders.</p>
+  } @else {
+    <div class="row g-3">
+      @for (col of columns; track col.status) {
+        @let list = byStatus()[col.status];
+        <section class="col-lg-4" [attr.aria-labelledby]="'kd-col-' + col.status">
+          <div class="kd-column h-100">
+            <h2 class="h6 kd-column-title mb-3" [id]="'kd-col-' + col.status">
+              {{ col.title }} <span class="badge rounded-pill text-bg-light ms-1">{{ list.length }}</span>
+            </h2>
+            @if (list.length === 0) {
+              <p class="small text-muted-club mb-0">No orders.</p>
+            }
+            @for (o of list; track o.Kot) {
+              <article class="kd-card mb-3" [class.kd-card-new]="col.status === 'NEW'" [attr.aria-label]="'KOT ' + o.KotNumber">
+                <header class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <div>
+                    <div class="kd-kot">#{{ o.KotNumber }}</div>
+                    <div class="small text-muted-club">{{ o.Area }} {{ o.TableNo }}</div>
+                  </div>
+                  <div class="text-end small text-muted-club">
+                    @if (o.SaleDate) {
+                      <div>{{ o.SaleDate | date: 'd MMM, h:mm a' }}</div>
+                    }
+                    @if (o.ServeDate) {
+                      <div>Serve {{ o.ServeDate | date: 'h:mm a' }}</div>
+                    }
+                  </div>
+                </header>
+                <div class="small mb-2">
+                  @if (o.MembershipNo || o.MemberName) {
+                    <div class="fw-semibold">{{ o.MembershipNo }}{{ o.MemberName ? ' (' + o.MemberName + ')' : '' }}</div>
+                  }
+                  <div class="text-muted-club">{{ o.ServiceName }}{{ o.OrderFrom ? ' · ' + o.OrderFrom : '' }}</div>
+                </div>
+                <table class="table table-sm mb-2 kd-items">
+                  <thead class="visually-hidden">
+                    <tr><th scope="col">Item</th><th scope="col">Qty</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (i of o.Items; track $index) {
+                      <tr [class.kd-voided]="i.IsVoided">
+                        <td [class.ps-3]="i.IsExtra">{{ extraName(i.ItemName, i.IsExtra) }}</td>
+                        <td class="text-end fw-semibold">
+                          @if (i.IsVoided) {
+                            <span class="visually-hidden">voided</span>
+                          } @else if (i.Qty > 0) {
+                            {{ i.Qty | number: '1.0-2' }}
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                <button
+                  type="button"
+                  class="btn btn-primary w-100"
+                  [disabled]="!!busyKot()"
+                  [attr.aria-busy]="busyKot() === o.Kot"
+                  (click)="advance(o)"
+                >
+                  @if (busyKot() === o.Kot) {
+                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  }
+                  {{ col.action }}
+                </button>
+                @if (col.status === 'NEW') {
+                  <div class="d-flex gap-2 mt-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" [disabled]="!!busyKot()" (click)="openVoid(o, false)">Modify</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm flex-fill" [disabled]="!!busyKot()" (click)="openVoid(o, true)">Reject</button>
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+}
+
+@let dlg = dialog();
+<app-fo-dialog
+  [title]="dlg ? (dlg.isReject ? 'Reject KOT #' : 'Modify KOT #') + dlg.order.KotNumber : ''"
+  [open]="!!dlg"
+  [closable]="!dlg?.isSaving"
+  (closed)="closeVoid()"
+>
+  @if (dlg) {
+    @if (dlg.isLoading) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading items…
+      </div>
+    } @else if (dlg.lines.length > 0) {
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col" class="text-center" style="width: 4rem">Void</th>
+            <th scope="col">Item</th>
+            <th scope="col" class="text-end">Qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of dlg.lines; track $index) {
+            <tr>
+              <td class="text-center">
+                @if (l.IsExtra) {
+                  <input type="checkbox" class="form-check-input" [checked]="followsSelected(l)" disabled [attr.aria-label]="l.ItemName + ' follows its item'" />
+                } @else {
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [id]="'kd-void-' + $index"
+                    [checked]="isSelected(l)"
+                    [disabled]="dlg.isReject || dlg.isSaving"
+                    (change)="toggle(l)"
+                  />
+                }
+              </td>
+              <td [class.ps-4]="l.IsExtra">
+                @if (l.IsExtra) {
+                  {{ extraName(l.ItemName, true) }}
+                } @else {
+                  <label [for]="'kd-void-' + $index" class="mb-0">{{ l.ItemName }}</label>
+                }
+              </td>
+              <td class="text-end">{{ l.Qty | number: '1.0-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="small text-muted-club mt-2 mb-0">Options and add-ons are voided with their item.</p>
+    }
+    @if (dlg.error) {
+      <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ dlg.error }}</div>
+    }
+  }
+  <div dialogFooter>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="dlg?.isSaving" (click)="closeVoid()">Back</button>
+    @if (dlg && !dlg.isLoading && dlg.lines.length > 0) {
+      <button type="button" class="btn btn-danger" [disabled]="dlg.isSaving || selectedCount() === 0" [attr.aria-busy]="dlg.isSaving" (click)="submitVoid()">
+        @if (dlg.isSaving) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        }
+        {{ dlg.isReject ? 'Reject' : 'Void ' + selectedCount() + (selectedCount() === 1 ? ' item' : ' items') }}
+      </button>
+    }
+  </div>
+</app-fo-dialog>

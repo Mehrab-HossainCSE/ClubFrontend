@@ -1,0 +1,85 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">QB Log Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="qb-log-filter-heading">
+  <h2 id="qb-log-filter-heading" class="h5 mb-3">Filters</h2>
+  <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6 mb-2">Report type</legend>
+      <div class="d-flex flex-wrap gap-3">
+        <div class="form-check">
+          <input class="form-check-input" type="radio" id="qb-log-details" formControlName="Summary" [value]="false" />
+          <label class="form-check-label" for="qb-log-details">Details</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" id="qb-log-summary" formControlName="Summary" [value]="true" />
+          <label class="form-check-label" for="qb-log-summary">Summary</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="row g-3 align-items-start">
+      <div class="col-sm-6 col-lg-3">
+        <label for="qb-log-from" class="form-label">Date from</label>
+        <input
+          id="qb-log-from"
+          type="date"
+          class="form-control"
+          formControlName="FromDate"
+          [class.is-invalid]="fieldError('FromDate')"
+          [attr.aria-invalid]="!!fieldError('FromDate')"
+          aria-describedby="qb-log-from-error"
+        />
+        @if (fieldError('FromDate'); as message) {
+          <div id="qb-log-from-error" class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="qb-log-to" class="form-label">Date to</label>
+        <input
+          id="qb-log-to"
+          type="date"
+          class="form-control"
+          formControlName="ToDate"
+          [class.is-invalid]="fieldError('ToDate')"
+          [attr.aria-invalid]="!!fieldError('ToDate')"
+          aria-describedby="qb-log-to-error"
+        />
+        @if (fieldError('ToDate'); as message) {
+          <div id="qb-log-to-error" class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="qb-log-type" class="form-label">Transaction type</label>
+        <select id="qb-log-type" class="form-select" formControlName="TransactionType">
+          <option [ngValue]="ALL">All</option>
+          @for (type of transactionTypes; track type) {
+            <option [ngValue]="type">{{ type }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="qb-log-status" class="form-label">Status code</label>
+        <select id="qb-log-status" class="form-select" formControlName="StatusCode">
+          <option ngValue="">All</option>
+          @for (status of statusCodes; track status.code) {
+            <option [ngValue]="status.code">{{ status.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <button type="submit" class="btn btn-primary w-100" [disabled]="view.isGenerating()" [attr.aria-busy]="view.isGenerating()">
+          @if (view.isGenerating()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Generating…
+          } @else {
+            Generate
+          }
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<app-paged-report #view />

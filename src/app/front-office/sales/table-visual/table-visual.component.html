@@ -1,0 +1,66 @@
+<ng-template #chairIcon>
+  <svg class="tv-chair-icon" viewBox="0 0 48 48" aria-hidden="true">
+    <rect x="10" y="3" width="28" height="23" rx="5" fill="currentColor" />
+    <circle class="tv-person" cx="24" cy="10.5" r="4" />
+    <path class="tv-person" d="M16.5 22.5a7.5 6.5 0 0 1 15 0z" />
+    <rect class="tv-seat" x="6" y="26" width="36" height="7" rx="3.5" fill="currentColor" />
+    <rect x="11" y="32" width="3.5" height="13" rx="1.5" fill="currentColor" />
+    <rect x="33.5" y="32" width="3.5" height="13" rx="1.5" fill="currentColor" />
+  </svg>
+</ng-template>
+
+<span
+  class="tv"
+  [class.tv-lg]="size() === 'lg'"
+  [style.--box-w]="layout().boxW"
+  [style.--box-h]="layout().boxH"
+  [style.--table-w]="layout().tableW"
+  [style.--table-h]="layout().tableH"
+>
+  <span class="tv-table">
+    <span class="tv-name" [attr.title]="label()">{{ label() }}</span>
+    @if (size() === 'lg') {
+      <span class="tv-seats">{{ chairs().length }} {{ chairs().length === 1 ? 'seat' : 'seats' }}</span>
+      <!-- Each chair button announces its own state; the counts are a visual summary. -->
+      <span class="tv-counts" aria-hidden="true">
+        <span class="tv-count tv-count-free" title="Free">{{ freeCount() }}</span>
+        <span class="tv-count tv-count-selected" title="Selected">{{ selectedCount() }}</span>
+        <span class="tv-count tv-count-booked" title="Booked">{{ bookedCount() }}</span>
+      </span>
+    }
+  </span>
+  @for (chair of chairs(); track chair.id; let i = $index) {
+    @let seat = layout().seats[i];
+    @if (interactive()) {
+      <button
+        type="button"
+        class="tv-chair"
+        [class]="'tv-chair-' + chair.state"
+        [style.--x]="seat.x"
+        [style.--y]="seat.y"
+        [style.--dx]="seat.dx"
+        [style.--dy]="seat.dy"
+        [style.--i]="i"
+        [attr.aria-pressed]="chair.state === 'selected'"
+        [attr.aria-label]="chairLabel(chair)"
+        (click)="chairClick.emit(chair)"
+      >
+        <ng-container [ngTemplateOutlet]="chairIcon" />
+        <span class="tv-chair-label" aria-hidden="true">{{ chair.name }}</span>
+      </button>
+    } @else {
+      <span
+        class="tv-chair"
+        [class]="'tv-chair-' + chair.state"
+        [style.--x]="seat.x"
+        [style.--y]="seat.y"
+        [style.--dx]="seat.dx"
+        [style.--dy]="seat.dy"
+        [style.--i]="i"
+        aria-hidden="true"
+      >
+        <ng-container [ngTemplateOutlet]="chairIcon" />
+      </span>
+    }
+  }
+</span>

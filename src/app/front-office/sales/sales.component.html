@@ -1,0 +1,53 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Sales</h1>
+    @if (subtitle()) {
+      <p class="text-muted-club small mb-0">{{ subtitle() }}</p>
+    }
+  </div>
+
+  <nav aria-label="Order steps">
+    <ol class="sales-steps">
+      @for (step of steps; track step.key; let i = $index) {
+        <li
+          [class.done]="i < stepIndex()"
+          [class.current]="i === stepIndex()"
+          [attr.aria-current]="i === stepIndex() ? 'step' : null"
+        >
+          <span class="sales-step-number" aria-hidden="true">{{ i + 1 }}</span>
+          {{ step.label }}
+        </li>
+      }
+    </ol>
+  </nav>
+</div>
+
+@if (isLoading()) {
+  <div class="club-card p-4 d-flex align-items-center gap-2" role="status">
+    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+    Loading areas…
+  </div>
+} @else if (errorMessage()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3" role="alert">
+    <span>{{ errorMessage() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+  </div>
+} @else if (areaSelection(); as data) {
+  @switch (store.state().step) {
+    @case ('area') {
+      <app-sales-area [areas]="data.Areas" [serviceTypes]="data.ServiceTypes" />
+    }
+    @case ('table') {
+      <app-sales-tables />
+    }
+    @case ('member') {
+      <app-sales-member />
+    }
+    @case ('menu') {
+      <app-sales-menu [waiterName]="data.WaiterName" />
+    }
+    @case ('done') {
+      <app-sales-done />
+    }
+  }
+}

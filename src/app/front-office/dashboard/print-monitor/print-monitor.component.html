@@ -1,0 +1,271 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 mb-3">
+  <div class="d-flex align-items-center gap-2">
+    <h2 class="h4 mb-0">Print Service</h2>
+    @if (status(); as s) {
+      <span class="badge rounded-pill" [class]="stateBadge[s.State]">{{ s.State }}</span>
+    }
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    @if (status(); as s) {
+      <span class="small text-muted-club">Updated {{ s.ServerTime | date: 'h:mm:ss a' }}</span>
+    }
+    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isLoading()" (click)="refresh()">Refresh</button>
+  </div>
+</div>
+
+@if (loadError()) {
+  @if (status()) {
+    <div class="alert alert-warning py-2" role="status">Couldn't refresh: {{ loadError() }} Showing the last status loaded.</div>
+  } @else {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="refresh()">Try again</button>
+    </div>
+  }
+} @else if (!status()) {
+  <div class="club-card p-4 d-flex align-items-center gap-2" role="status">
+    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+    Loading print service…
+  </div>
+}
+
+@if (status(); as s) {
+  @if (s.Problem) {
+    <div class="alert" [class]="s.State === 'Error' ? 'alert-danger' : 'alert-warning'" role="alert">
+      <div class="fw-semibold">{{ s.Problem }}</div>
+      {{ s.Advice }}
+    </div>
+  }
+  @if (s.TestFolder) {
+    <div class="alert alert-warning text-break" role="status">Test mode: tickets are saved as PDF in {{ s.TestFolder }}, not printed.</div>
+  }
+  @if (s.LogProblem) {
+    <div class="alert alert-warning text-break" role="status">Couldn't write the print log in {{ s.LogFolder }}: {{ s.LogProblem }}</div>
+  }
+
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Invoices waiting</div>
+        <div class="fs-5 fw-semibold">{{ s.PendingInvoices }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Orders waiting for a KOT</div>
+        <div class="fs-5 fw-semibold">{{ s.PendingKots }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Printed today</div>
+        <div class="fs-5 fw-semibold">{{ s.PrintedToday }}</div>
+        <div class="small text-muted-club">Last: {{ (s.LastPrintedAt | date: 'h:mm:ss a') || '—' }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Last check for orders</div>
+        <div class="fs-5 fw-semibold">{{ (s.LastCheckAt | date: 'h:mm:ss a') || '—' }}</div>
+        <div class="small text-muted-club">{{ s.Server }}, started {{ s.StartedAt | date: 'dd MMM, h:mm a' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="club-card p-4 mb-3" aria-labelledby="print-failed-heading">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h3 id="print-failed-heading" class="h5 mb-0">Not printed</h3>
+      @if (s.Failed.length > 0) {
+        <button type="button" class="btn btn-sm btn-primary" [disabled]="isRetrying()" [attr.aria-busy]="isRetrying()" (click)="retry()">
+          @if (isRetrying()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          }
+          Try again now
+        </button>
+      }
+    </div>
+    @if (s.Failed.length === 0) {
+      <p class="text-muted-club mb-0">No failed invoices or KOTs.</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" aria-labelledby="print-failed-heading">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Invoice</th>
+              <th scope="col">Kitchen</th>
+              <th scope="col">Printer</th>
+              <th scope="col" style="min-width: 16rem">Reason</th>
+              <th scope="col">Failing since</th>
+              <th scope="col" class="text-end">Tries</th>
+              <th scope="col">Next try</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of s.Failed; track $index) {
+              <tr>
+                <td class="fw-semibold">{{ f.Type }}</td>
+                <td>{{ f.Invoice }}</td>
+                <td>{{ f.Kitchen || '—' }}</td>
+                <td>{{ f.Printer || '—' }}</td>
+                <td>
+                  {{ f.Reason }}
+                  <div class="small text-muted-club">{{ f.Advice }}</div>
+                </td>
+                <td class="text-nowrap">{{ f.FirstFailedAt | date: 'dd MMM, h:mm a' }}</td>
+                <td class="text-end">{{ f.Attempts }}</td>
+                <td class="text-nowrap">{{ f.NextTryAt | date: 'h:mm:ss a' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (retryMessage()) {
+      <div class="alert alert-success mt-3 mb-0" role="status">{{ retryMessage() }}</div>
+    }
+    @if (retryError()) {
+      <div class="alert alert-danger mt-3 mb-0" role="alert">{{ retryError() }}</div>
+    }
+  </section>
+
+  <section class="club-card p-4 mb-3" aria-labelledby="print-printers-heading">
+    <h3 id="print-printers-heading" class="h5 mb-3">Printers</h3>
+    @if (s.PrintersProblem) {
+      <div class="alert alert-danger mb-0" role="alert">Couldn't read the printers: {{ s.PrintersProblem }}</div>
+    } @else if (s.Printers.length === 0) {
+      <p class="text-muted-club mb-0">No area or kitchen has a printer.</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" aria-labelledby="print-printers-heading">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Printer</th>
+              <th scope="col" style="min-width: 10rem">Used by</th>
+              <th scope="col" style="min-width: 16rem">Status</th>
+              <th scope="col" class="text-end text-nowrap">In queue</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of s.Printers; track p.Name) {
+              <tr>
+                <td class="fw-semibold">{{ p.Name }}</td>
+                <td>{{ p.UsedBy.join(', ') }}</td>
+                <td>
+                  <span class="badge rounded-pill" [class]="p.Ok ? 'text-bg-success' : 'text-bg-danger'">{{ p.Status }}</span>
+                  <div class="small text-muted-club">{{ p.Advice }}</div>
+                </td>
+                <td class="text-end">{{ p.QueuedJobs }}</td>
+                <td class="text-end">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary text-nowrap"
+                    [disabled]="!!testing()"
+                    [attr.aria-busy]="testing() === p.Name"
+                    [attr.aria-label]="'Test print on ' + p.Name"
+                    (click)="testPrint(p.Name)"
+                  >
+                    @if (testing() === p.Name) {
+                      <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    }
+                    Test print
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (testMessage()) {
+      <div class="alert alert-success mt-3 mb-0" role="status">{{ testMessage() }}</div>
+    }
+    @if (testError()) {
+      <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ testError() }}</div>
+    }
+  </section>
+
+  <section class="club-card p-4" aria-labelledby="print-log-heading">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h3 id="print-log-heading" class="h5 mb-0">Print log</h3>
+      <div class="d-flex flex-wrap gap-2">
+        <input
+          type="date"
+          class="form-control form-control-sm w-auto"
+          aria-label="Log date"
+          [value]="logDate()"
+          (change)="chooseDate($any($event.target).value)"
+        />
+        <select class="form-select form-select-sm w-auto" aria-label="Entries to show" (change)="logLevel.set($any($event.target).value)">
+          <option value="">All entries</option>
+          <option value="Problems">Errors and warnings</option>
+          <option value="Printed">Printed</option>
+        </select>
+        <input
+          type="search"
+          class="form-control form-control-sm w-auto"
+          placeholder="Search"
+          aria-label="Search the print log"
+          [value]="logSearch()"
+          (input)="logSearch.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+    @if (logError()) {
+      <div class="alert alert-danger" role="alert">{{ logError() }}</div>
+    }
+    @if (log(); as entries) {
+      @if (shownLog().length === 0) {
+        <p class="text-muted-club mb-0">{{ entries.length === 0 ? 'No entries for this date.' : 'No matching entries.' }}</p>
+      } @else {
+        <div class="table-responsive table-scroll" role="region" tabindex="0" aria-labelledby="print-log-heading">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Result</th>
+                <th scope="col">Type</th>
+                <th scope="col">Invoice</th>
+                <th scope="col">Kitchen</th>
+                <th scope="col">Printer</th>
+                <th scope="col" style="min-width: 16rem">Message</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- By time, so an open detail stays open when the log refreshes. -->
+              @for (e of shownLog(); track e.Time) {
+                <tr>
+                  <td class="text-nowrap">{{ e.Time | date: 'h:mm:ss a' }}</td>
+                  <td><span class="badge rounded-pill" [class]="levelBadge[e.Level]">{{ e.Level }}</span></td>
+                  <td>{{ e.Type }}</td>
+                  <td>{{ e.Invoice || '—' }}</td>
+                  <td>{{ e.Kitchen || '—' }}</td>
+                  <td>{{ e.Printer || '—' }}</td>
+                  <td>
+                    {{ e.Message }}
+                    <div class="small text-muted-club">{{ e.Advice }}</div>
+                    @if (e.Detail) {
+                      <details class="small">
+                        <summary>Technical detail</summary>
+                        <pre class="mb-0 text-wrap">{{ e.Detail }}</pre>
+                      </details>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (filteredLog().length > shownLog().length) {
+          <p class="small text-muted-club mt-2 mb-0">Showing the newest {{ shownLog().length }} of {{ filteredLog().length }} entries.</p>
+        }
+      }
+    } @else if (!logError()) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading log…
+      </div>
+    }
+  </section>
+}

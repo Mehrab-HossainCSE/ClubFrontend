@@ -1,0 +1,146 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">{{ page.title }}</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">{{ 'New ' + page.fieldLabel }}</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="text-list-heading"
+    [appGrid]="visibleRows()"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="text-list-heading" class="h5 mb-0">
+        {{ page.plural }}
+        @if (rows().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === rows().length ? rows().length : grid.rows().length + ' of ' + rows().length }}</span>
+        }
+      </h2>
+      @if (rows().length > 0) {
+        <div class="bo-grid-tools">
+          <input
+            type="search"
+            class="form-control form-control-sm"
+            placeholder="Search"
+            [attr.aria-label]="'Search ' + page.plural.toLowerCase()"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && rows().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading {{ page.plural.toLowerCase() }}…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (rows().length === 0) {
+      <p class="text-muted-club mb-0">No {{ page.plural.toLowerCase() }} yet.</p>
+    } @else if (visibleRows().length === 0) {
+      <p class="text-muted-club mb-0" aria-live="polite">Nothing matches "{{ search() }}".</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" [attr.aria-label]="page.plural">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="Id">ID</th>
+              <th scope="col" appSort="Text">{{ page.fieldLabel }}</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of grid.rows(); track r.Id) {
+              <tr [class.table-active]="editing()?.Id === r.Id">
+                <td class="text-muted-club" data-label="ID">{{ r.Id }}</td>
+                <td class="fw-semibold" [attr.data-label]="page.fieldLabel">{{ r.Text || '—' }}</td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + r.Text" (click)="edit(r)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="text-form-heading"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving() || isDeleting()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="text-form-heading" class="h5 mb-0">{{ editing() ? 'Edit ' + page.fieldLabel : 'New ' + page.fieldLabel }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="mb-3">
+      <label for="text-value" class="form-label">{{ page.fieldLabel }}</label>
+      <input
+        #textInput
+        id="text-value"
+        type="text"
+        class="form-control"
+        formControlName="Text"
+        [maxlength]="textMax"
+        [placeholder]="page.placeholder"
+        autocomplete="off"
+        [class.is-invalid]="hasError()"
+        [attr.aria-invalid]="hasError()"
+        aria-describedby="text-value-error"
+      />
+      @if (hasError()) {
+        <div id="text-value-error" class="invalid-feedback">{{ textMessage() }}</div>
+      }
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving() || isDeleting()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editing()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="drawer.cancel()">Cancel</button>
+        @if (editing()) {
+          @if (canDelete()) {
+            <button
+              type="button"
+              class="btn btn-outline-danger ms-auto"
+              [disabled]="isSaving() || isDeleting()"
+              [attr.aria-busy]="isDeleting()"
+              (click)="delete()"
+            >
+              @if (isDeleting()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Deleting…
+              } @else {
+                Delete
+              }
+            </button>
+          }
+        }
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

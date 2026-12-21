@@ -1,0 +1,294 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Raw Material</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New Raw Material</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="raw-list-heading"
+    [appGrid]="filtered()"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="raw-list-heading" class="h5 mb-0">
+        Raw Materials
+        @if (rawMaterials().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === rawMaterials().length ? rawMaterials().length : grid.rows().length + ' of ' + rawMaterials().length }}</span>
+        }
+      </h2>
+      @if (rawMaterials().length > 0) {
+        <div class="bo-grid-tools">
+          <label for="raw-search" class="visually-hidden">Find a raw material</label>
+          <input
+            id="raw-search"
+            type="search"
+            class="form-control form-control-sm"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="Name, group or unit"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && rawMaterials().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading raw materials…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (rawMaterials().length === 0) {
+      <p class="text-muted-club mb-0">No raw materials yet.</p>
+    } @else if (filtered().length === 0) {
+      <p class="text-muted-club mb-0">No raw materials found.</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Raw materials">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="Id">ID</th>
+              <th scope="col" appSort="Name">Name</th>
+              <th scope="col" appSort="GroupName">Group</th>
+              <th scope="col" appSort="UnitName">Unit</th>
+              <th scope="col" class="text-end" appSort="Cpu">CPU</th>
+              <th scope="col" class="text-end" appSort="RecipeCpu">Recipe CPU</th>
+              <th scope="col" appSort="RecipeUnitName">Recipe unit</th>
+              <th scope="col" class="text-end" appSort="ConversionRate">Conversion rate</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of grid.rows(); track r.Id) {
+              <tr [class.table-active]="editing()?.Id === r.Id">
+                <td class="text-muted-club" data-label="ID">{{ r.Id }}</td>
+                <td class="fw-semibold" data-label="Name">{{ r.Name }}</td>
+                <td data-label="Group">{{ r.GroupName || '—' }}</td>
+                <td data-label="Unit">{{ r.UnitName || '—' }}</td>
+                <td class="text-end text-nowrap" data-label="CPU">{{ r.Cpu | number: '1.2-4' }}</td>
+                <td class="text-end text-nowrap" data-label="Recipe CPU">{{ r.RecipeCpu | number: '1.2-4' }}</td>
+                <td data-label="Recipe unit">{{ r.RecipeUnitName || '—' }}</td>
+                <td class="text-end text-nowrap" data-label="Conversion rate">{{ r.ConversionRate | number: '1.0-4' }}</td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + r.Name" (click)="edit(r)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="raw-form-heading"
+  size="lg"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving() || isDeleting()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="raw-form-heading" class="h5 mb-0">
+    @if (editing(); as r) {
+      Edit Raw Material {{ r.Id }}
+    } @else {
+      New Raw Material
+    }
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label for="raw-group" class="form-label">Group</label>
+        <select
+          id="raw-group"
+          class="form-select"
+          formControlName="GroupId"
+          [class.is-invalid]="hasError('GroupId')"
+          [attr.aria-invalid]="hasError('GroupId')"
+          aria-describedby="raw-group-error"
+        >
+          <option [ngValue]="null" disabled>Select</option>
+          @for (g of groups(); track g.Id) {
+            <option [ngValue]="g.Id">{{ g.Name }}</option>
+          }
+        </select>
+        @if (hasError('GroupId')) {
+          <div id="raw-group-error" class="invalid-feedback">{{ message$('GroupId') }}</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="raw-unit" class="form-label">Unit type</label>
+        <select
+          id="raw-unit"
+          class="form-select"
+          formControlName="UnitTypeId"
+          [class.is-invalid]="hasError('UnitTypeId')"
+          [attr.aria-invalid]="hasError('UnitTypeId')"
+          aria-describedby="raw-unit-error"
+        >
+          <option [ngValue]="null" disabled>Select</option>
+          @for (u of units(); track u.Id) {
+            <option [ngValue]="u.Id">{{ u.Name }}</option>
+          }
+        </select>
+        @if (hasError('UnitTypeId')) {
+          <div id="raw-unit-error" class="invalid-feedback">{{ message$('UnitTypeId') }}</div>
+        }
+      </div>
+
+      <div class="col-12">
+        <label for="raw-name" class="form-label">Name</label>
+        <input
+          #nameInput
+          id="raw-name"
+          type="text"
+          class="form-control"
+          formControlName="Name"
+          [maxlength]="nameMax"
+          autocomplete="off"
+          [class.is-invalid]="hasError('Name')"
+          [attr.aria-invalid]="hasError('Name')"
+          aria-describedby="raw-name-error"
+        />
+        @if (hasError('Name')) {
+          <div id="raw-name-error" class="invalid-feedback">{{ message$('Name') }}</div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <label for="raw-cpu" class="form-label">Cost per unit (CPU)</label>
+        <input
+          id="raw-cpu"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="Cpu"
+          maxlength="15"
+          autocomplete="off"
+          [class.is-invalid]="hasError('Cpu')"
+          [attr.aria-invalid]="hasError('Cpu')"
+          [attr.aria-describedby]="showsLastPurchase() ? 'raw-cpu-error raw-cpu-hint' : 'raw-cpu-error'"
+        />
+        @if (hasError('Cpu')) {
+          <div id="raw-cpu-error" class="invalid-feedback">{{ message$('Cpu') }}</div>
+        }
+        @if (showsLastPurchase()) {
+          <div id="raw-cpu-hint" class="form-text">
+            From the last receiving. Saved cost: {{ editing()!.Cpu | number: '1.2-4' }}
+          </div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="raw-rol" class="form-label">Reorder level (ROL)</label>
+        <input
+          id="raw-rol"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="Rol"
+          maxlength="15"
+          autocomplete="off"
+          [class.is-invalid]="hasError('Rol')"
+          [attr.aria-invalid]="hasError('Rol')"
+          aria-describedby="raw-rol-error"
+        />
+        @if (hasError('Rol')) {
+          <div id="raw-rol-error" class="invalid-feedback">{{ message$('Rol') }}</div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <label for="raw-rate" class="form-label">Conversion rate</label>
+        <input
+          id="raw-rate"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="ConversionRate"
+          maxlength="15"
+          autocomplete="off"
+          [class.is-invalid]="hasError('ConversionRate')"
+          [attr.aria-invalid]="hasError('ConversionRate')"
+          [attr.aria-describedby]="editing() ? 'raw-rate-error raw-rate-hint' : 'raw-rate-error'"
+        />
+        @if (hasError('ConversionRate')) {
+          <div id="raw-rate-error" class="invalid-feedback">{{ message$('ConversionRate') }}</div>
+        }
+        @if (editing()) {
+          <div id="raw-rate-hint" class="form-text">Can't be changed after saving.</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="raw-recipe-unit" class="form-label">Recipe unit type</label>
+        <select
+          id="raw-recipe-unit"
+          class="form-select"
+          formControlName="RecipeUnitTypeId"
+          [class.is-invalid]="hasError('RecipeUnitTypeId')"
+          [attr.aria-invalid]="hasError('RecipeUnitTypeId')"
+          aria-describedby="raw-recipe-unit-error"
+        >
+          <option [ngValue]="null" disabled>Select</option>
+          @for (u of units(); track u.Id) {
+            <option [ngValue]="u.Id">{{ u.Name }}</option>
+          }
+        </select>
+        @if (hasError('RecipeUnitTypeId')) {
+          <div id="raw-recipe-unit-error" class="invalid-feedback">{{ message$('RecipeUnitTypeId') }}</div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <label for="raw-recipe-cpu" class="form-label">Recipe CPU</label>
+        <input id="raw-recipe-cpu" type="text" class="form-control" [value]="recipeCpu() | number: '1.2-4'" readonly />
+      </div>
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving() || isDeleting()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editing()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="drawer.cancel()">Cancel</button>
+        @if (editing()) {
+          <button
+            type="button"
+            class="btn btn-outline-danger ms-auto"
+            [disabled]="isSaving() || isDeleting()"
+            [attr.aria-busy]="isDeleting()"
+            (click)="delete()"
+          >
+            @if (isDeleting()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Deleting…
+            } @else {
+              Delete
+            }
+          </button>
+        }
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

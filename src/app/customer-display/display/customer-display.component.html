@@ -1,0 +1,11 @@
+<main class="cd-screen">
+  <div class="cd-logo">
+    <img src="images/club-logo.png" alt="{{ clubName }} logo" width="140" height="140" />
+  </div>
+  <p class="cd-welcome">Welcome to</p>
+  <h1 class="cd-club">{{ clubName }}</h1>
+  <div class="cd-clock">
+    <div class="cd-time">{{ now() | date: 'h:mm a' }}</div>
+    <div class="cd-date">{{ now() | date: 'EEEE, d MMMM y' }}</div>
+  </div>
+</main>

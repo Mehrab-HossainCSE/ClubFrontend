@@ -1,0 +1,101 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">{{ operation === 'requisition' ? 'Raw Material Requisition' : operation === 'approval' ? 'Requisition Approval' : operation === 'receiving' ? 'Raw Material Receiving' : operation === 'return' ? 'Raw Material Return' : operation === 'damage' ? 'Damage & Lost' : 'Raw Material Return (Challan Wise)' }}</h1>
+    <p class="text-body-secondary mb-0">{{ operation === 'requisition' ? 'Prepare a store requisition for supplier approval.' : operation === 'approval' ? 'Review requested quantities and approve a requisition.' : 'Raw material operation.' }}</p>
+  </div>
+  <button class="btn btn-outline-secondary" type="button" (click)="load()" [disabled]="busy()">Refresh</button>
+</div>
+@if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+@if (message()) { <div class="alert alert-success" role="status">{{ message() }}</div> }
+
+@if (operation === 'requisition') {
+  <section class="club-card p-4 mb-4">
+    <h2 class="h5 mb-3">Requisition details</h2>
+    <div class="row g-3">
+      <div class="col-md-4"><label for="req-supplier" class="form-label">Supplier</label><select id="req-supplier" class="form-select" [ngModel]="supplierId()" (ngModelChange)="supplierId.set($event)" [disabled]="busy() || !!requisition()?.Lines?.length"><option [ngValue]="null">Select supplier</option>@for (s of requisition()?.Suppliers ?? []; track s.Id) {<option [ngValue]="s.Id">{{ s.Name }}</option>}</select></div>
+      <div class="col-md-4"><label for="req-date" class="form-label">Requisition date</label><input id="req-date" class="form-control" type="date" [ngModel]="poDate()" (ngModelChange)="poDate.set($event)" /></div>
+      <div class="col-md-4"><label for="req-delivery" class="form-label">Required date</label><input id="req-delivery" class="form-control" type="date" [ngModel]="deliveryDate()" (ngModelChange)="deliveryDate.set($event)" /></div>
+      <div class="col-12"><label for="req-remarks" class="form-label">Remarks</label><input id="req-remarks" class="form-control" maxlength="250" [ngModel]="remarks()" (ngModelChange)="remarks.set($event)" /></div>
+    </div>
+  </section>
+  <section class="club-card p-4 mb-4">
+    <h2 class="h5 mb-3">Add raw material</h2>
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-3"><label for="req-group" class="form-label">Group</label><select id="req-group" class="form-select" [ngModel]="groupId()" (ngModelChange)="groupId.set($event); rawMaterialId.set(null)"><option [ngValue]="null">Select group</option>@for (g of requisition()?.Groups ?? []; track g.Id) {<option [ngValue]="g.Id">{{ g.Name }}</option>}</select></div>
+      <div class="col-lg-4"><label for="req-material" class="form-label">Raw material</label><select id="req-material" class="form-select" [ngModel]="rawMaterialId()" (ngModelChange)="rawMaterialId.set($event); selectMaterial()"><option [ngValue]="null">Select material</option>@for (m of materials(); track m.Id) {<option [ngValue]="m.Id">{{ m.Name }} · {{ m.UnitName }}</option>}</select></div>
+      <div class="col-lg-2"><label for="req-cost" class="form-label">Estimated unit cost</label><input id="req-cost" class="form-control" type="number" min="0.0001" step="0.0001" [ngModel]="appCost()" (ngModelChange)="appCost.set($event)" /></div>
+      <div class="col-lg-2"><label for="req-qty" class="form-label">Quantity</label><input id="req-qty" class="form-control" type="number" min="0.0001" step="0.0001" [ngModel]="orderQty()" (ngModelChange)="orderQty.set($event)" /></div>
+      <div class="col-lg-1 d-grid"><button class="btn btn-primary" type="button" (click)="addLine()" [disabled]="busy()">Add</button></div>
+    </div>
+  </section>
+  <section class="club-card p-4">
+    <h2 class="h5 mb-3">Requisition lines</h2>
+    <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Requisition lines"><table class="table table-hover align-middle"><thead><tr><th>Material</th><th>Unit</th><th class="text-end">Unit cost</th><th class="text-end">Quantity</th><th class="text-end">Amount</th><th></th></tr></thead><tbody>
+      @for (line of requisition()?.Lines ?? []; track line.RawMaterialId) {<tr><td class="fw-semibold">{{ line.RawMaterialName }}</td><td>{{ line.UnitName }}</td><td class="text-end">{{ line.AppCost | number:'1.2-4' }}</td><td class="text-end">{{ line.OrderQty | number:'1.0-4' }}</td><td class="text-end">{{ line.AppCost * line.OrderQty | number:'1.2-4' }}</td><td class="text-end"><button class="btn btn-sm btn-outline-danger" type="button" (click)="removeLine(line.RawMaterialId)" [disabled]="busy()">Remove</button></td></tr>}
+      @empty {<tr><td colspan="6" class="text-center text-body-secondary py-4">Add raw materials to prepare the requisition.</td></tr>}
+    </tbody><tfoot><tr class="fw-semibold"><td colspan="3">Total</td><td class="text-end">{{ totalQty() | number:'1.0-4' }}</td><td class="text-end">{{ totalValue() | number:'1.2-4' }}</td><td></td></tr></tfoot></table></div>
+    <div class="d-flex justify-content-end"><button class="btn btn-primary" type="button" (click)="postRequisition()" [disabled]="busy() || !requisition()?.Lines?.length">Post requisition</button></div>
+  </section>
+} @else if (operation === 'approval') {
+  <section class="club-card p-4 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-8"><label for="approval-po" class="form-label">Pending requisition</label><select id="approval-po" class="form-select" [ngModel]="selectedPo()" (ngModelChange)="selectRequisition($event)"><option value="">Select requisition</option>@for (r of approvals()?.Requisitions ?? []; track r.PoNo) {<option [value]="r.PoNo">{{ r.PoNo }} · {{ r.SupplierName }} · {{ r.PoDate | date:'mediumDate' }}</option>}</select></div>
+      <div class="col-md-4"><label for="approval-remarks" class="form-label">Approval remarks</label><input id="approval-remarks" class="form-control" maxlength="250" [ngModel]="remarks()" (ngModelChange)="remarks.set($event)" /></div>
+    </div>
+  </section>
+  <section class="club-card p-4">
+    <h2 class="h5 mb-3">Review requested quantities</h2>
+    <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Requisition lines to approve"><table class="table table-hover align-middle"><thead><tr><th>Material</th><th>Unit</th><th class="text-end">Requested</th><th class="text-end">Approve quantity</th><th class="text-end">Approved unit cost</th><th class="text-end">Approved amount</th></tr></thead><tbody>
+      @for (line of approvalLines(); track line.RawMaterialId; let i = $index) {<tr><td class="fw-semibold">{{ line.RawMaterialName }}</td><td>{{ line.UnitName }}</td><td class="text-end">{{ line.OrderQty | number:'1.0-4' }}</td><td><input class="form-control text-end" type="number" min="0" [max]="line.OrderQty" step="0.0001" [value]="line.OrderApprovedQty" (input)="updateApproval(i, 'OrderApprovedQty', $any($event.target).value)" /></td><td><input class="form-control text-end" type="number" min="0" step="0.0001" [value]="line.AppCost" (input)="updateApproval(i, 'AppCost', $any($event.target).value)" /></td><td class="text-end">{{ line.OrderApprovedQty * line.AppCost | number:'1.2-4' }}</td></tr>}
+      @empty {<tr><td colspan="6" class="text-center text-body-secondary py-4">Select a pending requisition to review its lines.</td></tr>}
+    </tbody></table></div>
+    <div class="d-flex justify-content-end"><button class="btn btn-primary" type="button" (click)="approve()" [disabled]="busy() || !approvalLines().length">Approve requisition</button></div>
+  </section>
+} @else if (operation === 'receiving') {
+  <section class="club-card p-4 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4"><label for="receive-supplier" class="form-label">Supplier</label><select id="receive-supplier" class="form-select" [ngModel]="supplierId()" (ngModelChange)="supplierId.set($event); selectedPo.set(''); receiptLines.set([])"><option [ngValue]="null">All suppliers</option>@for (s of receiving()?.Suppliers ?? []; track s.Id) {<option [ngValue]="s.Id">{{ s.Name }}</option>}</select></div>
+      <div class="col-md-8"><label for="receive-po" class="form-label">Open purchase order</label><select id="receive-po" class="form-select" [ngModel]="selectedPo()" (ngModelChange)="loadPurchaseOrder($event)"><option value="">Select purchase order</option>@for (p of purchaseOrders(); track p.PoNo) {<option [value]="p.PoNo">{{ p.PoNo }} · {{ p.SupplierName }} · due {{ p.DeliveryDate | date:'mediumDate' }}</option>}</select></div>
+      <div class="col-md-4"><label for="receive-reference" class="form-label">Supplier challan reference</label><input id="receive-reference" class="form-control" maxlength="50" [ngModel]="challanReference()" (ngModelChange)="challanReference.set($event)" /></div>
+      <div class="col-md-8"><label for="receive-remarks" class="form-label">Remarks</label><input id="receive-remarks" class="form-control" maxlength="250" [ngModel]="remarks()" (ngModelChange)="remarks.set($event)" /></div>
+    </div>
+  </section>
+  <section class="club-card p-4">
+    <h2 class="h5 mb-3">Receive order lines</h2>
+    <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Receiving lines"><table class="table table-hover align-middle"><thead><tr><th>Raw material</th><th>Ordered</th><th>Previously received</th><th>Receive now</th><th>Bonus</th><th>Unit cost</th>@if (receiving()?.TracksExpiry) {<th>Expiry date</th>}</tr></thead><tbody>
+      @for (line of receiptLines(); track line.RawMaterialId; let i = $index) {<tr><td><span class="fw-semibold">{{ line.RawMaterialName }}</span><small class="d-block text-body-secondary">{{ line.UnitName }}</small></td><td>{{ line.OrderQty | number:'1.0-4' }}</td><td>{{ line.RcvQty | number:'1.0-4' }}</td><td><input class="form-control" type="number" min="0" [max]="line.OrderQty - line.RcvQty" step="0.0001" [value]="line.Qty" (input)="updateReceiptLine(i, 'Qty', $any($event.target).value)" /></td><td><input class="form-control" type="number" min="0" step="0.0001" [value]="line.BonusQty" (input)="updateReceiptLine(i, 'BonusQty', $any($event.target).value)" /></td><td><input class="form-control" type="number" min="0.0001" step="0.0001" [value]="line.Cpu" (input)="updateReceiptLine(i, 'Cpu', $any($event.target).value)" /></td>@if (receiving()?.TracksExpiry) {<td><input class="form-control" type="date" [value]="line.ExpireDate" (input)="updateReceiptLine(i, 'ExpireDate', $any($event.target).value)" /></td>}</tr>}
+      @empty {<tr><td colspan="7" class="text-center text-body-secondary py-4">Select an open purchase order to load its remaining quantities.</td></tr>}
+    </tbody></table></div>
+    <div class="d-flex justify-content-end"><button class="btn btn-primary" type="button" (click)="postReceiving()" [disabled]="busy() || !receiptLines().length">Post receiving challan</button></div>
+  </section>
+} @else if (operation === 'return' || operation === 'damage') {
+  <section class="club-card p-4 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4"><label for="stock-supplier" class="form-label">Supplier</label><select id="stock-supplier" class="form-select" [ngModel]="supplierId()" (ngModelChange)="supplierId.set($event)"><option [ngValue]="null">Select supplier</option>@for (s of stockData()?.Suppliers ?? []; track s.Id) {<option [ngValue]="s.Id">{{ s.Name }}</option>}</select></div>
+      <div class="col-md-4"><label for="stock-date" class="form-label">{{ operation === 'return' ? 'Return date' : 'Damage date' }}</label><input id="stock-date" class="form-control" type="date" [ngModel]="poDate()" (ngModelChange)="poDate.set($event)" /></div>
+      <div class="col-md-4"><label for="stock-remarks" class="form-label">Remarks</label><input id="stock-remarks" class="form-control" maxlength="250" [ngModel]="remarks()" (ngModelChange)="remarks.set($event)" /></div>
+      <div class="col-md-8"><label for="stock-lot" class="form-label">Available stock lot</label><select id="stock-lot" class="form-select" [ngModel]="selectedLot()" (ngModelChange)="selectedLot.set($event)"><option value="">Select stock lot</option>@for (lot of stockData()?.Lots ?? []; track lot.RawMaterialId + '-' + lot.ExpireDate) {<option [value]="lot.RawMaterialId + '|' + lot.ExpireDate.slice(0,10)">{{ lot.RawMaterialName }} · {{ lot.ExpireDate | date:'mediumDate' }} · balance {{ lot.BalanceQty | number:'1.0-4' }} {{ lot.UnitName }}</option>}</select></div>
+      <div class="col-md-2"><label for="stock-qty" class="form-label">Quantity</label><input id="stock-qty" class="form-control" type="number" min="0.0001" step="0.0001" [ngModel]="stockQty()" (ngModelChange)="stockQty.set($event)" /></div>
+      <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="button" (click)="addStockLine()">Add lot</button></div>
+    </div>
+  </section>
+  <section class="club-card p-4">
+    <h2 class="h5 mb-3">{{ operation === 'return' ? 'Return lines' : 'Damage and lost lines' }}</h2>
+    <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Stock lines"><table class="table table-hover align-middle"><thead><tr><th>Raw material</th><th>Expiry date</th><th class="text-end">Available</th><th class="text-end">Quantity</th><th></th></tr></thead><tbody>
+      @for (line of stockLines(); track line.RawMaterialId + '-' + line.ExpireDate; let i = $index) {<tr><td>{{ line.RawMaterialName }} <small class="text-body-secondary">{{ line.UnitName }}</small></td><td>{{ line.ExpireDate | date:'mediumDate' }}</td><td class="text-end">{{ line.BalanceQty | number:'1.0-4' }}</td><td class="text-end">{{ line.Qty | number:'1.0-4' }}</td><td class="text-end"><button class="btn btn-sm btn-outline-danger" type="button" (click)="removeStockLine(i)">Remove</button></td></tr>}
+      @empty {<tr><td colspan="5" class="text-center text-body-secondary py-4">Add available stock lots to this challan.</td></tr>}
+    </tbody></table></div>
+    <div class="d-flex justify-content-end"><button class="btn btn-primary" type="button" (click)="postStockOperation()" [disabled]="busy() || !stockLines().length">Post {{ operation === 'return' ? 'return' : 'damage and lost' }} challan</button></div>
+  </section>
+} @else if (operation === 'challan-return') {
+  <section class="club-card p-4">
+    <h2 class="h5 mb-3">Select received challan</h2>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5"><label for="challan-supplier" class="form-label">Supplier</label><select id="challan-supplier" class="form-select" [ngModel]="supplierId()" (ngModelChange)="supplierId.set($event); challanNo.set(''); load()"><option [ngValue]="null">Select supplier</option>@for (s of challanData()?.Suppliers ?? []; track s.Id) {<option [ngValue]="s.Id">{{ s.Name }}</option>}</select></div>
+      <div class="col-md-7"><label for="challan-number" class="form-label">Receiving challan</label><select id="challan-number" class="form-select" [ngModel]="challanNo()" (ngModelChange)="challanNo.set($event)"><option value="">Select challan</option>@for (c of challanData()?.Challans ?? []; track c.ChallanNo) {<option [value]="c.ChallanNo">{{ c.ChallanNo }} · {{ c.PostedDate | date:'mediumDate' }}</option>}</select></div>
+      <div class="col-12"><label for="challan-remarks" class="form-label">Remarks</label><input id="challan-remarks" class="form-control" maxlength="250" [ngModel]="remarks()" (ngModelChange)="remarks.set($event)" /></div>
+    </div>
+    <div class="d-flex justify-content-end mt-4"><button class="btn btn-primary" type="button" (click)="postChallanReturn()" [disabled]="busy() || !challanNo()">Return full challan</button></div>
+    <p class="form-text mt-3 mb-0">This operation returns all lines from the selected receiving challan. The post is refused if the corresponding stock is no longer available.</p>
+  </section>
+}

@@ -1,0 +1,10 @@
+<div class="mb-4"><h1 class="h3 mb-0">Member PIN Changed</h1></div>
+<section class="club-card p-4" style="max-width: 560px">
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="mb-3"><label class="form-label">Card number</label><input class="form-control" formControlName="CardNo" autocomplete="off" /></div>
+    <div class="mb-3"><label class="form-label">Current PIN</label><input type="password" class="form-control" formControlName="CurrentPin" autocomplete="current-password" /></div>
+    <div class="mb-3"><label class="form-label">New PIN</label><input type="password" class="form-control" formControlName="NewPin" autocomplete="new-password" minlength="4" maxlength="20" /></div>
+    <button class="btn btn-primary" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Change PIN' }}</button>
+  </form>
+  @if (message()) { <div class="alert alert-success mt-3 mb-0">{{ message() }}</div> } @if (error()) { <div class="alert alert-danger mt-3 mb-0">{{ error() }}</div> }
+</section>

@@ -1,0 +1,118 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Member Topup Paytype changed</h1>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="paytype-list-heading"
+    [appGrid]="topups()"
+    #grid="appGrid"
+  >
+    <form [formGroup]="filters" (ngSubmit)="load()" class="bo-grid-bar align-items-end">
+      <h2 id="paytype-list-heading" class="h5 mb-1">
+        Topups
+        @if (topups().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ topups().length }}</span>
+        }
+      </h2>
+      <div class="bo-grid-tools align-items-end">
+        <div>
+          <label for="paytype-card" class="form-label small mb-1">Card / Membership number</label>
+          <input id="paytype-card" class="form-control form-control-sm" formControlName="card" autocomplete="off" />
+        </div>
+        <div>
+          <label for="paytype-from" class="form-label small mb-1">Date from</label>
+          <input id="paytype-from" type="date" class="form-control form-control-sm" formControlName="from" />
+        </div>
+        <div>
+          <label for="paytype-to" class="form-label small mb-1">Date to</label>
+          <input id="paytype-to" type="date" class="form-control form-control-sm" formControlName="to" />
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary" [disabled]="isLoading()">Load</button>
+      </div>
+    </form>
+
+    @if (isLoading() && topups().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading topups…
+      </div>
+    } @else if (error() && !drawer.isOpen()) {
+      <div class="alert alert-danger mb-0 text-pre-line" role="alert">{{ error() }}</div>
+    } @else if (topups().length === 0) {
+      <p class="text-muted-club mb-0">No topups to show. Choose the dates, then Load.</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Topups">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="TopupId">Topup ID</th>
+              <th scope="col" appSort="MemberName">Member</th>
+              <th scope="col" class="text-end" appSort="Amount">Amount</th>
+              <th scope="col" appSort="Date">Date</th>
+              <th scope="col" appSort="PayType">Payment type</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of grid.rows(); track row.TopupId) {
+              <tr [class.table-active]="selected()?.TopupId === row.TopupId">
+                <td class="text-muted-club" data-label="Topup ID">{{ row.TopupId }}</td>
+                <td class="fw-semibold" data-label="Member">{{ row.MemberName }}</td>
+                <td class="text-end" data-label="Amount">{{ row.Amount }}</td>
+                <td class="text-nowrap" data-label="Date">{{ row.Date | date:'yyyy-MM-dd' }}</td>
+                <td data-label="Payment type">{{ row.PayType }}</td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit topup ' + row.TopupId" (click)="edit(row)">Edit</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="paytype-form-heading"
+  [editing]="selected()"
+  [message]="message()"
+  [busy]="isSaving()"
+  [form]="form"
+  (cancelled)="selected.set(null); error.set('')"
+>
+  <h2 drawerTitle id="paytype-form-heading" class="h5 mb-0">Edit Topup {{ selected()?.TopupId }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="mb-3">
+      <label for="paytype-type" class="form-label">Payment type</label>
+      <select id="paytype-type" class="form-select" formControlName="PayType">
+        <option value="">Select</option>
+        @for (type of paymentTypes(); track type.Id) {
+          <option [value]="type.Name">{{ type.Name }}</option>
+        }
+      </select>
+    </div>
+    <div class="mb-3">
+      <label for="paytype-bank" class="form-label">Bank / Card name</label>
+      <input id="paytype-bank" class="form-control" formControlName="BankCardName" />
+    </div>
+    <div class="mb-3">
+      <label for="paytype-cheque" class="form-label">Cheque / Card number</label>
+      <input id="paytype-cheque" class="form-control" formControlName="ChequeCardNo" />
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving()">Update</button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving()" (click)="drawer.cancel()">Cancel</button>
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

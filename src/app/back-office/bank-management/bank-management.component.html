@@ -1,0 +1,179 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Bank Management</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New Bank</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="bank-list-heading"
+    [appGrid]="banks()"
+    [searchIn]="['Id', 'Name', 'CommissionCode', 'BankCommission']"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="bank-list-heading" class="h5 mb-0">
+        Banks
+        @if (banks().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === banks().length ? banks().length : grid.rows().length + ' of ' + banks().length }}</span>
+        }
+      </h2>
+      @if (banks().length > 0) {
+        <div class="bo-grid-tools">
+          <input
+            type="search"
+            class="form-control form-control-sm"
+            placeholder="Search"
+            aria-label="Search banks"
+            maxlength="100"
+            autocomplete="off"
+            [value]="grid.query()"
+            (input)="grid.query.set($any($event.target).value)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && banks().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading banks…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (banks().length === 0) {
+      <p class="text-muted-club mb-0">No banks yet.</p>
+    } @else if (grid.rows().length === 0) {
+      <p class="text-muted-club mb-0" aria-live="polite">Nothing matches "{{ grid.query() }}".</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Banks">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="Id">Code</th>
+              <th scope="col" appSort="Name">Bank name</th>
+              <th scope="col" appSort="CommissionCode">Commission code</th>
+              <th scope="col" class="text-end" appSort="BankCommission">Commission rate</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of grid.rows(); track b.Id) {
+              <tr [class.table-active]="editing()?.Id === b.Id">
+                <td class="text-muted-club" data-label="Code">{{ b.Id }}</td>
+                <td class="fw-semibold" data-label="Bank name">{{ b.Name }}</td>
+                <td data-label="Commission code">{{ b.CommissionCode || '—' }}</td>
+                <td class="text-end" data-label="Commission rate">{{ b.BankCommission }}%</td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + b.Name" (click)="edit(b)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="bank-form-heading"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="bank-form-heading" class="h5 mb-0">
+    @if (editing(); as b) {
+      Edit Bank {{ b.Id }}
+    } @else {
+      New Bank
+    }
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="mb-3">
+      <label for="bank-name" class="form-label">Bank name</label>
+      <input
+        #nameInput
+        id="bank-name"
+        type="text"
+        class="form-control"
+        formControlName="Name"
+        [maxlength]="nameMax"
+        autocomplete="off"
+        [class.is-invalid]="hasError('Name')"
+        [attr.aria-invalid]="hasError('Name')"
+        aria-describedby="bank-name-error"
+      />
+      @if (hasError('Name')) {
+        <div id="bank-name-error" class="invalid-feedback">{{ message$('Name') }}</div>
+      }
+    </div>
+    <div class="mb-3">
+      <label for="bank-commission-code" class="form-label">Commission code <span class="text-muted-club">(optional)</span></label>
+      <input
+        id="bank-commission-code"
+        type="text"
+        class="form-control"
+        formControlName="CommissionCode"
+        [maxlength]="codeMax"
+        autocomplete="off"
+        [class.is-invalid]="hasError('CommissionCode')"
+        [attr.aria-invalid]="hasError('CommissionCode')"
+        aria-describedby="bank-commission-code-error"
+      />
+      @if (hasError('CommissionCode')) {
+        <div id="bank-commission-code-error" class="invalid-feedback">{{ message$('CommissionCode') }}</div>
+      }
+    </div>
+    <div class="mb-3">
+      <label for="bank-commission" class="form-label">Commission rate <span class="text-muted-club">(optional)</span></label>
+      <div class="input-group has-validation">
+        <input
+          id="bank-commission"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="BankCommission"
+          maxlength="8"
+          autocomplete="off"
+          placeholder="0"
+          [class.is-invalid]="hasError('BankCommission')"
+          [attr.aria-invalid]="hasError('BankCommission')"
+          aria-describedby="bank-commission-unit bank-commission-error"
+        />
+        <span id="bank-commission-unit" class="input-group-text">%</span>
+        @if (hasError('BankCommission')) {
+          <div id="bank-commission-error" class="invalid-feedback">{{ message$('BankCommission') }}</div>
+        }
+      </div>
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editing()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving()" (click)="drawer.cancel()">Cancel</button>
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

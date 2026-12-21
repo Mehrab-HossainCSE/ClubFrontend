@@ -1,0 +1,296 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Member Wise Consumption Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="member-consumption-filter-heading">
+  <h2 id="member-consumption-filter-heading" class="h5 mb-3">Filters</h2>
+
+  @if (isLoadingLookups()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading filters…
+    </div>
+  } @else if (lookupError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ lookupError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadLookups()">Try again</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+      <div class="row g-3 align-items-start mb-3">
+        <fieldset class="col-sm-6 col-lg-3">
+          <legend class="form-label fs-6 mb-2">Type</legend>
+          <div class="d-flex gap-3 pt-1">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" id="member-consumption-type-details" formControlName="Type" value="Details" />
+              <label class="form-check-label" for="member-consumption-type-details">Details</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" id="member-consumption-type-summary" formControlName="Type" value="Summary" />
+              <label class="form-check-label" for="member-consumption-type-summary">Summary</label>
+            </div>
+          </div>
+        </fieldset>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-consumption-from" class="form-label">Date from</label>
+          <input
+            id="member-consumption-from"
+            type="date"
+            class="form-control"
+            formControlName="FromDate"
+            [class.is-invalid]="dateError('FromDate')"
+            [attr.aria-invalid]="!!dateError('FromDate')"
+            aria-describedby="member-consumption-from-error"
+          />
+          @if (dateError('FromDate'); as message) {
+            <div id="member-consumption-from-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-consumption-to" class="form-label">Date to</label>
+          <input
+            id="member-consumption-to"
+            type="date"
+            class="form-control"
+            formControlName="ToDate"
+            [class.is-invalid]="dateError('ToDate')"
+            [attr.aria-invalid]="!!dateError('ToDate')"
+            aria-describedby="member-consumption-to-error"
+          />
+          @if (dateError('ToDate'); as message) {
+            <div id="member-consumption-to-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-consumption-find" class="form-label">Find member</label>
+          <input
+            id="member-consumption-find"
+            type="search"
+            class="form-control"
+            formControlName="MemberSearch"
+            maxlength="50"
+            autocomplete="off"
+            placeholder="Name, card or membership no"
+            aria-describedby="member-consumption-find-hint"
+          />
+          <div id="member-consumption-find-hint" class="form-text">
+            @if (memberMatches().total > memberMatches().shown.length) {
+              Showing {{ memberMatches().shown.length }} of {{ memberMatches().total }} members. Type to narrow the list.
+            } @else {
+              {{ memberMatches().total }} {{ memberMatches().total === 1 ? 'member' : 'members' }}
+            }
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-consumption-member" class="form-label">Member</label>
+          <select id="member-consumption-member" class="form-select" formControlName="PrvCusId">
+            <option [ngValue]="ALL_MEMBERS">All</option>
+            @for (member of memberMatches().shown; track member.PrvCusId) {
+              <option [ngValue]="member.PrvCusId">{{ memberLabel(member) }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-consumption-kitchen" class="form-label">Kitchen</label>
+          <select id="member-consumption-kitchen" class="form-select" formControlName="KitchenId">
+            <option [ngValue]="ALL">All</option>
+            @for (kitchen of lookups()?.Kitchens ?? []; track kitchen.Id) {
+              <option [ngValue]="kitchen.Id">{{ kitchen.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-consumption-group" class="form-label">Material group</label>
+          <select id="member-consumption-group" class="form-select" formControlName="GroupId">
+            <option [ngValue]="ALL">All</option>
+            @for (group of lookups()?.Groups ?? []; track group.Id) {
+              <option [ngValue]="group.Id">{{ group.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-consumption-material" class="form-label">Raw material</label>
+          <select id="member-consumption-material" class="form-select" formControlName="RawMaterialId">
+            <option [ngValue]="ALL">All</option>
+            @for (material of materials(); track material.Id) {
+              <option [ngValue]="material.Id">{{ material.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3 align-self-end">
+          <button type="submit" class="btn btn-primary w-100" [disabled]="isGenerating()" [attr.aria-busy]="isGenerating()">
+            @if (isGenerating()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Generating…
+            } @else {
+              Generate
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+    @if (error()) {
+      <div class="alert alert-danger mb-0 text-pre-line" role="alert">{{ error() }}</div>
+    }
+  }
+</section>
+
+@if (report(); as data) {
+  <app-report-sheet
+    title="Member Wise Consumption {{ reportType() }} Report"
+    [company]="data.Company"
+    [filters]="reportFilters()"
+    [generatedAt]="data.GeneratedAt"
+    [generatedBy]="data.GeneratedBy"
+    orientation="landscape"
+  >
+    @if (data.Rows.length === 0) {
+      <p class="report-empty mb-0">No data found for this period.</p>
+    } @else if (reportType() === 'Details') {
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">SL</th>
+            <th scope="col">Sold item</th>
+            <th scope="col">Sale qty</th>
+            <th scope="col">Sale price</th>
+            <th scope="col">Sale value</th>
+            <th scope="col">Raw material</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Used qty</th>
+            <th scope="col">Returned qty</th>
+            <th scope="col">Cost</th>
+          </tr>
+        </thead>
+        @for (group of invoices(); track group.invoice) {
+          <tbody>
+            <tr class="group-row">
+              <td colspan="10">Invoice {{ group.invoice }} · {{ displayDate(group.date) }}</td>
+            </tr>
+            @for (row of group.rows; track $index) {
+              <tr>
+                <td class="num">{{ $index + 1 }}</td>
+                <td>{{ row.SaleItemName }}</td>
+                <td class="num">{{ row.SaleQty ? (row.SaleQty | number: '1.0-3') : '' }}</td>
+                <td class="num">{{ row.SaleItemPrice ? (row.SaleItemPrice | number: '1.2-2') : '' }}</td>
+                <td class="num">{{ row.SaleQty && row.SaleItemPrice ? (row.SaleQty * row.SaleItemPrice | number: '1.2-2') : '' }}</td>
+                <td>{{ row.RawMaterialName }}</td>
+                <td>{{ row.UnitName }}</td>
+                <td class="num">{{ row.RawMaterialSQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.RawMaterialRQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.RawMaterialCPU | number: '1.2-2' }}</td>
+              </tr>
+            }
+            <tr class="total-row">
+              <td colspan="4">Total {{ group.invoice }}</td>
+              <td class="num">{{ group.saleValue | number: '1.2-2' }}</td>
+              <td colspan="4"></td>
+              <td class="num">{{ group.cost | number: '1.2-2' }}</td>
+            </tr>
+          </tbody>
+        }
+        <tfoot>
+          <tr class="grand-row">
+            <td colspan="4">Grand total ({{ invoices().length }} invoices)</td>
+            <td class="num">{{ totalSaleValue() | number: '1.2-2' }}</td>
+            <td colspan="4">Cost {{ costPercent() | number: '1.2-2' }}% of sale value</td>
+            <td class="num">{{ totalCost() | number: '1.2-2' }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    } @else {
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">SL</th>
+            <th scope="col">Sold item</th>
+            <th scope="col">Sale price</th>
+            <th scope="col">Sale qty</th>
+            <th scope="col">Sale value</th>
+            <th scope="col">Raw material</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Used qty</th>
+            <th scope="col">Returned qty</th>
+            <th scope="col">Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of summaryItems(); track item.key; let i = $index) {
+            @for (line of item.lines; track $index; let first = $first) {
+              <tr>
+                @if (first) {
+                  <td class="num" [attr.rowspan]="item.lines.length">{{ i + 1 }}</td>
+                  <td [attr.rowspan]="item.lines.length">{{ item.itemName }}</td>
+                  <td class="num" [attr.rowspan]="item.lines.length">{{ item.price | number: '1.2-2' }}</td>
+                  <td class="num" [attr.rowspan]="item.lines.length">{{ item.saleQty | number: '1.0-3' }}</td>
+                  <td class="num" [attr.rowspan]="item.lines.length">{{ item.saleValue | number: '1.2-2' }}</td>
+                }
+                <td>{{ line.rawMaterialName }}</td>
+                <td>{{ line.unitName }}</td>
+                <td class="num">{{ line.usedQty | number: '1.2-3' }}</td>
+                <td class="num">{{ line.returnedQty | number: '1.2-3' }}</td>
+                <td class="num">{{ line.cost | number: '1.2-2' }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+        <tfoot>
+          <tr class="grand-row">
+            <td colspan="4">Grand total ({{ summaryItems().length }} items)</td>
+            <td class="num">{{ totalSaleValue() | number: '1.2-2' }}</td>
+            <td colspan="4">Cost {{ costPercent() | number: '1.2-2' }}% of sale value</td>
+            <td class="num">{{ totalCost() | number: '1.2-2' }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    }
+
+    @if (reportType() === 'Summary') {
+      <h3 class="report-section-title">Non-inventory items sold</h3>
+      @if (nonInventory().length === 0) {
+        <p class="report-empty mb-0">No non-inventory items were bought in this period.</p>
+      } @else {
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col">SL</th>
+              <th scope="col">Item</th>
+              <th scope="col">Category</th>
+              <th scope="col">Price</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Discount</th>
+              <th scope="col">Service charge</th>
+              <th scope="col">VAT</th>
+              <th scope="col">Net amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of nonInventory(); track $index) {
+              <tr>
+                <td class="num">{{ $index + 1 }}</td>
+                <td>{{ row.ItemName }}</td>
+                <td>{{ row.CategoryName }}</td>
+                <td class="num">{{ row.RPU | number: '1.2-2' }}</td>
+                <td class="num">{{ row.SaleQty | number: '1.0-3' }}</td>
+                <td class="num">{{ row.DiscAmount | number: '1.2-2' }}</td>
+                <td class="num">{{ row.ServiceCharge | number: '1.2-2' }}</td>
+                <td class="num">{{ row.Vat | number: '1.2-2' }}</td>
+                <td class="num">{{ row.SaleAmount | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="grand-row">
+              <td colspan="4">Total</td>
+              <td class="num">{{ nonInventoryTotals().qty | number: '1.0-3' }}</td>
+              <td class="num">{{ nonInventoryTotals().discount | number: '1.2-2' }}</td>
+              <td class="num">{{ nonInventoryTotals().serviceCharge | number: '1.2-2' }}</td>
+              <td class="num">{{ nonInventoryTotals().vat | number: '1.2-2' }}</td>
+              <td class="num">{{ nonInventoryTotals().amount | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      }
+    }
+  </app-report-sheet>
+}

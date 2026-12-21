@@ -1,0 +1,272 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Items Options</h1>
+</div>
+
+@if (isLoading()) {
+  <div class="club-card p-4 d-flex align-items-center gap-2" role="status">
+    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+    Loading…
+  </div>
+} @else if (loadError()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+    <span>{{ loadError() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+  </div>
+} @else {
+  <div class="row g-3">
+    <div class="col-xl-4">
+      <section class="club-card p-4 h-100" aria-labelledby="io-group-heading">
+        <h2 id="io-group-heading" class="h5 mb-3">Option group</h2>
+
+        <div class="row g-3 mb-3">
+          <div class="col-12">
+            <label for="io-category" class="form-label">Category</label>
+            <select id="io-category" class="form-select" [value]="categoryId() ?? ''" [disabled]="isSaving() || isDeleting()" (change)="onCategory($event)">
+              <option value="" disabled>Select</option>
+              @for (c of categories(); track c.Id) {
+                <option [value]="c.Id">{{ c.Name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="io-item" class="form-label">Item</label>
+            <select
+              id="io-item"
+              class="form-select"
+              [value]="item()?.ItemId ?? ''"
+              [disabled]="!categoryId() || isSaving() || isDeleting()"
+              aria-describedby="io-item-hint"
+              (change)="onItem($event)"
+            >
+              <option value="" disabled>Select</option>
+              @for (i of items(); track i.ItemId) {
+                <option [value]="i.ItemId">{{ i.Name }}{{ i.IsActive ? '' : ' (inactive)' }}</option>
+              }
+            </select>
+            <div id="io-item-hint" class="form-text">
+              @if (categoryId() && items().length === 0) {
+                This category has no items.
+              } @else if (item(); as it) {
+                @if (!it.IsOptionsAvailable) {
+                  "Options available" is No for this item, so the sales screen does not offer its options.
+                }
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (item()) {
+          @if (isLoadingGroups()) {
+            <div class="d-flex align-items-center gap-2" role="status">
+              <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+              Loading option groups…
+            </div>
+          } @else if (groupsError()) {
+            <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+              <span>{{ groupsError() }}</span>
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="retryGroups()">Try again</button>
+            </div>
+          } @else if (groups(); as gs) {
+            <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+              <div class="row g-3 mb-3">
+                <div class="col-12">
+                  <label for="io-group" class="form-label">Group</label>
+                  <select id="io-group" class="form-select" [value]="groupName()" [disabled]="isSaving() || isDeleting()" (change)="onGroup($event)">
+                    @for (g of gs; track g.GroupName) {
+                      <option [value]="g.GroupName">{{ g.GroupName }} ({{ g.OptionIds.length }} {{ g.OptionIds.length === 1 ? 'option' : 'options' }})</option>
+                    }
+                    <option [value]="newGroup" [disabled]="!nextGroupName()">
+                      New group{{ nextGroupName() ? ' (' + nextGroupName() + ')' : '' }}
+                    </option>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label for="io-min" class="form-label">Min</label>
+                  <select
+                    id="io-min"
+                    class="form-select"
+                    formControlName="MinOption"
+                    [class.is-invalid]="hasError('MinOption')"
+                    [attr.aria-invalid]="hasError('MinOption')"
+                    aria-describedby="io-min-error"
+                    (change)="onMinChange()"
+                  >
+                    <option [ngValue]="0">0 – optional</option>
+                    <option [ngValue]="1">1 – at least one</option>
+                  </select>
+                  @if (hasError('MinOption')) {
+                    <div id="io-min-error" class="invalid-feedback">Choose the minimum.</div>
+                  }
+                </div>
+                <div class="col-sm-6">
+                  <label for="io-max" class="form-label">Max</label>
+                  <input
+                    id="io-max"
+                    type="text"
+                    inputmode="numeric"
+                    class="form-control"
+                    formControlName="MaxOption"
+                    maxlength="4"
+                    autocomplete="off"
+                    [class.is-invalid]="hasError('MaxOption')"
+                    [attr.aria-invalid]="hasError('MaxOption')"
+                    aria-describedby="io-max-error"
+                  />
+                  @if (hasError('MaxOption')) {
+                    <div id="io-max-error" class="invalid-feedback">{{ maxMessage() }}</div>
+                  }
+                </div>
+              </div>
+
+              <p class="small mb-3" [class.text-danger]="optionsInvalid()" [class.text-muted-club]="!optionsInvalid()" aria-live="polite">
+                @if (optionsInvalid()) {
+                  {{ optionsMessage() }}
+                } @else {
+                  {{ selected().size }} {{ selected().size === 1 ? 'option' : 'options' }} ticked.
+                }
+              </p>
+
+              <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary" [disabled]="isSaving() || isDeleting()" [attr.aria-busy]="isSaving()">
+                  @if (isSaving()) {
+                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                    Saving…
+                  } @else if (group()) {
+                    Update
+                  } @else {
+                    Save
+                  }
+                </button>
+                @if (isDirty()) {
+                  <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="discard()">Discard changes</button>
+                }
+                @if (group() && canDelete()) {
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger ms-auto"
+                    [disabled]="isSaving() || isDeleting()"
+                    [attr.aria-busy]="isDeleting()"
+                    (click)="delete()"
+                  >
+                    @if (isDeleting()) {
+                      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                      Deleting…
+                    } @else {
+                      Delete
+                    }
+                  </button>
+                }
+              </div>
+            </form>
+          }
+        }
+
+        @if (message()) {
+          <div class="alert alert-success mt-3 mb-0" role="status">{{ message() }}</div>
+        }
+        @if (error()) {
+          <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ error() }}</div>
+        }
+      </section>
+    </div>
+
+    <div class="col-xl-8">
+      <section class="club-card p-4 h-100" aria-labelledby="io-options-heading">
+        <div class="d-flex align-items-baseline justify-content-between gap-2 mb-3">
+          <h2 id="io-options-heading" class="h5 mb-0">Options</h2>
+          @if (groups() && options().length > 0) {
+            <span class="small text-muted-club" aria-live="polite">{{ shownOptions().length }} of {{ options().length }}</span>
+          }
+        </div>
+
+        @if (!item() || !groups()) {
+          <p class="text-muted-club mb-0">Choose a category and an item.</p>
+        } @else if (options().length === 0) {
+          <p class="text-muted-club mb-0">No options yet. Add them in Option setup.</p>
+        } @else {
+          @if (missingSelected().length > 0) {
+            <div class="alert alert-warning d-flex align-items-center justify-content-between gap-3" role="alert">
+              <span>
+                This group holds {{ missingSelected().length === 1 ? 'an option' : 'options' }} that no longer
+                {{ missingSelected().length === 1 ? 'exists' : 'exist' }}: {{ missingSelected().join(', ') }}.
+              </span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="removeMissing()">Remove</button>
+            </div>
+          }
+          <div class="row g-2 align-items-end mb-3">
+            <div class="col-md-7">
+              <label for="io-search" class="form-label">Find an option</label>
+              <input
+                id="io-search"
+                type="search"
+                class="form-control"
+                maxlength="100"
+                autocomplete="off"
+                placeholder="Option, option ID or kitchen"
+                [value]="search()"
+                (input)="onSearch($event)"
+              />
+            </div>
+            <div class="col-md-5">
+              <div class="form-check mb-2">
+                <input
+                  id="io-selected-only"
+                  type="checkbox"
+                  class="form-check-input"
+                  [checked]="showSelectedOnly()"
+                  (change)="showSelectedOnly.set($any($event.target).checked)"
+                />
+                <label for="io-selected-only" class="form-check-label">Ticked only</label>
+              </div>
+            </div>
+          </div>
+
+          @if (shownOptions().length === 0) {
+            <p class="text-muted-club mb-0">No options found.</p>
+          } @else {
+            <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Options">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col" class="text-center">
+                      <input
+                        type="checkbox"
+                        class="form-check-input"
+                        aria-label="Tick every option shown"
+                        [checked]="allShownSelected()"
+                        [disabled]="isSaving() || isDeleting()"
+                        (change)="toggleShown($any($event.target).checked)"
+                      />
+                    </th>
+                    <th scope="col">Option ID</th>
+                    <th scope="col">Option</th>
+                    <th scope="col">Kitchen</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (o of shownOptions(); track o.Id) {
+                    <tr [class.table-active]="selected().has(o.Id)">
+                      <td class="text-center">
+                        <input
+                          type="checkbox"
+                          class="form-check-input"
+                          [id]="'io-opt-' + o.Id"
+                          [checked]="selected().has(o.Id)"
+                          [disabled]="isSaving() || isDeleting()"
+                          (change)="toggle(o.Id, $event)"
+                        />
+                      </td>
+                      <td class="text-muted-club">{{ o.Id }}</td>
+                      <td><label class="fw-semibold mb-0" [for]="'io-opt-' + o.Id">{{ o.Name }}</label></td>
+                      <td>{{ o.KitchenName || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </section>
+    </div>
+  </div>
+}

@@ -1,0 +1,94 @@
+<div class="mb-4"><h1 class="h3 mb-0">{{ title() }}</h1></div>
+
+@if (operation !== 'receive') {
+  <section class="club-card p-4">
+    <form [formGroup]="stockForm" (ngSubmit)="postStockOperation()" novalidate>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Kitchen</label>
+          <select class="form-select" formControlName="KitchenId">
+            <option [ngValue]="0">Select</option>
+            @for (kitchen of kitchens(); track kitchen.Id) { <option [ngValue]="kitchen.Id">{{ kitchen.Name }}</option> }
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{ operation === 'issue' ? 'Issue date' : 'Return date' }}</label>
+          <input type="date" class="form-control" formControlName="OperationDate" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Remarks</label>
+          <input class="form-control" formControlName="Remarks" />
+        </div>
+      </div>
+
+      <div class="row g-2 align-items-end mt-1">
+        <div class="col-md-6">
+          <label class="form-label">Raw material</label>
+          <select class="form-select" [value]="rawMaterialId()" (change)="rawMaterialId.set(+$any($event.target).value)">
+            <option [ngValue]="0">Select</option>
+            @for (raw of rawMaterials(); track raw.Id) { <option [ngValue]="raw.Id">{{ raw.Name }}</option> }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Quantity</label>
+          <input type="number" min="0.0001" step="0.0001" class="form-control" [value]="qty()" (input)="qty.set(+$any($event.target).value)" />
+        </div>
+        <div class="col-md-3"><button type="button" class="btn btn-outline-primary w-100" (click)="addLine()">Add</button></div>
+      </div>
+
+      @if (selectedLines().length > 0) {
+        <div class="table-responsive table-scroll mt-3">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Raw material</th><th>Unit</th><th>Quantity</th><th></th></tr></thead>
+            <tbody>
+              @for (line of selectedLines(); track line.RawMaterialId) {
+                <tr><td>{{ line.Name }}</td><td>{{ line.UnitName }}</td><td>{{ line.Qty | number:'1.4-4' }}</td><td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" (click)="removeLine(line.RawMaterialId)">Remove</button></td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <button class="btn btn-primary mt-3" [disabled]="isSaving() || selectedLines().length === 0">
+        {{ isSaving() ? 'Saving…' : (operation === 'issue' ? 'Post Issue' : 'Post Return') }}
+      </button>
+    </form>
+  </section>
+} @else {
+  <section class="club-card p-4">
+    @if (isLoading()) {
+      <p class="text-muted-club mb-0">Loading pending challans…</p>
+    } @else {
+      <form [formGroup]="receiveForm" (ngSubmit)="receiveChallan()" novalidate>
+        <div class="row g-3 mb-3">
+          <div class="col-md-5">
+            <label class="form-label">Pending challan</label>
+            <select class="form-select" formControlName="ChallanNo" (change)="selectPending(receiveForm.controls.ChallanNo.value)">
+              <option value="">Select</option>
+              @for (row of pending(); track row.ChallanNo) { <option [value]="row.ChallanNo">{{ row.Ref }}</option> }
+            </select>
+          </div>
+          <div class="col-md-3"><label class="form-label">Received date</label><input type="date" class="form-control" formControlName="ReceivedDate" /></div>
+          <div class="col-md-4"><label class="form-label">Remarks</label><input class="form-control" formControlName="Remarks" /></div>
+        </div>
+
+        @if (lines().length > 0) {
+          <div class="table-responsive table-scroll">
+            <table class="table table-hover align-middle">
+              <thead><tr><th>Raw material</th><th>Issue quantity</th><th>Received quantity</th></tr></thead>
+              <tbody>
+                @for (line of lines(); track line.Id) {
+                  <tr><td>{{ line.RawMaterialName }}</td><td>{{ line.IssueQty | number:'1.4-4' }} {{ line.UnitName }}</td><td style="max-width: 180px"><input type="number" min="0.0001" step="0.0001" class="form-control form-control-sm" [value]="line.ReceivedQty" (input)="setReceivedQty(line.Id, $any($event.target).value)" /></td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <button class="btn btn-primary mt-3" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Receive Challan' }}</button>
+        }
+      </form>
+    }
+  </section>
+}
+
+@if (message()) { <div class="alert alert-success mt-3 mb-0">{{ message() }}</div> }
+@if (error()) { <div class="alert alert-danger mt-3 mb-0">{{ error() }}</div> }

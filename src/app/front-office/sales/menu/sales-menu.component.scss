@@ -1,0 +1,294 @@
+.order-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.order-member {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.order-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+
+  dt {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--club-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+// Champagne accent, dark text only.
+.happy-badge {
+  margin-left: auto;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--bs-border-radius-pill);
+  background: var(--club-champagne);
+  color: var(--club-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  animation: fo-pop 0.3s ease-out both;
+}
+
+.category-strip {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  overflow-x: auto;
+}
+
+.category-chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius-pill);
+  background: var(--club-surface);
+  color: var(--club-text);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+
+  &:hover {
+    border-color: var(--club-sage);
+  }
+
+  &.active {
+    border-color: var(--club-primary);
+    background: var(--club-primary);
+    color: var(--club-surface);
+  }
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+
+  > p {
+    grid-column: 1 / -1;
+  }
+}
+
+.item-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--club-surface);
+  color: var(--club-text);
+  text-align: center;
+  animation: fo-rise 0.3s ease-out both;
+  animation-delay: calc(min(var(--i, 0), 20) * 20ms);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-0.25rem);
+    border-color: var(--club-sage);
+    box-shadow: var(--club-shadow-sm);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.item-name {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.item-price {
+  font-size: 0.875rem;
+  color: var(--club-primary);
+  font-weight: 600;
+}
+
+.item-flag {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0 0.5rem;
+  border-radius: var(--bs-border-radius-pill);
+  background: var(--club-mint-50);
+  color: var(--club-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.order-grid-wrap {
+  max-height: 22rem;
+  overflow-y: auto;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius);
+}
+
+.order-grid {
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--club-mint-50);
+    font-size: 0.875rem;
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+
+  tr.selected > td {
+    background: var(--club-mint-50);
+  }
+
+  tr.selected > td:first-child {
+    box-shadow: inset 0.25rem 0 0 var(--club-primary);
+  }
+}
+
+.row-option td,
+.row-addon td {
+  color: var(--club-muted);
+  font-size: 0.875rem;
+}
+
+.row-select {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: pre-wrap;
+
+  .row-item & {
+    font-weight: 600;
+  }
+}
+
+.instruction-badge {
+  background: var(--club-mint-50);
+  color: var(--club-primary);
+}
+
+.happy-pill {
+  background: var(--club-champagne);
+  color: var(--club-text);
+}
+
+.line-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+
+  .btn {
+    min-width: 2.5rem;
+  }
+}
+
+// Two columns: sub total | service charge, VAT | SD, then net amount and member total across.
+.totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  > div:nth-child(n + 5) {
+    grid-column: 1 / -1;
+  }
+
+  dt {
+    font-weight: 400;
+    color: var(--club-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total-net {
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--club-border);
+    font-size: 1.125rem;
+
+    dt,
+    dd {
+      color: var(--club-text);
+      font-weight: 600;
+    }
+  }
+}
+
+// Wide screens: the order screen fills the window below the page header and the page does not scroll.
+// The item grid scrolls inside its panel; the order lines take the height left in the order panel.
+// --sales-fill-height is measured in the component (window height less what sits above this step).
+@media (min-width: 992px) {
+  :host {
+    display: flex;
+    flex-direction: column;
+    height: var(--sales-fill-height, auto);
+    // Below this the panels would spill out of their cards: the page scrolls instead.
+    min-height: 32rem;
+  }
+
+  .menu-layout {
+    --bs-gutter-y: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    > * {
+      height: 100%;
+    }
+  }
+
+  .item-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-content: start;
+    margin: 0 -0.25rem;
+    padding: 0.25rem;
+    overflow-y: auto;
+  }
+
+  .order-grid-wrap {
+    flex: 1 1 auto;
+    min-height: 6rem;
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .happy-badge,
+  .item-tile {
+    animation: none;
+    transition: none;
+  }
+}

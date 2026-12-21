@@ -1,0 +1,611 @@
+import { Routes } from '@angular/router';
+import { BackOfficeLayoutComponent } from '../layout/back-office-layout/back-office-layout.component';
+import { backOfficeMenuGuard } from './shared/back-office-menu.guard';
+
+// Every route here is already behind moduleGuard('BackOffice') (see app.routes.ts).
+// A menu page's path must match its Route in BackOfficeMenus.cs (API), and it is guarded by backOfficeMenuGuard.
+export const BACK_OFFICE_ROUTES: Routes = [
+  {
+    path: '',
+    component: BackOfficeLayoutComponent,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        title: 'Dashboard | Back Office',
+        loadComponent: () => import('./dashboard/back-office-dashboard.component').then((m) => m.BackOfficeDashboardComponent),
+      },
+      {
+        path: 'company-setup',
+        title: 'Company Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./company-setup/company-setup.component').then((m) => m.CompanySetupComponent),
+      },
+      {
+        path: 'software-configuration',
+        title: 'Software Configuration | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./software-configuration/software-configuration.component').then((m) => m.SoftwareConfigurationComponent),
+      },
+      {
+        path: 'counter-management',
+        title: 'Counter Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./counter-management/counter-management.component').then((m) => m.CounterManagementComponent),
+      },
+      {
+        path: 'kitchen-management',
+        title: 'Kitchen Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./kitchen-management/kitchen-management.component').then((m) => m.KitchenManagementComponent),
+      },
+      {
+        path: 'vat-setup',
+        title: 'VAT Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./vat-setup/vat-setup.component').then((m) => m.VatSetupComponent),
+      },
+      {
+        path: 'printer-setup',
+        title: 'Printer Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./printer-setup/printer-setup.component').then((m) => m.PrinterSetupComponent),
+      },
+      {
+        path: 'unit-type',
+        title: 'Unit Type | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./unit-type/unit-type.component').then((m) => m.UnitTypeComponent),
+      },
+      {
+        // Legacy opens the same UnitTypeManagement form from Raw Material Setup (menu 19).
+        path: 'unit-type-management',
+        title: 'Unit Type Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { heading: 'Unit Type Management' },
+        loadComponent: () => import('./unit-type/unit-type.component').then((m) => m.UnitTypeComponent),
+      },
+      {
+        path: 'credit-card-management',
+        title: 'Credit Card Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./credit-card-management/credit-card-management.component').then((m) => m.CreditCardManagementComponent),
+      },
+      {
+        path: 'bank-management',
+        title: 'Bank Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./bank-management/bank-management.component').then((m) => m.BankManagementComponent),
+      },
+      {
+        path: 'waiter-setup',
+        title: 'Waiter Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./waiter-setup/waiter-setup.component').then((m) => m.WaiterSetupComponent),
+      },
+      {
+        path: 'area-setup',
+        title: 'Area Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./area-setup/area-setup.component').then((m) => m.AreaSetupComponent),
+      },
+      {
+        path: 'table-setup',
+        title: 'Table Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./table-setup/table-setup.component').then((m) => m.TableSetupComponent),
+      },
+      {
+        path: 'comments-setup',
+        title: 'Comments Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'comments' },
+        loadComponent: () => import('./text-setup/text-setup.component').then((m) => m.TextSetupComponent),
+      },
+      {
+        path: 'service-charge',
+        title: 'Service Charge | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./service-charge/service-charge.component').then((m) => m.ServiceChargeComponent),
+      },
+      {
+        path: 'void-reason',
+        title: 'Void Reason | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'voidReason' },
+        loadComponent: () => import('./text-setup/text-setup.component').then((m) => m.TextSetupComponent),
+      },
+      {
+        path: 'qb-accounts-setup',
+        title: 'QB Accounts Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./qb-accounts-setup/qb-accounts-setup.component').then((m) => m.QbAccountsSetupComponent),
+      },
+      {
+        path: 'supplier-type',
+        title: 'Supplier Type | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'supplierType' },
+        loadComponent: () => import('./supplier-lookup/supplier-lookup.component').then((m) => m.SupplierLookupComponent),
+      },
+      {
+        path: 'supplier-payment-type',
+        title: 'Supplier Payment Type | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'paymentType' },
+        loadComponent: () => import('./supplier-lookup/supplier-lookup.component').then((m) => m.SupplierLookupComponent),
+      },
+      {
+        path: 'supplier-management',
+        title: 'Supplier Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./supplier-management/supplier-management.component').then((m) => m.SupplierManagementComponent),
+      },
+      {
+        path: 'raw-material-group',
+        title: 'Raw Material Group | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./raw-material-group/raw-material-group.component').then((m) => m.RawMaterialGroupComponent),
+      },
+      {
+        path: 'raw-material',
+        title: 'Raw Material | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./raw-material/raw-material.component').then((m) => m.RawMaterialComponent),
+      },
+      {
+        path: 'raw-material-purchase-order',
+        title: 'Raw Material Purchase Order | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./raw-material-purchase-order/raw-material-purchase-order.component').then((m) => m.RawMaterialPurchaseOrderComponent),
+      },
+      {
+        path: 'raw-material-requisition', title: 'Raw Material Requisition | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./raw-material-operations/raw-material-operations.component').then((m) => m.RawMaterialOperationsComponent), data: { operation: 'requisition' },
+      },
+      {
+        path: 'raw-material-requisition-approval', title: 'Requisition Approval | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./raw-material-operations/raw-material-operations.component').then((m) => m.RawMaterialOperationsComponent), data: { operation: 'approval' },
+      },
+      {
+        path: 'raw-material-receiving', title: 'Raw Material Receiving | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./raw-material-operations/raw-material-operations.component').then((m) => m.RawMaterialOperationsComponent), data: { operation: 'receiving' },
+      },
+      {
+        path: 'raw-material-return', title: 'Raw Material Return | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./raw-material-operations/raw-material-operations.component').then((m) => m.RawMaterialOperationsComponent), data: { operation: 'return' },
+      },
+      {
+        path: 'raw-material-damage-lost', title: 'Damage & Lost | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./raw-material-operations/raw-material-operations.component').then((m) => m.RawMaterialOperationsComponent), data: { operation: 'damage' },
+      },
+      {
+        path: 'raw-material-return-challan-wise', title: 'Raw Material Return (Challan Wise) | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./raw-material-operations/raw-material-operations.component').then((m) => m.RawMaterialOperationsComponent), data: { operation: 'challan-return' },
+      },
+      {
+        path: 'issue-to-kitchen', title: 'Issue To Kitchen | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./kitchen-operations/kitchen-operations.component').then((m) => m.KitchenOperationsComponent), data: { operation: 'issue' },
+      },
+      {
+        path: 'receive-in-kitchen', title: 'Receive in Kitchen | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./kitchen-operations/kitchen-operations.component').then((m) => m.KitchenOperationsComponent), data: { operation: 'receive' },
+      },
+      {
+        path: 'kitchen-return', title: 'Return | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./kitchen-operations/kitchen-operations.component').then((m) => m.KitchenOperationsComponent), data: { operation: 'return' },
+      },
+      {
+        path: 'preparation-item', title: 'Preparation Item | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./preparation-item/preparation-item.component').then((m) => m.PreparationItemComponent),
+      },
+      {
+        path: 'preparation-item-donation', title: 'Preparation Item Donation | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./preparation-item-donation/preparation-item-donation.component').then((m) => m.PreparationItemDonationComponent),
+      },
+      {
+        path: 'stock-reconciliation', title: 'Stock Reconciliation | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./stock-reconciliation/stock-reconciliation.component').then((m) => m.StockReconciliationComponent),
+      },
+      {
+        path: 'non-saleable-inventory-purchase', title: 'Non-salable Inventory Purchase | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./non-saleable-inventory-operations/non-saleable-inventory-operations.component').then((m) => m.NonSaleableInventoryOperationsComponent), data: { operation: 'purchase' },
+      },
+      {
+        path: 'non-saleable-inventory-damage', title: 'Non-salable Inventory Damage | Back Office', canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./non-saleable-inventory-operations/non-saleable-inventory-operations.component').then((m) => m.NonSaleableInventoryOperationsComponent), data: { operation: 'damage' },
+      },
+      {
+        path: 'raw-material-excel-upload',
+        title: 'Excel Upload | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./raw-material-excel-upload/raw-material-excel-upload.component').then((m) => m.RawMaterialExcelUploadComponent),
+      },
+      {
+        path: 'main-category',
+        title: 'Main Category | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./main-category/main-category.component').then((m) => m.MainCategoryComponent),
+      },
+      {
+        path: 'category',
+        title: 'Category | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./category/category.component').then((m) => m.CategoryComponent),
+      },
+      {
+        path: 'brand-setup',
+        title: 'Brand Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./brand-setup/brand-setup.component').then((m) => m.BrandSetupComponent),
+      },
+      {
+        path: 'item',
+        title: 'Item | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./item/item.component').then((m) => m.ItemComponent),
+      },
+      {
+        path: 'option',
+        title: 'Option | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'OptionSetup' },
+        loadComponent: () => import('./option-addon/option-addon.component').then((m) => m.OptionAddonComponent),
+      },
+      {
+        path: 'addons',
+        title: 'Addons | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'AddonsSetup' },
+        loadComponent: () => import('./option-addon/option-addon.component').then((m) => m.OptionAddonComponent),
+      },
+      {
+        path: 'items-options',
+        title: 'Items Options | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./items-options/items-options.component').then((m) => m.ItemsOptionsComponent),
+      },
+      {
+        path: 'item-excel-upload',
+        title: 'Excel Upload | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./item-excel-upload/item-excel-upload.component').then((m) => m.ItemExcelUploadComponent),
+      },
+      {
+        path: 'non-saleble-item',
+        title: 'Non Saleble Item | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./non-saleble-item/non-saleble-item.component').then((m) => m.NonSalebleItemComponent),
+      },
+      {
+        path: 'item-recipe',
+        title: 'Item Recipe Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'ItemRecipe' },
+        loadComponent: () => import('./recipe/recipe.component').then((m) => m.RecipeComponent),
+      },
+      {
+        path: 'option-recipe',
+        title: 'Option Recipe Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'OptionRecipe' },
+        loadComponent: () => import('./recipe/recipe.component').then((m) => m.RecipeComponent),
+      },
+      {
+        path: 'addons-recipe',
+        title: 'Addons Recipe Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'AddonsRecipe' },
+        loadComponent: () => import('./recipe/recipe.component').then((m) => m.RecipeComponent),
+      },
+      {
+        path: 'user-management',
+        title: 'User Management | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./user-management/user-management.component').then((m) => m.UserManagementComponent),
+      },
+      {
+        path: 'user-setup',
+        title: 'User Setup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./user-setup/user-setup.component').then((m) => m.UserSetupComponent),
+      },
+      {
+        path: 'change-password',
+        title: 'Change Password | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./change-password/change-password.component').then((m) => m.ChangePasswordComponent),
+      },
+      {
+        path: 'conference-log-clear',
+        title: 'Conference Log Clear | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./conference-log-clear/conference-log-clear.component').then((m) => m.ConferenceLogClearComponent),
+      },
+      {
+        path: 'kitchen-display',
+        title: 'Kitchen Display | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./kitchen-display/kitchen-display.component').then((m) => m.KitchenDisplayComponent),
+      },
+      {
+        path: 'item-order-hold',
+        title: 'Item Order Hold | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./item-order-hold/item-order-hold.component').then((m) => m.ItemOrderHoldComponent),
+      },
+      {
+        path: 'member-ledger-report',
+        title: 'Member Ledger Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./member-ledger-report/member-ledger-report.component').then((m) => m.MemberLedgerReportComponent),
+      },
+      {
+        path: 'member-contribution-report',
+        title: 'Member Contribution Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./member-contribution-report/member-contribution-report.component').then((m) => m.MemberContributionReportComponent),
+      },
+      {
+        path: 'email-member-ledger',
+        title: 'Email Member Ledger | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./email-member-ledger/email-member-ledger.component').then((m) => m.EmailMemberLedgerComponent),
+      },
+      {
+        path: 'member-balance-report',
+        title: 'Member Balance Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./member-balance-report/member-balance-report.component').then((m) => m.MemberBalanceReportComponent),
+      },
+      {
+        path: 'merged-invoice-print',
+        title: 'Merged Invoice Print | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./merged-invoice-print/merged-invoice-print.component').then((m) => m.MergedInvoicePrintComponent),
+      },
+      {
+        path: 'reconciliation-comparison-report',
+        title: 'Reconciliation comparison Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./reconciliation-comparison-report/reconciliation-comparison-report.component').then((m) => m.ReconciliationComparisonReportComponent),
+      },
+      {
+        path: 'qb-log-report',
+        title: 'QB Log Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./qb-log-report/qb-log-report.component').then((m) => m.QbLogReportComponent),
+      },
+      {
+        path: 'sms-log-report',
+        title: 'SMS Log Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./sms-log-report/sms-log-report.component').then((m) => m.SmsLogReportComponent),
+      },
+      {
+        path: 'member-report',
+        title: 'Member Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./member-report/member-report.component').then((m) => m.MemberReportComponent),
+      },
+      {
+        path: 'topup-report',
+        title: 'Topup Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./topup-report/topup-report.component').then((m) => m.TopupReportComponent),
+      },
+      {
+        path: 'refund-report',
+        title: 'Refund Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./refund-report/refund-report.component').then((m) => m.RefundReportComponent),
+      },
+      {
+        path: 'raw-material-stock-report',
+        title: 'Raw Material Stock Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./raw-material-stock-report/raw-material-stock-report.component').then((m) => m.RawMaterialStockReportComponent),
+      },
+      {
+        path: 'raw-material-consumption-report',
+        title: 'RawMaterial Consumption Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./raw-material-consumption-report/raw-material-consumption-report.component').then(
+            (m) => m.RawMaterialConsumptionReportComponent,
+          ),
+      },
+      {
+        path: 'raw-material-receive-report',
+        title: 'Raw Material Receive Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./raw-material-receive-report/raw-material-receive-report.component').then((m) => m.RawMaterialReceiveReportComponent),
+      },
+      {
+        path: 'raw-material-damage-lost-report',
+        title: 'Raw Material Damage & Lost Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'damage' },
+        loadComponent: () =>
+          import('./raw-material-stock-out-report/raw-material-stock-out-report.component').then((m) => m.RawMaterialStockOutReportComponent),
+      },
+      {
+        path: 'raw-material-return-report',
+        title: 'Raw Material Return Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'return' },
+        loadComponent: () =>
+          import('./raw-material-stock-out-report/raw-material-stock-out-report.component').then((m) => m.RawMaterialStockOutReportComponent),
+      },
+      {
+        path: 'periodical-stock-report',
+        title: 'Periodical Stock Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./periodical-stock-report/periodical-stock-report.component').then((m) => m.PeriodicalStockReportComponent),
+      },
+      {
+        path: 'member-wise-consumption-report',
+        title: 'Member Wise Consumption Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () =>
+          import('./member-wise-consumption-report/member-wise-consumption-report.component').then((m) => m.MemberWiseConsumptionReportComponent),
+      },
+      {
+        path: 'recipe-report',
+        title: 'Recipe Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./recipe-report/recipe-report.component').then((m) => m.RecipeReportComponent),
+      },
+      {
+        path: 'kitchen-issue-report',
+        title: 'Kitchen Issue Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./kitchen-issue-report/kitchen-issue-report.component').then((m) => m.KitchenIssueReportComponent),
+      },
+      {
+        path: 'sales-summary-report',
+        title: 'Sales Summary Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'SalesSummary' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'sales-details-report',
+        title: 'Sales Details Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'SalesDetails' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'waiter-wise-sales-summary-report',
+        title: 'Waiter Wise Sales Summary Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'WaiterWise' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'item-wise-sale-summary-report',
+        title: 'Item Wise Sale Summary Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'ItemWise' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'category-wise-item-sale-report',
+        title: 'Category Wise Item Sale Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'CategoryWise' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'month-wise-sale-report',
+        title: 'Month Wise Sale Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'MonthWise' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'top-seller-report',
+        title: 'Top Seller Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'TopSeller' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'worst-seller-report',
+        title: 'Worst Seller Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'WorstSeller' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'time-wise-sale-report',
+        title: 'Time Wise Sale Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'TimeWise' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'member-sales-report',
+        title: 'Member Sales Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'MemberSales' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'area-wise-sales-report',
+        title: 'Area Wise Sales Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'AreaWise' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'sales-void-report',
+        title: 'Sales Void Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'SalesVoid' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'production-vs-sale-report',
+        title: 'Production vs Sale Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'ProductionVsSale' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'paid-unpaid-invoice-report',
+        title: 'Paid/Unpaid Invoice Report | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        data: { kind: 'PaidUnpaid' },
+        loadComponent: () => import('./sales-report/sales-report.component').then((m) => m.SalesReportComponent),
+      },
+      {
+        path: 'member-category',
+        title: 'Member Category | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./member-category/member-category.component').then((m) => m.MemberCategoryComponent),
+      },
+      {
+        path: 'member',
+        title: 'Member | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./member/member.component').then((m) => m.MemberComponent),
+      },
+      {
+        path: 'member-topup',
+        title: 'Member Topup | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./member-topup/member-topup.component').then((m) => m.MemberTopupComponent),
+      },
+      {
+        path: 'member-topup-paytype',
+        title: 'Member Topup Paytype changed | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./member-topup-paytype/member-topup-paytype.component').then((m) => m.MemberTopupPayTypeComponent),
+      },
+      {
+        path: 'member-pin',
+        title: 'Member PIN Changed | Back Office',
+        canActivate: [backOfficeMenuGuard],
+        loadComponent: () => import('./member-pin/member-pin.component').then((m) => m.MemberPinComponent),
+      },
+      { path: 'topup-refund-reprint', title: 'Topup/Refund Reprint | Back Office', canActivate: [backOfficeMenuGuard], loadComponent: () => import('./member-operations/member-operations.component').then((m) => m.MemberOperationsComponent), data: { operation: 'reprint' } },
+      { path: 'member-contribution-setup', title: 'Member Contribution Setup | Back Office', canActivate: [backOfficeMenuGuard], loadComponent: () => import('./member-operations/member-operations.component').then((m) => m.MemberOperationsComponent), data: { operation: 'setup' } },
+      { path: 'apply-contribution', title: 'Apply Contribution | Back Office', canActivate: [backOfficeMenuGuard], loadComponent: () => import('./member-operations/member-operations.component').then((m) => m.MemberOperationsComponent), data: { operation: 'apply' } },
+      { path: 'quick-book-posting', title: 'Quick Book Posting & Day Closing | Back Office', canActivate: [backOfficeMenuGuard], loadComponent: () => import('./day-close/day-close.component').then((m) => m.DayCloseComponent) },
+      { path: 'member-refund', title: 'Member Refund | Back Office', canActivate: [backOfficeMenuGuard], loadComponent: () => import('./member-operations/member-operations.component').then((m) => m.MemberOperationsComponent), data: { operation: 'refund' } },
+      { path: 'day-closing', title: 'Day Closing | Back Office', canActivate: [backOfficeMenuGuard], loadComponent: () => import('./member-operations/member-operations.component').then((m) => m.MemberOperationsComponent), data: { operation: 'closing' } },
+      { path: 'invoice-markup', title: 'Invoice Markup | Back Office', canActivate: [backOfficeMenuGuard], loadComponent: () => import('./member-operations/member-operations.component').then((m) => m.MemberOperationsComponent), data: { operation: 'markup' } },
+    ],
+  },
+];

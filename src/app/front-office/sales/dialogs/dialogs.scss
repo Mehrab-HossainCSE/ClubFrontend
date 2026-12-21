@@ -1,0 +1,67 @@
+// Shared by the sales dialogs.
+
+.option-group {
+  margin-bottom: 1.5rem;
+}
+
+.choice-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius);
+  background: var(--club-surface);
+  transition: background-color 0.2s, border-color 0.2s;
+
+  &.chosen {
+    border-color: var(--club-sage);
+    background: var(--club-mint-50);
+  }
+}
+
+.qty-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.qty-value {
+  min-width: 2rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.letter-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+
+  .btn {
+    padding: 0.75rem 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice {
+    transition: none;
+  }
+}

@@ -1,0 +1,22 @@
+@if (store.state().result; as result) {
+  <section class="club-card p-4 text-center done-card" aria-labelledby="done-heading">
+    <span class="done-mark" aria-hidden="true">✓</span>
+    <h2 id="done-heading" class="h5 mb-1">Order sent to the kitchen</h2>
+    <p class="text-muted-club mb-4">The kitchen ticket is queued for printing.</p>
+    <dl class="done-figures">
+      <div>
+        <dt>Invoice</dt>
+        <dd>{{ result.Invoice }}</dd>
+      </div>
+      <div>
+        <dt>Order number</dt>
+        <dd>{{ result.OrderNo }}</dd>
+      </div>
+      <div>
+        <dt>Net amount</dt>
+        <dd>{{ result.NetAmount | number: '1.2-2' }}</dd>
+      </div>
+    </dl>
+    <button type="button" class="btn btn-primary" (click)="store.reset()">New order</button>
+  </section>
+}

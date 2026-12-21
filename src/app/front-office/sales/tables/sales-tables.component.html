@@ -1,0 +1,47 @@
+<section class="club-card p-4" aria-labelledby="tables-heading">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <h2 id="tables-heading" class="h5 mb-0">Tables in {{ store.state().areaName }}</h2>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <ul class="table-legend" aria-label="Legend">
+        <li><span class="legend-dot legend-free" aria-hidden="true"></span>All chairs free</li>
+        <li><span class="legend-dot legend-partial" aria-hidden="true"></span>Some booked</li>
+        <li><span class="legend-dot legend-full" aria-hidden="true"></span>Full</li>
+      </ul>
+      <button type="button" class="btn btn-outline-secondary" (click)="back()">Back</button>
+    </div>
+  </div>
+
+  @if (notice()) {
+    <div class="alert alert-warning" role="alert">{{ notice() }}</div>
+  }
+
+  @if (isLoading()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading tables…
+    </div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    <div class="table-grid">
+      @for (table of tables(); track table.TableId; let i = $index) {
+        <button
+          type="button"
+          class="table-tile"
+          [class]="'table-' + status(table)"
+          [style.--i]="i"
+          [attr.aria-label]="describe(table)"
+          (click)="choose(table)"
+        >
+          <app-table-visual [label]="table.TableName" [chairs]="chairs(table)" />
+          <span class="table-meta" aria-hidden="true">{{ table.Free }} of {{ table.NoOfChair }} free</span>
+        </button>
+      } @empty {
+        <p class="text-muted-club mb-0">No tables in this area.</p>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,482 @@
+// ---------- Back Office pages: the grid fills the page, only its rows scroll ----------
+// .bo-page          fills the window under the top bar (title row + one card)
+// .bo-page-head     page title and its main button
+// .bo-grid-card     the card: .bo-grid-bar on top, the .table-scroll below takes the rest
+// .table-scroll     any scrolling grid; outside .bo-page it is as tall as the window allows
+// td data-label     on phones each row becomes a card, with this text before the value
+
+:root {
+  --bo-topbar-height: 3.75rem;
+  --bo-page-padding: 1.5rem;
+  --bo-grid-line: #EBF1ED;
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --bo-page-padding: 1rem;
+  }
+}
+
+.bo-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: calc(100dvh - var(--bo-topbar-height) - 2 * var(--bo-page-padding));
+  min-height: 26rem; // low windows: the page scrolls instead of squeezing the grid away
+}
+
+.bo-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 2.375rem; // same with and without a button
+}
+
+.bo-grid-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+
+  // Everything between the bar and the grid (loading, empty, error) keeps the card's side space.
+  > :not(.bo-grid-bar, .bo-grid-foot, .table-scroll, .bo-grid-fill) {
+    margin: 1.25rem;
+  }
+
+  // The grid runs edge to edge in the card.
+  .bo-content & .table-scroll {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+}
+
+// A form or wrapper between the card and its grid.
+.bo-grid-fill {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.bo-grid-bar,
+.bo-grid-foot {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 1.25rem;
+}
+
+.bo-grid-bar {
+  justify-content: space-between;
+}
+
+// Sits at the bottom of the card, however few rows there are.
+.bo-grid-foot {
+  margin-top: auto;
+
+  .alert {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+
+.bo-grid-tools {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+
+  input[type='search'] {
+    width: 20rem;
+    max-width: 100%;
+  }
+}
+
+.bo-count {
+  margin-left: 0.25rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--club-mint-50);
+  color: var(--club-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// ---------- The grid ----------
+.table-scroll {
+  max-height: 28rem;
+  overflow: auto;
+
+  // Back Office pages with more than the grid on them: as tall as the window allows.
+  .bo-content & {
+    max-height: max(20rem, calc(100dvh - var(--bo-topbar-height) - 13rem));
+  }
+
+  overscroll-behavior: contain;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius);
+  background: var(--club-surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--club-sage) transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--club-primary);
+    outline-offset: -2px;
+  }
+
+  &[inert] {
+    opacity: 0.6;
+  }
+
+  > .table {
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: var(--club-mint-50);
+    --bs-table-active-bg: var(--club-champagne-50);
+    margin-bottom: 0;
+    border-collapse: separate; // keeps the lines of the sticky header while the rows scroll
+    border-spacing: 0;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+
+    > :not(caption) > * > * {
+      padding: 0.4375rem 0.75rem;
+      border-bottom: 1px solid var(--bo-grid-line);
+
+      &:first-child {
+        padding-left: 1.25rem;
+      }
+
+      &:last-child {
+        padding-right: 1.25rem;
+      }
+    }
+
+    > tbody:last-child > tr:last-child > * {
+      border-bottom: 0;
+    }
+
+    > thead th {
+      padding-block: 0.5625rem;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--club-mint-50);
+      border-bottom-color: var(--club-border);
+      color: var(--club-primary-dark);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    > tfoot > tr > * {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      border-top: 1px solid var(--club-border);
+      border-bottom: 0;
+      background: var(--club-surface);
+    }
+  }
+
+  td.text-muted-club {
+    color: var(--club-muted);
+  }
+
+  // The row buttons stay in reach when a wide grid scrolls sideways.
+  .col-actions {
+    position: sticky;
+    right: 0;
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  thead th.col-actions {
+    z-index: 3;
+  }
+
+  td.col-actions {
+    z-index: 1;
+    background: var(--club-surface);
+  }
+
+  tr:hover > td.col-actions {
+    background: var(--club-mint-50);
+  }
+
+  .table-active > td.col-actions {
+    background: var(--club-champagne-50);
+  }
+
+  .col-actions .btn {
+    padding-block: 0.125rem;
+  }
+}
+
+.bo-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: -0.25rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+
+  svg {
+    fill: currentColor;
+    opacity: 0.35;
+  }
+
+  &:hover {
+    background: var(--club-border);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--club-primary);
+  }
+
+  th[aria-sort] & svg {
+    opacity: 1;
+  }
+
+  th[aria-sort='ascending'] & .bo-sort-down,
+  th[aria-sort='descending'] & .bo-sort-up {
+    opacity: 0.25;
+  }
+}
+
+// Yes/No columns: the Yes rows stand out, the text stays.
+.bo-flag {
+  display: inline-block;
+  min-width: 2.75rem;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--club-border);
+  border-radius: 999px;
+  color: var(--club-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+
+  &.is-on {
+    border-color: transparent;
+    background: var(--club-mint-50);
+    color: var(--club-primary-dark);
+    font-weight: 600;
+  }
+}
+
+tr:hover > td > .bo-flag.is-on {
+  background: var(--club-surface);
+}
+
+// ---------- Phones: each row becomes a card ----------
+@media (max-width: 575.98px) {
+  .bo-grid-tools,
+  .bo-grid-tools input[type='search'] {
+    width: 100%;
+  }
+
+  .bo-grid-bar,
+  .bo-grid-foot {
+    padding-inline: 1rem;
+  }
+
+  .bo-grid-card > :not(.bo-grid-bar, .bo-grid-foot, .table-scroll, .bo-grid-fill) {
+    margin-inline: 1rem;
+  }
+
+  .table-scroll > .table.bo-stack {
+    display: block;
+
+    > thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    > tbody {
+      display: block;
+    }
+
+    > tbody > tr {
+      position: relative;
+      display: block;
+      padding: 0.75rem 5rem 0.75rem 1rem;
+      border-bottom: 1px solid var(--club-border);
+
+      &.table-active {
+        background: var(--club-champagne-50);
+      }
+
+      > td {
+        display: flex;
+        gap: 0.75rem;
+        padding: 0.125rem 0;
+        border: 0;
+        box-shadow: none;
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+
+        &[data-label]::before {
+          content: attr(data-label);
+          flex: 0 0 7.5rem;
+          color: var(--club-muted);
+          font-size: 0.8125rem;
+          font-weight: 400;
+          line-height: 1.6;
+        }
+
+        &.col-actions {
+          position: absolute;
+          top: 0.75rem;
+          right: 1rem;
+          width: auto;
+          padding: 0;
+          background: none;
+        }
+      }
+    }
+  }
+}
+
+// ---------- Breadcrumb in the top bar ----------
+.bo-trail {
+  min-width: 0;
+  font-size: 0.9375rem;
+
+  ol {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    overflow: hidden;
+    color: var(--club-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    + li::before {
+      content: '/';
+      margin: 0 0.5rem;
+      color: var(--club-border);
+    }
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--club-primary);
+      text-decoration: underline;
+    }
+  }
+
+  [aria-current] {
+    color: var(--club-text);
+    font-weight: 600;
+  }
+}
+
+// Narrow bars keep only the page's own name.
+@media (max-width: 767.98px) {
+  .bo-trail li:not([aria-current]) {
+    display: none;
+  }
+
+  .bo-trail li:only-child {
+    display: block;
+  }
+
+  .bo-trail li + li[aria-current]::before {
+    content: none;
+  }
+}
+
+// ---------- Fields: white, so they read as places to type; read-only and disabled ones stay tinted ----------
+.bo-content,
+.bo-drawer {
+  .form-control:not(:disabled, [readonly]),
+  .form-select:not(:disabled),
+  .form-check-input:not(:checked, :indeterminate, :disabled) {
+    background-color: var(--club-surface);
+  }
+
+  .form-check-input:not(:checked, :indeterminate, :focus) {
+    border-color: $input-border-color; // as the text fields
+  }
+
+  .alert-info {
+    --bs-alert-color: var(--club-primary-dark);
+    --bs-alert-bg: var(--club-mint-50);
+    --bs-alert-border-color: var(--club-sage);
+  }
+
+  .form-control[readonly] {
+    background-color: var(--club-mint-50);
+  }
+}
+
+// ---------- Reports: the sheet's own table scrolls under a fixed header row ----------
+@media screen {
+  .report-body {
+    max-height: max(22rem, calc(100dvh - var(--bo-topbar-height) - 16.5rem)); // the sheet's heading and the page buttons fit too
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--club-sage) transparent;
+
+    // One scroller only, or the header row would stick to the wrong one.
+    .table-responsive {
+      overflow: visible;
+    }
+
+    // Page buttons a report keeps inside the sheet stay in view.
+    > nav {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      padding-top: 0.5rem;
+      background: var(--club-surface);
+    }
+
+    .report-table > thead {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      box-shadow: inset 0 1px 0 #b9c4bd, 0 1px 0 #b9c4bd; // collapsed borders scroll away with the rows
+    }
+  }
+}
+
+@media print {
+  .bo-page {
+    height: auto;
+    min-height: 0;
+  }
+
+  .bo-grid-card,
+  .table-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

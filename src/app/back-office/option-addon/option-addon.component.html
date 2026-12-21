@@ -1,0 +1,342 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">{{ page.heading }}</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New {{ page.noun }}</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="oa-list-heading"
+    [appGrid]="filtered()"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="oa-list-heading" class="h5 mb-0">
+        {{ page.listHeading }}
+        @if (rows().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === rows().length ? rows().length : grid.rows().length + ' of ' + rows().length }}</span>
+        }
+      </h2>
+      @if (rows().length > 0) {
+        <div class="bo-grid-tools">
+          <label for="oa-search" class="visually-hidden">Find an {{ page.nounLower }}</label>
+          <input
+            id="oa-search"
+            type="search"
+            class="form-control form-control-sm"
+            maxlength="350"
+            autocomplete="off"
+            [placeholder]="page.noun + ', kitchen or code'"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && rows().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading {{ page.listHeading.toLowerCase() }}…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (rows().length === 0) {
+      <p class="text-muted-club mb-0">No {{ page.listHeading.toLowerCase() }} yet.</p>
+    } @else if (filtered().length === 0) {
+      <p class="text-muted-club mb-0">No {{ page.listHeading.toLowerCase() }} found.</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" [attr.aria-label]="page.listHeading">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="Id">Code</th>
+              <th scope="col" appSort="Name">{{ page.noun }}</th>
+              @if (page.isOption) {
+                <th scope="col" appSort="NameInvoice">Name 2</th>
+              }
+              <th scope="col" class="text-end" appSort="Price">Price</th>
+              @if (page.isOption) {
+                <th scope="col" class="text-end" appSort="HhPrice">HH price</th>
+              }
+              <th scope="col" appSort="KitchenName">Kitchen</th>
+              <th scope="col" class="text-end" appSort="VatPercent">VAT</th>
+              <th scope="col" class="text-end" appSort="SdPercent">SD</th>
+              <th scope="col" class="text-end" appSort="ProfitPercent">Profit</th>
+              <th scope="col" appSort="IsInventory">Inventory</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of grid.rows(); track r.Id) {
+              <tr [class.table-active]="editing()?.Id === r.Id">
+                <td class="text-muted-club" data-label="Code">{{ r.Id }}</td>
+                <td class="fw-semibold" [attr.data-label]="page.noun">{{ r.Name }}</td>
+                @if (page.isOption) {
+                  <td data-label="Name 2">{{ r.NameInvoice || '—' }}</td>
+                }
+                <td class="text-end text-nowrap" data-label="Price">{{ r.Price | number: '1.2-2' }}</td>
+                @if (page.isOption) {
+                  <td class="text-end text-nowrap" data-label="HH price">{{ r.HhPrice | number: '1.2-2' }}</td>
+                }
+                <td data-label="Kitchen">{{ r.KitchenName || '—' }}</td>
+                <td class="text-end text-nowrap" data-label="VAT">{{ r.VatPercent | number: '1.0-2' }}</td>
+                <td class="text-end text-nowrap" data-label="SD">{{ r.SdPercent | number: '1.0-2' }}</td>
+                <td class="text-end text-nowrap" data-label="Profit">{{ r.ProfitPercent | number: '1.0-2' }}</td>
+                <td data-label="Inventory"><span class="bo-flag" [class.is-on]="r.IsInventory">{{ r.IsInventory ? 'Yes' : 'No' }}</span></td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + r.Name" (click)="edit(r)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="oa-form-heading"
+  size="lg"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving() || isDeleting()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="oa-form-heading" class="h5 mb-0">
+    @if (editing(); as r) {
+      Edit {{ page.noun }} {{ r.Id }}
+    } @else {
+      New {{ page.noun }}
+    }
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="row g-3 mb-3">
+      <div class="col-12">
+        <label for="oa-name" class="form-label">{{ page.noun }} name</label>
+        <input
+          #nameInput
+          id="oa-name"
+          type="text"
+          class="form-control"
+          formControlName="Name"
+          [maxlength]="page.nameMax"
+          autocomplete="off"
+          [class.is-invalid]="hasError('Name')"
+          [attr.aria-invalid]="hasError('Name')"
+          aria-describedby="oa-name-error"
+        />
+        @if (hasError('Name')) {
+          <div id="oa-name-error" class="invalid-feedback">{{ message$('Name') }}</div>
+        }
+      </div>
+      @if (page.isOption) {
+        <div class="col-12">
+          <label for="oa-name-invoice" class="form-label">Option name 2</label>
+          <input
+            id="oa-name-invoice"
+            type="text"
+            class="form-control"
+            formControlName="NameInvoice"
+            maxlength="250"
+            autocomplete="off"
+            [class.is-invalid]="hasError('NameInvoice')"
+            [attr.aria-invalid]="hasError('NameInvoice')"
+            aria-describedby="oa-name-invoice-error"
+          />
+          @if (hasError('NameInvoice')) {
+            <div id="oa-name-invoice-error" class="invalid-feedback">{{ message$('NameInvoice') }}</div>
+          }
+        </div>
+      }
+
+      <div class="col-md-6">
+        <label for="oa-kitchen" class="form-label">Kitchen</label>
+        <select
+          id="oa-kitchen"
+          class="form-select"
+          formControlName="KitchenId"
+          [class.is-invalid]="hasError('KitchenId')"
+          [attr.aria-invalid]="hasError('KitchenId')"
+          aria-describedby="oa-kitchen-error"
+        >
+          <option [ngValue]="null" disabled>Select</option>
+          @for (k of kitchens(); track k.Id) {
+            <option [ngValue]="k.Id">{{ k.Name }}</option>
+          }
+        </select>
+        @if (hasError('KitchenId')) {
+          <div id="oa-kitchen-error" class="invalid-feedback">{{ message$('KitchenId') }}</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="oa-price" class="form-label">{{ page.isOption ? 'Regular price' : 'Price' }}</label>
+        <input
+          id="oa-price"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="Price"
+          maxlength="15"
+          autocomplete="off"
+          [class.is-invalid]="hasError('Price')"
+          [attr.aria-invalid]="hasError('Price')"
+          aria-describedby="oa-price-error"
+        />
+        @if (hasError('Price')) {
+          <div id="oa-price-error" class="invalid-feedback">{{ message$('Price') }}</div>
+        }
+      </div>
+
+      @if (page.isOption) {
+        <div class="col-md-6">
+          <label for="oa-hh-price" class="form-label">HH price</label>
+          <input
+            id="oa-hh-price"
+            type="text"
+            inputmode="decimal"
+            class="form-control"
+            formControlName="HhPrice"
+            maxlength="15"
+            autocomplete="off"
+            [class.is-invalid]="hasError('HhPrice')"
+            [attr.aria-invalid]="hasError('HhPrice')"
+            aria-describedby="oa-hh-price-error"
+          />
+          @if (hasError('HhPrice')) {
+            <div id="oa-hh-price-error" class="invalid-feedback">{{ message$('HhPrice') }}</div>
+          }
+        </div>
+        <div class="col-md-6">
+          <label for="oa-shot" class="form-label">Shot value</label>
+          <input
+            id="oa-shot"
+            type="text"
+            inputmode="decimal"
+            class="form-control"
+            formControlName="ShotValue"
+            maxlength="9"
+            autocomplete="off"
+            [class.is-invalid]="hasError('ShotValue')"
+            [attr.aria-invalid]="hasError('ShotValue')"
+            aria-describedby="oa-shot-error"
+          />
+          @if (hasError('ShotValue')) {
+            <div id="oa-shot-error" class="invalid-feedback">{{ message$('ShotValue') }}</div>
+          }
+        </div>
+      }
+
+      <div class="col-md-4">
+        <label for="oa-vat" class="form-label">VAT (%)</label>
+        <input
+          id="oa-vat"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="VatPercent"
+          maxlength="6"
+          autocomplete="off"
+          [class.is-invalid]="hasError('VatPercent')"
+          [attr.aria-invalid]="hasError('VatPercent')"
+          aria-describedby="oa-vat-error"
+        />
+        @if (hasError('VatPercent')) {
+          <div id="oa-vat-error" class="invalid-feedback">{{ message$('VatPercent') }}</div>
+        }
+      </div>
+      <div class="col-md-4">
+        <label for="oa-sd" class="form-label">SD (%)</label>
+        <input
+          id="oa-sd"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="SdPercent"
+          maxlength="6"
+          autocomplete="off"
+          [class.is-invalid]="hasError('SdPercent')"
+          [attr.aria-invalid]="hasError('SdPercent')"
+          aria-describedby="oa-sd-error"
+        />
+        @if (hasError('SdPercent')) {
+          <div id="oa-sd-error" class="invalid-feedback">{{ message$('SdPercent') }}</div>
+        }
+      </div>
+      <div class="col-md-4">
+        <label for="oa-profit" class="form-label">Profit (%)</label>
+        <input
+          id="oa-profit"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="ProfitPercent"
+          maxlength="7"
+          autocomplete="off"
+          [class.is-invalid]="hasError('ProfitPercent')"
+          [attr.aria-invalid]="hasError('ProfitPercent')"
+          aria-describedby="oa-profit-error"
+        />
+        @if (hasError('ProfitPercent')) {
+          <div id="oa-profit-error" class="invalid-feedback">{{ message$('ProfitPercent') }}</div>
+        }
+      </div>
+
+      <fieldset class="col-md-6">
+        <legend class="form-label fs-6">Inventory</legend>
+        <div class="d-flex flex-wrap gap-2">
+          <input type="radio" class="btn-check" id="oa-inventory-yes" formControlName="IsInventory" [value]="true" />
+          <label class="btn btn-outline-primary" for="oa-inventory-yes">Yes</label>
+          <input type="radio" class="btn-check" id="oa-inventory-no" formControlName="IsInventory" [value]="false" />
+          <label class="btn btn-outline-primary" for="oa-inventory-no">No</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving() || isDeleting()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editing()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="drawer.cancel()">Cancel</button>
+        @if (editing()) {
+          @if (canDelete()) {
+            <button
+              type="button"
+              class="btn btn-outline-danger ms-auto"
+              [disabled]="isSaving() || isDeleting()"
+              [attr.aria-busy]="isDeleting()"
+              (click)="delete()"
+            >
+              @if (isDeleting()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Deleting…
+              } @else {
+                Delete
+              }
+            </button>
+          }
+        }
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

@@ -1,0 +1,224 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+}
+
+// Every size is a multiple of --u: 1rem at full size, smaller when the nearest container
+// (the chair stage, a table tile) is narrower than the drawing, so it fits without overlap.
+// --box-w, --table-w, --x and the like are unitless, set from the component's layout.
+.tv {
+  --u: min(1rem, calc(100cqi / var(--box-w)));
+  position: relative;
+  display: block;
+  width: calc(var(--box-w) * var(--u));
+  height: calc(var(--box-h) * var(--u));
+  margin: 0 auto;
+  // Chair card size: kept in step with LAYOUT in the component.
+  --chair-w: 1.5;
+  --chair-h: 1.5;
+  // Wood of the table top: no theme colour is brown, so it lives here with the table.
+  // --wood is dark enough for white text at 5:1, where the name sits.
+  --wood-light: #b98a5f;
+  --wood: #94653e;
+  --wood-dark: #6e4a2e;
+}
+
+.tv-lg {
+  --chair-w: 5;
+  --chair-h: 5.5;
+}
+
+.tv-table {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(0.25 * var(--u));
+  width: calc(var(--table-w) * var(--u));
+  height: calc(var(--table-h) * var(--u));
+  padding: calc(0.375 * var(--u));
+  border: 2px solid var(--wood-dark);
+  border-radius: var(--bs-border-radius);
+  background: linear-gradient(145deg, var(--wood-light), var(--wood) 55%, var(--wood-dark));
+  box-shadow: inset 0 0 0 0.25rem rgba(255, 255, 255, 0.12), var(--club-shadow-sm);
+  color: var(--club-surface);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+  animation: fo-pop 0.35s ease-out both;
+
+  .tv-lg & {
+    padding: calc(0.75 * var(--u));
+    border-radius: var(--bs-border-radius-xl);
+  }
+}
+
+.tv-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .tv:not(.tv-lg) & {
+    font-size: 0.75rem;
+  }
+
+  .tv-lg & {
+    font-size: max(0.875rem, calc(1.25 * var(--u)));
+  }
+}
+
+.tv-seats {
+  font-size: max(0.75rem, calc(0.875 * var(--u)));
+}
+
+.tv-counts {
+  display: flex;
+  gap: calc(0.375 * var(--u));
+  margin-top: calc(0.25 * var(--u));
+}
+
+.tv-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: max(1.25rem, calc(1.75 * var(--u)));
+  height: max(1.25rem, calc(1.75 * var(--u)));
+  padding: 0 0.25rem;
+  border-radius: 50rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.tv-count-free {
+  border: 1px solid var(--club-border);
+  background: var(--club-surface);
+  color: var(--club-text);
+}
+
+.tv-count-selected {
+  background: var(--club-primary);
+  color: var(--club-surface);
+}
+
+.tv-count-booked {
+  background: var(--bs-danger);
+  color: var(--club-surface);
+}
+
+// Each chair is centred at (--x, --y) from the table's centre, along one of its sides.
+.tv-chair {
+  --card-bg: var(--club-surface);
+  --slide: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(0.25 * var(--u));
+  width: calc(var(--chair-w) * var(--u));
+  height: calc(var(--chair-h) * var(--u));
+  margin: calc(var(--chair-h) * var(--u) / -2) 0 0 calc(var(--chair-w) * var(--u) / -2);
+  padding: calc(0.125 * var(--u));
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius-sm);
+  background: var(--card-bg);
+  color: var(--club-sage);
+  transform: translate(
+    calc((var(--x) + var(--dx) * var(--slide)) * var(--u)),
+    calc((var(--y) + var(--dy) * var(--slide)) * var(--u))
+  );
+  animation: fo-pop 0.3s ease-out both;
+  animation-delay: calc(0.15s + min(var(--i, 0), 16) * 45ms);
+  transition: transform 0.25s ease, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+
+  .tv-lg & {
+    padding: calc(0.5 * var(--u)) calc(0.25 * var(--u)) calc(0.375 * var(--u));
+    border-radius: var(--bs-border-radius-lg);
+  }
+}
+
+.tv-chair-booked {
+  --card-bg: var(--bs-danger-bg-subtle);
+  border-color: var(--bs-danger-border-subtle);
+  color: var(--bs-danger);
+}
+
+.tv-chair-selected {
+  --card-bg: var(--club-primary);
+  border-color: var(--club-primary-dark);
+  color: var(--club-surface);
+}
+
+.tv-chair-icon {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+
+  .tv-lg & {
+    width: calc(3 * var(--u));
+    height: calc(3 * var(--u));
+  }
+}
+
+// The figure on the chair back is cut out in the card's own colour.
+.tv-person {
+  fill: var(--card-bg);
+}
+
+.tv-seat {
+  filter: brightness(0.85);
+}
+
+// On the tables step the chairs slide out a little when the table is pointed at.
+:host-context(.table-tile:hover) .tv-chair,
+:host-context(.table-tile:focus-visible) .tv-chair {
+  --slide: 0.25;
+}
+
+button.tv-chair {
+  cursor: pointer;
+
+  &:hover {
+    --slide: 0.5;
+    box-shadow: var(--club-shadow-sm);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--club-primary-dark);
+    outline-offset: 2px;
+  }
+}
+
+.tv-chair-label {
+  display: block;
+  font-size: max(0.75rem, calc(1 * var(--u)));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--club-text);
+
+  .tv-chair-booked & {
+    color: var(--bs-danger-text-emphasis);
+  }
+
+  .tv-chair-selected & {
+    color: var(--club-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-table,
+  .tv-chair {
+    animation: none;
+    transition: none;
+  }
+}

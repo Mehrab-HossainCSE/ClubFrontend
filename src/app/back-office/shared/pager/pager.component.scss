@@ -1,0 +1,59 @@
+// Stays at the bottom of the window while a long page scrolls, so the page numbers are always in reach.
+:host {
+  display: block;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.625rem 1rem;
+  background: var(--club-surface);
+  border: 1px solid var(--club-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 -4px 16px rgba(30, 43, 37, 0.06);
+  font-size: 0.875rem;
+}
+
+.pagination {
+  --bs-pagination-font-size: 0.875rem;
+  --bs-pagination-padding-x: 0.625rem;
+  flex-wrap: wrap;
+}
+
+.page-link {
+  min-width: 2.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pager-size {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+
+  select {
+    width: auto;
+  }
+}
+
+// Phones: Previous, the current page and Next.
+@media (max-width: 575.98px) {
+  .page-gap,
+  .page-number:not(.active),
+  .pager-size {
+    display: none;
+  }
+}
+
+@media print {
+  :host {
+    display: none;
+  }
+}

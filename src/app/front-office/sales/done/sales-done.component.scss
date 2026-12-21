@@ -1,0 +1,46 @@
+.done-card {
+  max-width: 36rem;
+  margin: 0 auto;
+  animation: fo-rise 0.35s ease-out both;
+}
+
+.done-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--club-primary);
+  color: var(--club-surface);
+  font-size: 1.75rem;
+  animation: fo-pop 0.4s 0.1s ease-out both;
+}
+
+.done-figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
+
+  dt {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--club-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done-card,
+  .done-mark {
+    animation: none;
+  }
+}

@@ -1,0 +1,106 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">QB Accounts Setup</h1>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist" aria-label="Accounting system">
+  @for (t of tabs; track t.id) {
+    <li class="nav-item" role="presentation">
+      <button
+        type="button"
+        class="nav-link"
+        role="tab"
+        [id]="'accounts-tab-' + t.id"
+        [class.active]="system() === t.id"
+        [attr.aria-selected]="system() === t.id"
+        aria-controls="accounts-panel"
+        [disabled]="isSaving()"
+        (click)="select(t)"
+      >
+        {{ t.label }}
+      </button>
+    </li>
+  }
+</ul>
+
+<div id="accounts-panel" role="tabpanel" [attr.aria-labelledby]="'accounts-tab-' + system()">
+  @if (isLoading()) {
+    <div class="club-card p-4 d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading {{ label() }} accounts…
+    </div>
+  } @else if (loadError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 text-pre-line" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="row g-3 mb-3">
+        @for (g of groups(); track g.Name) {
+          <div class="col-xl-6">
+            <section class="club-card p-4 h-100" [attr.aria-labelledby]="'group-' + $index">
+              <h2 [id]="'group-' + $index" class="h5 mb-3">{{ g.Name }}</h2>
+              @for (a of g.Accounts; track a.Key; let last = $last) {
+                <fieldset class="row g-2" [class.mb-3]="!last">
+                  <legend class="col-12 form-label fs-6 fw-semibold mb-0">{{ a.Label }}</legend>
+                  <div class="col-sm-4">
+                    <label [for]="'code-' + a.Key" class="form-label small text-muted-club mb-1">Code</label>
+                    <input
+                      [id]="'code-' + a.Key"
+                      type="text"
+                      class="form-control"
+                      [formControlName]="a.Key + 'Code'"
+                      [maxlength]="codeMax()"
+                      autocomplete="off"
+                      spellcheck="false"
+                      [class.is-invalid]="hasError(a.Key + 'Code')"
+                      [attr.aria-invalid]="hasError(a.Key + 'Code')"
+                      [attr.aria-describedby]="'code-' + a.Key + '-error'"
+                    />
+                    @if (hasError(a.Key + 'Code')) {
+                      <div [id]="'code-' + a.Key + '-error'" class="invalid-feedback">Use {{ codeMax() }} characters or fewer.</div>
+                    }
+                  </div>
+                  <div class="col-sm-8">
+                    <label [for]="'title-' + a.Key" class="form-label small text-muted-club mb-1">Title</label>
+                    <input
+                      [id]="'title-' + a.Key"
+                      type="text"
+                      class="form-control"
+                      [formControlName]="a.Key + 'Title'"
+                      [maxlength]="titleMax()"
+                      autocomplete="off"
+                      [class.is-invalid]="hasError(a.Key + 'Title')"
+                      [attr.aria-invalid]="hasError(a.Key + 'Title')"
+                      [attr.aria-describedby]="'title-' + a.Key + '-error'"
+                    />
+                    @if (hasError(a.Key + 'Title')) {
+                      <div [id]="'title-' + a.Key + '-error'" class="invalid-feedback">Use {{ titleMax() }} characters or fewer.</div>
+                    }
+                  </div>
+                </fieldset>
+              }
+            </section>
+          </div>
+        }
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else {
+            Save {{ label() }} accounts
+          }
+        </button>
+      </div>
+      @if (message()) {
+        <div class="alert alert-success mt-3 mb-0" role="status">{{ message() }}</div>
+      }
+      @if (error()) {
+        <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ error() }}</div>
+      }
+    </form>
+  }
+</div>

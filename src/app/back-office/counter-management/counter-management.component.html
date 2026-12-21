@@ -1,0 +1,174 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Counter Management</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New Counter</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="counter-list-heading"
+    [appGrid]="counters()"
+    [searchIn]="['CounterId', 'MacAddress', 'InvoicePrintCopy']"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="counter-list-heading" class="h5 mb-0">
+        Counters
+        @if (counters().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === counters().length ? counters().length : grid.rows().length + ' of ' + counters().length }}</span>
+        }
+      </h2>
+      @if (counters().length > 0) {
+        <div class="bo-grid-tools">
+          <input
+            type="search"
+            class="form-control form-control-sm"
+            placeholder="Search"
+            aria-label="Search counters"
+            maxlength="100"
+            autocomplete="off"
+            [value]="grid.query()"
+            (input)="grid.query.set($any($event.target).value)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && counters().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading counters…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (counters().length === 0) {
+      <p class="text-muted-club mb-0">No counters yet.</p>
+    } @else if (grid.rows().length === 0) {
+      <p class="text-muted-club mb-0" aria-live="polite">Nothing matches "{{ grid.query() }}".</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Counters">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="CounterId">Counter ID</th>
+              <th scope="col" appSort="MacAddress">MAC address</th>
+              <th scope="col" class="text-end" appSort="InvoicePrintCopy">Inv. print copies</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of grid.rows(); track c.CounterId) {
+              <tr [class.table-active]="editingId() === c.CounterId">
+                <td class="fw-semibold" data-label="Counter ID">{{ c.CounterId }}</td>
+                <td class="font-monospace" data-label="MAC address">{{ c.MacAddress }}</td>
+                <td class="text-end" data-label="Inv. print copies">{{ c.InvoicePrintCopy ?? '—' }}</td>
+                <td class="col-actions">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    [attr.aria-label]="'Edit counter ' + c.CounterId"
+                    (click)="edit(c)"
+                  >
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="counter-form-heading"
+  [editing]="editingId()"
+  [message]="message()"
+  [busy]="isSaving()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="counter-form-heading" class="h5 mb-0">
+    @if (editingId(); as id) {
+      Edit Counter {{ id }}
+    } @else {
+      New Counter
+    }
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="mb-3">
+      <label for="counter-id" class="form-label">Counter ID</label>
+      <input
+        id="counter-id"
+        type="text"
+        class="form-control-plaintext fw-semibold"
+        [value]="editingId() ?? (nextCounterId() || '—')"
+        readonly
+      />
+    </div>
+    <div class="mb-3">
+      <label for="counter-mac" class="form-label">MAC address</label>
+      <input
+        #macInput
+        id="counter-mac"
+        type="text"
+        class="form-control text-uppercase"
+        formControlName="MacAddress"
+        maxlength="17"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="e.g. 00AABBCC0001"
+        [class.is-invalid]="hasError('MacAddress')"
+        [attr.aria-invalid]="hasError('MacAddress')"
+        aria-describedby="counter-mac-error"
+      />
+      @if (hasError('MacAddress')) {
+        <div id="counter-mac-error" class="invalid-feedback">{{ macMessage() }}</div>
+      }
+    </div>
+    <div class="mb-3">
+      <label for="counter-copies" class="form-label">Invoice print copies <span class="text-muted-club">(optional)</span></label>
+      <input
+        id="counter-copies"
+        type="text"
+        inputmode="numeric"
+        class="form-control"
+        formControlName="InvoicePrintCopy"
+        maxlength="3"
+        autocomplete="off"
+        placeholder="1"
+        [class.is-invalid]="hasError('InvoicePrintCopy')"
+        [attr.aria-invalid]="hasError('InvoicePrintCopy')"
+        aria-describedby="counter-copies-error"
+      />
+      @if (hasError('InvoicePrintCopy')) {
+        <div id="counter-copies-error" class="invalid-feedback">{{ copiesMessage() }}</div>
+      }
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editingId()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving()" (click)="drawer.cancel()">Cancel</button>
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

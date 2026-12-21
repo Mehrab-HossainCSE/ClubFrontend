@@ -1,0 +1,14 @@
+.report-top {
+  outline: 0; // focused by code after a page change, not by the keyboard
+  scroll-margin-top: 4.5rem; // below the fixed top bar
+}
+
+// Inner groups sit under their outer group.
+.group-inner td {
+  padding-left: 1.25rem;
+  background: #fbf8f1;
+}
+
+.is-loading {
+  opacity: 0.55;
+}

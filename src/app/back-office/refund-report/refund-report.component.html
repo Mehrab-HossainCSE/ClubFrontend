@@ -1,0 +1,41 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Refund Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3">
+  @if (isLoadingUsers()) {
+    <div class="d-flex align-items-center gap-2" role="status"><span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span> Loading users…</div>
+  } @else if (userError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0" role="alert"><span>{{ userError() }}</span><button type="button" class="btn btn-sm btn-outline-danger" (click)="loadUsers()">Try again</button></div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+      <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-3"><label for="refund-from" class="form-label">Start date</label><input id="refund-from" type="date" class="form-control" formControlName="FromDate" /></div>
+        <div class="col-sm-6 col-lg-3"><label for="refund-to" class="form-label">End date</label><input id="refund-to" type="date" class="form-control" formControlName="ToDate" /></div>
+        <div class="col-sm-6 col-lg-3"><label for="refund-user" class="form-label">User</label><select id="refund-user" class="form-select" formControlName="UserId">@for (user of users(); track user.UserId) { <option [value]="user.UserId">{{ user.Name }}</option> }</select></div>
+        <div class="col-sm-6 col-lg-3"><button type="submit" class="btn btn-primary w-100" [disabled]="isGenerating()">{{ isGenerating() ? 'Generating…' : 'Generate report' }}</button></div>
+      </div>
+    </form>
+    @if (error()) { <div class="alert alert-danger mt-3 mb-0" role="alert">{{ error() }}</div> }
+  }
+</section>
+
+@if (report(); as data) {
+  <app-report-sheet title="Refund Report" [company]="data.Company" [filters]="reportFilters()" [generatedAt]="data.GeneratedAt" [generatedBy]="data.GeneratedBy" orientation="landscape">
+    @if (data.Rows.length === 0) {
+      <p class="report-empty mb-0">No data found for this period.</p>
+    } @else {
+      <div class="table-responsive"><table class="report-table">
+        <thead><tr><th>SL</th><th>Date</th><th>Refund ID</th><th>Member</th><th>Membership no.</th><th>Card no.</th><th>Phone</th><th>Payment</th><th>Bank / card</th><th>Cheque / card no.</th><th>Notes</th><th>Amount</th><th>User</th></tr></thead>
+        <tbody>@for (row of visible(); track row.CustomerLedgerID; let i = $index) {
+          <tr><td class="num">{{ (page() - 1) * 25 + i + 1 }}</td><td>{{ displayDate(row.Dates) }}</td><td>{{ row.RefundId }}</td><td>{{ row.Title }} {{ row.CusName }}</td><td>{{ row.MembershipNO }}</td><td>{{ row.CardNo }}</td><td>{{ row.Phone }}</td><td>{{ row.PayType }}</td><td>{{ row.BankCreditCardName }}</td><td>{{ row.ChequeCardNo }}</td><td>{{ row.Notes }}</td><td class="num">{{ absoluteAmount(row.Amount) | number: '1.2-2' }}</td><td>{{ row.username || row.LogInName || row.UpdateBy }}</td></tr>
+        }</tbody>
+        <tfoot><tr class="grand-row"><td colspan="11">Total ({{ data.Rows.length }} refunds)</td><td class="num">{{ total() | number: '1.2-2' }}</td><td></td></tr></tfoot>
+      </table></div>
+      <nav class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3 no-print" aria-label="Report pages">
+        <span>Page {{ page() }} of {{ pages() }} · {{ data.Rows.length }} records</span>
+        <div class="btn-group"><button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="page() <= 1" (click)="setPage(page() - 1)">Previous</button>@for (number of pageNumbers(); track number) { <button class="btn btn-sm" type="button" [class.btn-primary]="page() === number" [class.btn-outline-secondary]="page() !== number" (click)="setPage(number)">{{ number }}</button> }<button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="page() >= pages()" (click)="setPage(page() + 1)">Next</button></div>
+      </nav>
+    }
+  </app-report-sheet>
+}

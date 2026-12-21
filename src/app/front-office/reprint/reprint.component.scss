@@ -1,0 +1,33 @@
+.invoice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.invoice-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+
+  .form-check-input {
+    margin-top: 0;
+  }
+
+  &.chosen {
+    border-color: var(--club-sage);
+    background: var(--club-mint-50);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-option {
+    transition: none;
+  }
+}

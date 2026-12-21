@@ -1,0 +1,58 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Recipe Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="recipe-report-filter-heading">
+  <h2 id="recipe-report-filter-heading" class="h5 mb-3">Filters</h2>
+
+  @if (isLoading()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading filters…
+    </div>
+  } @else if (loadError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadLookups()">Try again</button>
+    </div>
+  } @else {
+    <div class="row g-3 align-items-end">
+      <div class="col-sm-6 col-lg-3">
+        <label for="recipe-report-category" class="form-label">Category</label>
+        <select id="recipe-report-category" class="form-select" [value]="categoryId()" (change)="onCategory($event)">
+          <option value="ALL">All</option>
+          @for (category of lookups()?.Categories ?? []; track category.Id) {
+            <option [value]="category.Id">{{ category.Name }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="recipe-report-item" class="form-label">Item</label>
+        <select id="recipe-report-item" class="form-select" [value]="itemId()" (change)="onItem($event)">
+          <option value="ALL">All</option>
+          @for (item of items(); track item.Id) {
+            <option [value]="item.Id">{{ item.Name }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <button
+          type="button"
+          class="btn btn-primary w-100"
+          [disabled]="view.isGenerating()"
+          [attr.aria-busy]="view.isGenerating()"
+          (click)="generate()"
+        >
+          @if (view.isGenerating()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Generating…
+          } @else {
+            Generate
+          }
+        </button>
+      </div>
+    </div>
+  }
+</section>
+
+<app-paged-report #view />

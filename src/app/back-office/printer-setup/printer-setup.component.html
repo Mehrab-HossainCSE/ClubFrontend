@@ -1,0 +1,86 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Printer Setup</h1>
+  </div>
+
+  <section class="club-card bo-grid-card" aria-labelledby="printers-heading">
+    <div class="bo-grid-bar">
+      <h2 id="printers-heading" class="h5 mb-0">Area Printers</h2>
+    </div>
+
+    @if (isLoading()) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading areas…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (areas().length === 0) {
+      <p class="text-muted-club mb-0">No areas yet.</p>
+    } @else {
+      <form class="bo-grid-fill" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <datalist id="area-printer-names">
+          @for (p of printerNames(); track p) {
+            <option [value]="p"></option>
+          }
+        </datalist>
+        <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Area printers">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Area</th>
+                <th scope="col">Printer</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="printers">
+              @for (a of areas(); track a.AreaId; let i = $index) {
+                <tr>
+                  <th scope="row" class="fw-semibold">
+                    <label [for]="'area-printer-' + a.AreaId" class="mb-0">{{ a.Name }}</label>
+                  </th>
+                  <td>
+                    <input
+                      [id]="'area-printer-' + a.AreaId"
+                      type="text"
+                      class="form-control form-control-sm"
+                      [formControlName]="i"
+                      [maxlength]="printerMax"
+                      list="area-printer-names"
+                      autocomplete="off"
+                      spellcheck="false"
+                      [class.is-invalid]="hasError(i)"
+                      [attr.aria-invalid]="hasError(i)"
+                      [attr.aria-describedby]="'area-printer-' + a.AreaId + '-error'"
+                    />
+                    @if (hasError(i)) {
+                      <div [id]="'area-printer-' + a.AreaId + '-error'" class="invalid-feedback">{{ printerMessage(i) }}</div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="bo-grid-foot">
+          <button type="submit" class="btn btn-primary" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
+            @if (isSaving()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Saving…
+            } @else {
+              Save
+            }
+          </button>
+          @if (message()) {
+            <div class="alert alert-success" role="status">{{ message() }}</div>
+          }
+          @if (error()) {
+            <div class="alert alert-danger text-pre-line" role="alert">{{ error() }}</div>
+          }
+        </div>
+      </form>
+    }
+  </section>
+</div>

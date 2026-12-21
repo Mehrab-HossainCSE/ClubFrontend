@@ -1,0 +1,5 @@
+@if (url(); as src) {
+  <img [src]="src" alt="" class="fo-thumb" [class]="'fo-thumb-' + size()" loading="lazy" />
+} @else {
+  <span class="fo-thumb fo-thumb-initials" [class]="'fo-thumb-' + size()" aria-hidden="true">{{ letters() }}</span>
+}

@@ -1,0 +1,35 @@
+<app-fo-dialog [title]="'Instruction for ' + itemName()" [open]="open()" (closed)="closed.emit()">
+  <fieldset class="mb-3">
+    <legend class="form-label fs-6">Instructions</legend>
+    <ul class="choice-list">
+      @for (instruction of instructions(); track instruction.Id) {
+        <li class="choice" [class.chosen]="picked().includes(instruction.Id)">
+          <label class="form-check mb-0 flex-grow-1">
+            <input type="checkbox" class="form-check-input" [checked]="picked().includes(instruction.Id)" (change)="toggle(instruction.Id)" />
+            <span class="form-check-label">{{ instruction.Instruction }}</span>
+          </label>
+        </li>
+      } @empty {
+        <li class="text-muted-club">No instructions are set up.</li>
+      }
+    </ul>
+  </fieldset>
+  <label for="instruction-text" class="form-label">Other instruction</label>
+  <textarea
+    id="instruction-text"
+    class="form-control"
+    rows="2"
+    maxlength="500"
+    [formControl]="text"
+    (input)="errorMessage.set('')"
+    aria-describedby="instruction-help"
+  ></textarea>
+  <div id="instruction-help" class="form-text">Pick at least one instruction or type one.</div>
+  @if (errorMessage()) {
+    <div class="alert alert-danger mt-3 mb-0" role="alert">{{ errorMessage() }}</div>
+  }
+  <div dialogFooter>
+    <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Close</button>
+    <button type="button" class="btn btn-primary" (click)="save()">Save</button>
+  </div>
+</app-fo-dialog>

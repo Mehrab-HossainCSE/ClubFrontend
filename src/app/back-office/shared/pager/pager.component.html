@@ -1,0 +1,49 @@
+@if (isNeeded()) {
+  <div class="pager">
+    <p class="mb-0" role="status">Showing {{ firstRow() | number }}–{{ lastRow() | number }} of {{ totalRows() | number }} rows</p>
+
+    @if (pageCount() > 1) {
+      <nav [attr.aria-label]="'Pages of ' + label()">
+        <ul class="pagination mb-0">
+          <li class="page-item" [class.disabled]="page() === 1">
+            <button type="button" class="page-link" [disabled]="page() === 1" [attr.aria-disabled]="disabled()" (click)="go(page() - 1)">
+              Previous
+            </button>
+          </li>
+          @for (number of numbers(); track $index) {
+            @if (number === null) {
+              <li class="page-item page-gap" aria-hidden="true"><span class="page-link">…</span></li>
+            } @else {
+              <li class="page-item page-number" [class.active]="number === page()">
+                <button
+                  type="button"
+                  class="page-link"
+                  [attr.aria-label]="'Page ' + number"
+                  [attr.aria-current]="number === page() ? 'page' : null"
+                  [attr.aria-disabled]="disabled()"
+                  (click)="go(number)"
+                >
+                  {{ number | number }}
+                </button>
+              </li>
+            }
+          }
+          <li class="page-item" [class.disabled]="page() === pageCount()">
+            <button type="button" class="page-link" [disabled]="page() === pageCount()" [attr.aria-disabled]="disabled()" (click)="go(page() + 1)">
+              Next
+            </button>
+          </li>
+        </ul>
+      </nav>
+    }
+
+    <label class="pager-size">
+      Rows per page
+      <select class="form-select form-select-sm" [disabled]="disabled()" (change)="changeSize($event)">
+        @for (size of pageSizes(); track size) {
+          <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+        }
+      </select>
+    </label>
+  </div>
+}

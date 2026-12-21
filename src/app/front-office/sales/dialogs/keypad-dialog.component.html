@@ -1,0 +1,32 @@
+<app-fo-dialog [title]="title()" size="sm" [open]="open()" (closed)="closed.emit()">
+  <form id="keypad-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <label for="keypad-value" class="form-label">{{ label() }}</label>
+    <input
+      id="keypad-value"
+      type="text"
+      class="form-control form-control-lg text-end"
+      inputmode="numeric"
+      autocomplete="off"
+      [attr.maxlength]="maxDigits()"
+      formControlName="value"
+      [class.is-invalid]="!!errorMessage()"
+      [attr.aria-invalid]="!!errorMessage()"
+      aria-describedby="keypad-error"
+    />
+    @if (errorMessage()) {
+      <div id="keypad-error" class="invalid-feedback">{{ errorMessage() }}</div>
+    }
+    <div class="keypad mt-3" role="group" aria-label="Keypad">
+      @for (digit of digits; track digit) {
+        <button type="button" class="btn btn-outline-secondary" (click)="press(digit)">{{ digit }}</button>
+      }
+      <button type="button" class="btn btn-outline-secondary" aria-label="Clear" (click)="clear()">C</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="press('0')">0</button>
+      <button type="button" class="btn btn-outline-secondary" aria-label="Delete last digit" (click)="backspace()">⌫</button>
+    </div>
+  </form>
+  <div dialogFooter>
+    <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Close</button>
+    <button type="submit" form="keypad-form" class="btn btn-primary">OK</button>
+  </div>
+</app-fo-dialog>

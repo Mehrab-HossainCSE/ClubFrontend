@@ -1,0 +1,180 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Kitchen Management</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New Kitchen</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="kitchen-list-heading"
+    [appGrid]="kitchens()"
+    [searchIn]="['Id', 'Name', 'PrinterName']"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="kitchen-list-heading" class="h5 mb-0">
+        Kitchens
+        @if (kitchens().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === kitchens().length ? kitchens().length : grid.rows().length + ' of ' + kitchens().length }}</span>
+        }
+      </h2>
+      @if (kitchens().length > 0) {
+        <div class="bo-grid-tools">
+          <input
+            type="search"
+            class="form-control form-control-sm"
+            placeholder="Search"
+            aria-label="Search kitchens"
+            maxlength="100"
+            autocomplete="off"
+            [value]="grid.query()"
+            (input)="grid.query.set($any($event.target).value)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && kitchens().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading kitchens…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (kitchens().length === 0) {
+      <p class="text-muted-club mb-0">No kitchens yet.</p>
+    } @else if (grid.rows().length === 0) {
+      <p class="text-muted-club mb-0" aria-live="polite">Nothing matches "{{ grid.query() }}".</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Kitchens">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="Id">Code</th>
+              <th scope="col" appSort="Name">Name</th>
+              <th scope="col" appSort="PrinterName">Printer</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (k of grid.rows(); track k.Id) {
+              <tr [class.table-active]="editing()?.Id === k.Id">
+                <td class="text-muted-club" data-label="Code">{{ k.Id }}</td>
+                <td class="fw-semibold" data-label="Name">{{ k.Name }}</td>
+                <td data-label="Printer">{{ k.PrinterName || '—' }}</td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + k.Name" (click)="edit(k)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="kitchen-form-heading"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving() || isDeleting()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="kitchen-form-heading" class="h5 mb-0">
+    @if (editing(); as k) {
+      Edit Kitchen {{ k.Id }}
+    } @else {
+      New Kitchen
+    }
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="mb-3">
+      <label for="kitchen-name" class="form-label">Kitchen name</label>
+      <input
+        #nameInput
+        id="kitchen-name"
+        type="text"
+        class="form-control"
+        formControlName="Name"
+        [maxlength]="nameMax"
+        autocomplete="off"
+        [class.is-invalid]="hasError('Name')"
+        [attr.aria-invalid]="hasError('Name')"
+        aria-describedby="kitchen-name-error"
+      />
+      @if (hasError('Name')) {
+        <div id="kitchen-name-error" class="invalid-feedback">{{ nameMessage() }}</div>
+      }
+    </div>
+    <div class="mb-3">
+      <label for="kitchen-printer" class="form-label">Printer name</label>
+      <input
+        id="kitchen-printer"
+        type="text"
+        class="form-control"
+        formControlName="PrinterName"
+        [maxlength]="printerMax"
+        list="kitchen-printer-names"
+        autocomplete="off"
+        spellcheck="false"
+        [class.is-invalid]="hasError('PrinterName')"
+        [attr.aria-invalid]="hasError('PrinterName')"
+        aria-describedby="kitchen-printer-error"
+      />
+      <datalist id="kitchen-printer-names">
+        @for (p of printerNames(); track p) {
+          <option [value]="p"></option>
+        }
+      </datalist>
+      @if (hasError('PrinterName')) {
+        <div id="kitchen-printer-error" class="invalid-feedback">{{ printerMessage() }}</div>
+      }
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving() || isDeleting()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editing()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="drawer.cancel()">Cancel</button>
+        @if (editing()) {
+          @if (canDelete()) {
+            <button
+              type="button"
+              class="btn btn-outline-danger ms-auto"
+              [disabled]="isSaving() || isDeleting()"
+              [attr.aria-busy]="isDeleting()"
+              (click)="delete()"
+            >
+              @if (isDeleting()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Deleting…
+              } @else {
+                Delete
+              }
+            </button>
+          }
+        }
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

@@ -1,0 +1,39 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Member Contribution Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="contribution-filter-heading">
+  <h2 id="contribution-filter-heading" class="h5 mb-3">Filters</h2>
+  <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+    <div class="row g-3 align-items-start">
+      <div class="col-sm-6 col-lg-3">
+        <label for="contribution-year" class="form-label">Year</label>
+        <select id="contribution-year" class="form-select" formControlName="Year">
+          @for (year of years; track year) {
+            <option [ngValue]="year">{{ year }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="contribution-month" class="form-label">Month</label>
+        <select id="contribution-month" class="form-select" formControlName="Month">
+          @for (month of months; track month) {
+            <option [ngValue]="$index + 1">{{ month }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3 align-self-end">
+        <button type="submit" class="btn btn-primary w-100" [disabled]="view.isGenerating()" [attr.aria-busy]="view.isGenerating()">
+          @if (view.isGenerating()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Generating…
+          } @else {
+            Generate
+          }
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<app-paged-report #view />

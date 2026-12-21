@@ -1,0 +1,146 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Merged Invoice Print</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="merged-invoice-filter-heading">
+  <h2 id="merged-invoice-filter-heading" class="h5 mb-3">Filters</h2>
+  <form [formGroup]="form" (ngSubmit)="load()" novalidate>
+    <div class="row g-3 align-items-start">
+      <div class="col-sm-6 col-lg-3">
+        <label for="merged-invoice-card" class="form-label">Card or membership no</label>
+        <input
+          id="merged-invoice-card"
+          type="text"
+          class="form-control"
+          formControlName="CardNo"
+          maxlength="50"
+          autocomplete="off"
+          [class.is-invalid]="fieldError('CardNo')"
+          [attr.aria-invalid]="!!fieldError('CardNo')"
+          aria-describedby="merged-invoice-card-error"
+        />
+        @if (fieldError('CardNo'); as message) {
+          <div id="merged-invoice-card-error" class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="merged-invoice-from" class="form-label">Date from</label>
+        <input
+          id="merged-invoice-from"
+          type="date"
+          class="form-control"
+          formControlName="FromDate"
+          [class.is-invalid]="fieldError('FromDate')"
+          [attr.aria-invalid]="!!fieldError('FromDate')"
+          aria-describedby="merged-invoice-from-error"
+        />
+        @if (fieldError('FromDate'); as message) {
+          <div id="merged-invoice-from-error" class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="merged-invoice-to" class="form-label">Date to</label>
+        <input
+          id="merged-invoice-to"
+          type="date"
+          class="form-control"
+          formControlName="ToDate"
+          [class.is-invalid]="fieldError('ToDate')"
+          [attr.aria-invalid]="!!fieldError('ToDate')"
+          aria-describedby="merged-invoice-to-error"
+        />
+        @if (fieldError('ToDate'); as message) {
+          <div id="merged-invoice-to-error" class="invalid-feedback">{{ message }}</div>
+        }
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <!-- Keeps the button level with the inputs while messages show under them. -->
+        <span class="form-label d-none d-sm-inline-block" aria-hidden="true">&nbsp;</span>
+        <button type="submit" class="btn btn-primary w-100" [disabled]="isLoading()" [attr.aria-busy]="isLoading()">
+          @if (isLoading()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Loading…
+          } @else {
+            Load
+          }
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+
+@if (loadError()) {
+  <div class="alert alert-danger text-pre-line" role="alert">{{ loadError() }}</div>
+}
+
+@if (invoices(); as list) {
+  <section class="club-card p-4 mb-3" aria-labelledby="merged-invoice-list-heading">
+    <h2 id="merged-invoice-list-heading" class="h5 mb-3">Unpaid invoices</h2>
+    @if (list.length === 0) {
+      <p class="text-muted-club mb-0" role="status">No unpaid invoices found.</p>
+    } @else {
+      <div class="table-responsive table-scroll mb-3" role="region" tabindex="0" aria-label="Unpaid invoices">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  id="merged-invoice-all"
+                  aria-label="Select all invoices"
+                  [checked]="isAllSelected()"
+                  [indeterminate]="selected().size > 0 && !isAllSelected()"
+                  (change)="toggleAll()"
+                />
+              </th>
+              <th scope="col">Invoice</th>
+              <th scope="col">Date</th>
+              <th scope="col">Member</th>
+              <th scope="col">Area</th>
+              <th scope="col" class="text-end">Net amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (invoice of list; track invoice.Invoice) {
+              <tr>
+                <td>
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [id]="'merged-invoice-' + invoice.Invoice"
+                    [checked]="selected().has(invoice.Invoice)"
+                    (change)="toggle(invoice.Invoice)"
+                  />
+                </td>
+                <td>
+                  <label [for]="'merged-invoice-' + invoice.Invoice">{{ invoice.Invoice }}</label>
+                </td>
+                <td class="text-nowrap">{{ invoice.SaleDT | date: 'dd MMM yyyy, h:mm a' }}</td>
+                <td>{{ invoice.CusName }}{{ invoice.MembershipNo ? ' (' + invoice.MembershipNo + ')' : '' }}</td>
+                <td>{{ invoice.Area }}</td>
+                <td class="text-end">{{ invoice.NetAmount | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <button type="button" class="btn btn-primary" [disabled]="view.isGenerating()" [attr.aria-busy]="view.isGenerating()" (click)="showReport()">
+          @if (view.isGenerating()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Merging…
+          } @else {
+            View merged invoice
+          }
+        </button>
+        <span role="status">{{ selected().size }} of {{ list.length }} selected, net amount {{ selectedTotal() | number: '1.2-2' }}</span>
+      </div>
+      @if (selectionError()) {
+        <p class="text-danger mt-2 mb-0" role="alert">{{ selectionError() }}</p>
+      }
+    }
+  </section>
+}
+
+<app-paged-report #view emptyText="The chosen invoices have nothing left to print." />

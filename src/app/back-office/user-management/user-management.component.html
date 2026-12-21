@@ -1,0 +1,259 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">User Management</h1>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <section class="club-card p-4 h-100" aria-labelledby="users-heading">
+      <h2 id="users-heading" class="h5 mb-3">Users</h2>
+
+      @if (isLoadingUsers()) {
+        <div class="d-flex align-items-center gap-2" role="status">
+          <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+          Loading users…
+        </div>
+      } @else if (usersError()) {
+        <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+          <span>{{ usersError() }}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadUsers()">Try again</button>
+        </div>
+      } @else {
+        <div class="mb-3">
+          <label for="user-search" class="form-label">Find a user</label>
+          <input
+            id="user-search"
+            type="search"
+            class="form-control"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="User ID or name"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </div>
+
+        @if (filteredUsers().length === 0) {
+          <p class="text-muted-club mb-0">No users found.</p>
+        } @else {
+          <fieldset>
+            <legend class="visually-hidden">User</legend>
+            <div class="user-list">
+              @for (user of filteredUsers(); track user.UserId) {
+                <label class="user-option" [class.chosen]="selectedUserId() === user.UserId">
+                  <input
+                    type="radio"
+                    class="form-check-input"
+                    name="user-management-user"
+                    [value]="user.UserId"
+                    [checked]="selectedUserId() === user.UserId"
+                    (change)="selectUser(user.UserId, $event)"
+                  />
+                  <span class="flex-grow-1 min-w-0">
+                    <span class="d-block fw-semibold text-truncate">{{ user.UserId }}</span>
+                    <span class="d-block small text-muted-club text-truncate">{{ user.UserName || '—' }}</span>
+                  </span>
+                  @if (user.IsAdmin) {
+                    <span class="badge rounded-pill admin-pill">Admin</span>
+                  } @else {
+                    <span class="badge rounded-pill count-pill" [class.is-empty]="user.AssignedMenuCount === 0">
+                      {{ user.AssignedMenuCount }} {{ user.AssignedMenuCount === 1 ? 'menu' : 'menus' }}
+                    </span>
+                  }
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+      }
+    </section>
+  </div>
+
+  <div class="col-lg-7">
+    <section class="club-card p-4 h-100" aria-labelledby="menus-heading">
+      <h2 id="menus-heading" class="h5 mb-3">Menus</h2>
+
+      @if (pendingUserId()) {
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+          <span>You have unsaved changes for {{ selectedUserId() }}.</span>
+          <span class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="stay()">Stay</button>
+            <button type="button" class="btn btn-sm btn-warning" (click)="discardAndOpen()">Discard and open {{ pendingUserId() }}</button>
+          </span>
+        </div>
+      }
+
+      @if (!selectedUserId()) {
+        <p class="text-muted-club mb-0">Choose a user to see their menus.</p>
+      } @else if (isLoadingDetail()) {
+        <div class="d-flex align-items-center gap-2" role="status">
+          <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+          Loading menus…
+        </div>
+      } @else if (detailError()) {
+        <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+          <span>{{ detailError() }}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadDetail()">Try again</button>
+        </div>
+      } @else if (detail(); as data) {
+        <dl class="user-facts mb-3">
+          <div>
+            <dt>User ID</dt>
+            <dd>{{ data.User.UserId }}</dd>
+          </div>
+          <div>
+            <dt>Name</dt>
+            <dd>{{ data.User.UserName || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Designation</dt>
+            <dd>{{ data.User.Designation || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Assigned</dt>
+            <dd>{{ checked().size }} of {{ totalMenus() }}</dd>
+          </div>
+        </dl>
+
+        @if (data.User.IsAdmin) {
+          <div class="alert alert-info py-2 small" role="status">Admin user: sees every menu, whatever is ticked here.</div>
+        }
+        @if (!data.User.HasBackOfficeAccess) {
+          <div class="alert alert-warning py-2 small" role="status">This user can't sign in to Back Office yet. Turn on Back Office access in <a routerLink="/back-office/user-setup">User Setup</a>; these menus apply then.</div>
+        }
+
+        @if (data.Menus.length === 0) {
+          <p class="text-muted-club mb-0">
+            No menus to assign yet. Run Menu Sync in <a routerLink="/back-office/company-setup">Company Setup</a> first.
+          </p>
+        } @else {
+          <div class="row g-3 align-items-end mb-3">
+            <div class="col-md">
+              <label for="menu-search" class="form-label">Find a menu</label>
+              <input
+                id="menu-search"
+                type="search"
+                class="form-control"
+                maxlength="80"
+                autocomplete="off"
+                placeholder="Find a menu"
+                [value]="menuSearch()"
+                (input)="onMenuSearch($event)"
+              />
+            </div>
+            <fieldset class="col-md-auto">
+              <legend class="form-label fs-6">Show</legend>
+              <div class="d-flex flex-wrap gap-2">
+                @for (f of filters; track f.value) {
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="menu-filter"
+                    [id]="'menu-filter-' + f.value"
+                    [checked]="menuFilter() === f.value"
+                    (change)="menuFilter.set(f.value)"
+                  />
+                  <label class="btn btn-outline-primary" [for]="'menu-filter-' + f.value">{{ f.label }}</label>
+                }
+              </div>
+            </fieldset>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="selectAll()">Select all</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearAll()">Clear all</button>
+          </div>
+
+          @if (groups().length === 0) {
+            <p class="text-muted-club mb-3">No menus match.</p>
+          } @else {
+            <div class="table-responsive table-scroll mb-3" role="region" tabindex="0" [attr.aria-label]="'Menus of ' + data.User.UserId">
+              <table class="table table-hover align-middle menu-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-check"><span class="visually-hidden">Assigned</span></th>
+                    <th scope="col">Menu</th>
+                    <th scope="col" class="text-end">Status</th>
+                  </tr>
+                </thead>
+                @for (group of groups(); track group.name; let gi = $index) {
+                  <tbody>
+                    <tr class="group-row">
+                      <th scope="rowgroup" class="col-check">
+                        <input
+                          type="checkbox"
+                          class="form-check-input"
+                          [id]="'menu-group-' + gi"
+                          [checked]="group.checkedCount === group.allIds.length"
+                          [indeterminate]="group.checkedCount > 0 && group.checkedCount < group.allIds.length"
+                          (change)="toggleGroup(group)"
+                        />
+                      </th>
+                      <th scope="rowgroup" colspan="2">
+                        <label [for]="'menu-group-' + gi" class="mb-0">{{ group.name }}</label>
+                        <span class="small text-muted-club fw-normal ms-2">{{ group.checkedCount }} / {{ group.allIds.length }}</span>
+                      </th>
+                    </tr>
+                    @for (menu of group.menus; track menu.MenuId) {
+                      @let st = state(menu.MenuId);
+                      <tr [class.selected]="isChecked(menu.MenuId)" [class.row-remove]="st === 'remove'">
+                        <td class="col-check">
+                          <input
+                            type="checkbox"
+                            class="form-check-input"
+                            [id]="'menu-' + menu.MenuId"
+                            [checked]="isChecked(menu.MenuId)"
+                            (change)="toggle(menu.MenuId)"
+                          />
+                        </td>
+                        <td>
+                          <label [for]="'menu-' + menu.MenuId" class="mb-0">{{ menu.MenuName }}</label>
+                          @if (!menu.Route) {
+                            <span class="small text-muted-club ms-1">(coming soon)</span>
+                          }
+                        </td>
+                        <td class="text-end">
+                          @switch (st) {
+                            @case ('saved') {
+                              <span class="badge rounded-pill menu-state state-saved">Assigned</span>
+                            }
+                            @case ('add') {
+                              <span class="badge rounded-pill menu-state state-add">Will add</span>
+                            }
+                            @case ('remove') {
+                              <span class="badge rounded-pill menu-state state-remove">Will remove</span>
+                            }
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                }
+              </table>
+            </div>
+          }
+
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button" class="btn btn-primary" [disabled]="isSaving() || !isDirty()" [attr.aria-busy]="isSaving()" (click)="save()">
+              @if (isSaving()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Saving…
+              } @else {
+                Save
+              }
+            </button>
+            <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || !isDirty()" (click)="undo()">Undo changes</button>
+            @if (isDirty()) {
+              <span class="small text-muted-club" role="status">Unsaved: {{ addedCount() }} to add, {{ removedCount() }} to remove</span>
+            }
+          </div>
+        }
+
+        @if (saveMessage()) {
+          <div class="alert alert-success mt-3 mb-0" role="status">{{ saveMessage() }}</div>
+        }
+        @if (saveError()) {
+          <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ saveError() }}</div>
+        }
+      }
+    </section>
+  </div>
+</div>

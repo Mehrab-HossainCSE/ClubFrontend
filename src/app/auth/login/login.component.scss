@@ -1,0 +1,136 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(79, 146, 121, 0.18), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(217, 196, 154, 0.3), transparent 45%),
+    var(--club-bg);
+}
+
+.login-shell {
+  width: 100%;
+  max-width: 880px;
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  overflow: hidden;
+}
+
+.brand-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2.5rem;
+  color: #fff;
+  background: linear-gradient(150deg, var(--club-primary) 0%, var(--club-primary-dark) 55%, var(--club-sage-dark) 100%);
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: -80px;
+    bottom: -80px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    border: 36px solid rgba(255, 255, 255, 0.07);
+  }
+}
+
+.brand-logo {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.brand-club {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.brand-system {
+  margin: 0.25rem 0 0;
+  opacity: 0.9;
+}
+
+.brand-modules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.form-panel {
+  padding: 2.5rem;
+}
+
+.password-toggle {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  background: var(--bs-body-bg);
+  border-color: #7F9085;
+}
+
+.login-footer {
+  margin: 1.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--club-muted);
+}
+
+@media (max-width: 767.98px) {
+  .login-shell {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+  }
+
+  .brand-panel {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .brand-logo {
+    width: 64px;
+    height: 64px;
+
+    img {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  .brand-club {
+    font-size: 1.25rem;
+  }
+
+  .brand-modules {
+    display: none;
+  }
+
+  .form-panel {
+    padding: 1.5rem;
+  }
+}

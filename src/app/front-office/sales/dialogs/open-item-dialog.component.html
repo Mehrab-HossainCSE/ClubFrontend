@@ -1,0 +1,55 @@
+<app-fo-dialog title="Open item" [open]="open()" (closed)="closed.emit()">
+  <form id="open-item-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="mb-3">
+      <label for="open-name" class="form-label">Name</label>
+      <input id="open-name" type="text" class="form-control" formControlName="name" maxlength="200" autocomplete="off"
+        [class.is-invalid]="hasError('name')" [attr.aria-invalid]="hasError('name')" aria-describedby="open-name-error" />
+      @if (hasError('name')) {
+        <div id="open-name-error" class="invalid-feedback">Enter the item name.</div>
+      }
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4">
+        <label for="open-price" class="form-label">Price</label>
+        <input id="open-price" type="number" class="form-control" formControlName="price" min="0" step="0.01" inputmode="decimal"
+          [class.is-invalid]="hasError('price')" [attr.aria-invalid]="hasError('price')" aria-describedby="open-price-error" />
+        @if (hasError('price')) {
+          <div id="open-price-error" class="invalid-feedback">Enter a price of 0 or more.</div>
+        }
+      </div>
+      <div class="col-sm-4">
+        <label for="open-cpu" class="form-label">CPU</label>
+        <input id="open-cpu" type="number" class="form-control" formControlName="cpu" min="0" step="0.01" inputmode="decimal"
+          [class.is-invalid]="hasError('cpu')" [attr.aria-invalid]="hasError('cpu')" aria-describedby="open-cpu-error" />
+        @if (hasError('cpu')) {
+          <div id="open-cpu-error" class="invalid-feedback">Enter a cost of 0 or more.</div>
+        }
+      </div>
+      <div class="col-sm-4">
+        <label for="open-sc" class="form-label">Service charge %</label>
+        <input id="open-sc" type="number" class="form-control" formControlName="serviceChargePercent" min="0" max="100" step="0.01" inputmode="decimal"
+          [class.is-invalid]="hasError('serviceChargePercent')" [attr.aria-invalid]="hasError('serviceChargePercent')" aria-describedby="open-sc-error" />
+        @if (hasError('serviceChargePercent')) {
+          <div id="open-sc-error" class="invalid-feedback">Enter 0 to 100.</div>
+        }
+      </div>
+    </div>
+    <div>
+      <label for="open-kitchen" class="form-label">Kitchen</label>
+      <select id="open-kitchen" class="form-select" formControlName="department"
+        [class.is-invalid]="hasError('department')" [attr.aria-invalid]="hasError('department')" aria-describedby="open-kitchen-error">
+        <option [ngValue]="0" disabled>Select a kitchen</option>
+        @for (kitchen of kitchens(); track kitchen.Id) {
+          <option [ngValue]="kitchen.Id">{{ kitchen.Name }}</option>
+        }
+      </select>
+      @if (hasError('department')) {
+        <div id="open-kitchen-error" class="invalid-feedback">Please Select Kitchen</div>
+      }
+    </div>
+  </form>
+  <div dialogFooter>
+    <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Close</button>
+    <button type="submit" form="open-item-form" class="btn btn-primary">Add</button>
+  </div>
+</app-fo-dialog>

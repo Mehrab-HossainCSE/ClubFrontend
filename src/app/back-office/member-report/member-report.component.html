@@ -1,0 +1,24 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Member Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-3"><label class="form-label">Category</label><select class="form-select" [ngModel]="category()" (ngModelChange)="category.set($event)"><option value="-1">ALL</option>@for (item of categories(); track item) {<option [value]="item">{{ item }}</option>}</select></div>
+    <div class="col-md-3"><label class="form-label">Search</label><input class="form-control" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Member name, card or details" /></div>
+    <div class="col-md-2"><label class="form-label">Status</label><select class="form-select" [ngModel]="active()" (ngModelChange)="active.set($event)"><option value="ALL">All</option><option value="YES">Active</option><option value="NO">Inactive</option></select></div>
+    <div class="col-md-2"><div class="form-check mb-2"><input id="noimage" class="form-check-input" type="checkbox" [ngModel]="noImage()" (ngModelChange)="noImage.set($event)" /><label for="noimage" class="form-check-label">No image</label></div></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100" type="button" (click)="generate()">Generate</button></div>
+  </div>
+  @if (error()) { <p class="text-danger mt-3 mb-0">{{ error() }}</p> }
+</section>
+@if (report(); as data) {
+  <app-report-sheet title="Member Report" [company]="data.Company" [generatedAt]="data.GeneratedAt" [generatedBy]="data.GeneratedBy" orientation="landscape">
+    @if (data.Rows.length === 0) { <p class="mb-0">No data found.</p> } @else {
+      <div class="table-responsive"><table class="report-table"><thead><tr>@if (!noImage()) { <th>Photo</th> }<th>#</th><th>Name</th><th>Category</th><th>Member no.</th><th>Card no.</th><th>Phone</th><th>Email</th><th>City</th><th>Status</th><th class="text-end">Balance</th><th>Expiry</th></tr></thead><tbody>
+        @for (row of visible(); track row.PrvCusID; let i = $index) { <tr>@if (!noImage()) { <td>@if (row.Picture) { <img [src]="'data:image/jpeg;base64,' + row.Picture" alt="" style="width:40px;height:40px;object-fit:cover" /> }</td> }<td>{{ (page() - 1) * 25 + i + 1 }}</td><td>{{ row.CusName }}</td><td>{{ row.CusCategory }}</td><td>{{ row.MembershipNO }}</td><td>{{ row.CardNo }}</td><td>{{ row.Phone }}</td><td>{{ row.Email }}</td><td>{{ row.City }}</td><td>{{ row.Active }}</td><td class="text-end">{{ row.BalanceAmount | number:'1.2-2' }}</td><td>{{ row.ExpireDate | date:'dd MMM yyyy' }}</td></tr> }
+      </tbody></table></div>
+      <nav class="d-flex align-items-center justify-content-between mt-3 no-print" aria-label="Report pages"><span>Page {{ page() }} of {{ pages() }} · {{ data.Rows.length }} members</span><div class="btn-group"><button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="page() <= 1" (click)="setPage(page() - 1)">Previous</button>@for (p of pageNumbers(); track p) { <button class="btn btn-sm" [class.btn-primary]="page() === p" [class.btn-outline-secondary]="page() !== p" (click)="setPage(p)">{{ p }}</button> }<button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="page() >= pages()" (click)="setPage(page() + 1)">Next</button></div></nav>
+    }
+  </app-report-sheet>
+}

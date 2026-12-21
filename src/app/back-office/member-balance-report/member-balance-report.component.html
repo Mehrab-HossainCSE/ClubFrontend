@@ -1,0 +1,144 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Member Balance Report</h1>
+</div>
+
+@if (isLoading()) {
+  <section class="club-card p-4 mb-3" aria-label="Loading">
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading members…
+    </div>
+  </section>
+} @else if (loadError()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 text-pre-line" role="alert">
+    <span>{{ loadError() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+  </div>
+} @else {
+  <section class="club-card p-4 mb-3" aria-labelledby="member-balance-filter-heading">
+    <h2 id="member-balance-filter-heading" class="h5 mb-3">Filters</h2>
+    <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+      <fieldset class="mb-3">
+        <legend class="form-label fs-6 mb-2">Report type</legend>
+        <div class="d-flex flex-wrap gap-3">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" id="member-balance-plain" formControlName="WithSales" [value]="false" />
+            <label class="form-check-label" for="member-balance-plain">Balance</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" id="member-balance-sales" formControlName="WithSales" [value]="true" />
+            <label class="form-check-label" for="member-balance-sales">Balance with sales</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="member-balance-up-to-date" formControlName="UpToDate" />
+        <label class="form-check-label" for="member-balance-up-to-date">Up to date</label>
+      </div>
+
+      <div class="row g-3 align-items-start">
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-balance-from" class="form-label">Date from</label>
+          <input
+            id="member-balance-from"
+            type="date"
+            class="form-control"
+            formControlName="FromDate"
+            [class.is-invalid]="fieldError('FromDate')"
+            [attr.aria-invalid]="!!fieldError('FromDate')"
+            aria-describedby="member-balance-from-error"
+          />
+          @if (fieldError('FromDate'); as message) {
+            <div id="member-balance-from-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-balance-to" class="form-label">Date to</label>
+          <input
+            id="member-balance-to"
+            type="date"
+            class="form-control"
+            formControlName="ToDate"
+            [class.is-invalid]="fieldError('ToDate')"
+            [attr.aria-invalid]="!!fieldError('ToDate')"
+            aria-describedby="member-balance-to-error"
+          />
+          @if (fieldError('ToDate'); as message) {
+            <div id="member-balance-to-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-balance-find" class="form-label">Find member</label>
+          <input
+            id="member-balance-find"
+            type="search"
+            class="form-control"
+            formControlName="MemberSearch"
+            maxlength="50"
+            autocomplete="off"
+            placeholder="Name, card or membership no"
+            aria-describedby="member-balance-find-hint"
+          />
+          <div id="member-balance-find-hint" class="form-text">
+            @if (memberMatches().total > memberMatches().shown.length) {
+              Showing {{ memberMatches().shown.length }} of {{ memberMatches().total }} members. Type to narrow the list.
+            } @else {
+              {{ memberMatches().total }} {{ memberMatches().total === 1 ? 'member' : 'members' }}
+            }
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-balance-member" class="form-label">Member</label>
+          <select id="member-balance-member" class="form-select" formControlName="MemberId">
+            <option [ngValue]="ALL">All</option>
+            @for (member of memberMatches().shown; track member.PrvCusId) {
+              <option [ngValue]="member.PrvCusId">{{ memberLabel(member) }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-balance-card" class="form-label">Card or membership no</label>
+          <input id="member-balance-card" type="text" class="form-control" formControlName="CardNo" maxlength="50" autocomplete="off" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-balance-category" class="form-label">Category</label>
+          <select id="member-balance-category" class="form-select" formControlName="Category">
+            <option [ngValue]="ALL">All</option>
+            @for (category of lookups()?.Categories ?? []; track category) {
+              <option [ngValue]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-balance-status" class="form-label">Status</label>
+          <select id="member-balance-status" class="form-select" formControlName="Status">
+            <option [ngValue]="ALL">All</option>
+            <option ngValue="Active">Active</option>
+            <option ngValue="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="member-balance-type" class="form-label">Type</label>
+          <select id="member-balance-type" class="form-select" formControlName="Type">
+            <option [ngValue]="ALL">All</option>
+            <option ngValue="Debit">Debit</option>
+            <option ngValue="Credit">Credit</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <button type="submit" class="btn btn-primary w-100" [disabled]="view.isGenerating()" [attr.aria-busy]="view.isGenerating()">
+            @if (view.isGenerating()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Generating…
+            } @else {
+              Generate
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+}
+
+<app-paged-report #view />

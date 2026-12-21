@@ -1,0 +1,65 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Reconciliation comparison Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="reconciliation-filter-heading">
+  <h2 id="reconciliation-filter-heading" class="h5 mb-3">Filters</h2>
+  @if (isLoading()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading reconciliations…
+    </div>
+  } @else if (loadError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 text-pre-line mb-0" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+    </div>
+  } @else if (reconciliations().length < 2) {
+    <p class="text-muted-club mb-0" role="status">There are no two stock reconciliations to compare yet.</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+      <div class="row g-3 align-items-start">
+        <div class="col-md-6 col-lg-4">
+          <label for="reconciliation-latest" class="form-label">Latest reconciliation</label>
+          <select id="reconciliation-latest" class="form-select" formControlName="LatestNo">
+            @for (item of reconciliations(); track item.No) {
+              <option [ngValue]="item.No">{{ label(item) }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <label for="reconciliation-previous" class="form-label">Previous reconciliation</label>
+          <select
+            id="reconciliation-previous"
+            class="form-select"
+            formControlName="PreviousNo"
+            [class.is-invalid]="isSame()"
+            [attr.aria-invalid]="isSame()"
+            aria-describedby="reconciliation-previous-error"
+          >
+            @for (item of reconciliations(); track item.No) {
+              <option [ngValue]="item.No">{{ label(item) }}</option>
+            }
+          </select>
+          @if (isSame()) {
+            <div id="reconciliation-previous-error" class="invalid-feedback">Choose two different reconciliations.</div>
+          }
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <!-- Keeps the button level with the lists while the message shows under them. -->
+          <span class="form-label d-none d-lg-inline-block" aria-hidden="true">&nbsp;</span>
+          <button type="submit" class="btn btn-primary w-100" [disabled]="view.isGenerating()" [attr.aria-busy]="view.isGenerating()">
+            @if (view.isGenerating()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Generating…
+            } @else {
+              Generate
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</section>
+
+<app-paged-report #view emptyText="These two reconciliations have no item in common." />

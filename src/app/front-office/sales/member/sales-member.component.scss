@@ -1,0 +1,65 @@
+.chair-stage {
+  // The table drawing scales to this width (container units in table-visual).
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0;
+  overflow-x: auto;
+}
+
+.member-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--club-mint-50);
+  animation: fo-rise 0.3s ease-out both;
+}
+
+.member-photo {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--bs-border-radius);
+  object-fit: cover;
+  background: var(--club-surface);
+}
+
+.member-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--club-champagne);
+  color: var(--club-text);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.member-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.5rem 0 0;
+
+  dt {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--club-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-card {
+    animation: none;
+  }
+}

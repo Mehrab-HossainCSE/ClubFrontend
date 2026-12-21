@@ -1,0 +1,262 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Category</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New Category</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="category-list-heading"
+    [appGrid]="rows()"
+    [searchIn]="['Code', 'Name', 'MainCategoryName', 'MainCategoryCode', 'Vat', 'ServiceCharge', 'ItemCount']"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="category-list-heading" class="h5 mb-0">
+        Categories
+        @if (rows().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === rows().length ? rows().length : grid.rows().length + ' of ' + rows().length }}</span>
+        }
+      </h2>
+      @if (rows().length > 0) {
+        <div class="bo-grid-tools">
+          <input
+            type="search"
+            class="form-control form-control-sm"
+            placeholder="Search"
+            aria-label="Search categories"
+            maxlength="100"
+            autocomplete="off"
+            [value]="grid.query()"
+            (input)="grid.query.set($any($event.target).value)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && rows().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading categories…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (rows().length === 0) {
+      <p class="text-muted-club mb-0">No categories yet.</p>
+    } @else if (grid.rows().length === 0) {
+      <p class="text-muted-club mb-0" aria-live="polite">Nothing matches "{{ grid.query() }}".</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Categories">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="Code">Category ID</th>
+              <th scope="col" appSort="Name">Category name</th>
+              <th scope="col" appSort="MainCategoryName">Main category</th>
+              <th scope="col" class="text-end" appSort="Vat">VAT (%)</th>
+              <th scope="col" class="text-end" appSort="ServiceCharge">S.C. (%)</th>
+              <th scope="col" class="text-end" appSort="ItemCount">Items</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of grid.rows(); track row.Id) {
+              <tr [class.table-active]="editing()?.Id === row.Id">
+                <td class="text-muted-club" data-label="Category ID">{{ row.Code || '—' }}</td>
+                <td class="fw-semibold" data-label="Category name">{{ row.Name }}</td>
+                <td data-label="Main category">{{ row.MainCategoryName || row.MainCategoryCode || '—' }}</td>
+                <td class="text-end" data-label="VAT (%)">{{ row.Vat | number: '1.0-4' }}</td>
+                <td class="text-end" data-label="S.C. (%)">{{ row.ServiceCharge | number: '1.0-2' }}</td>
+                <td class="text-end" data-label="Items">{{ row.ItemCount }}</td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + row.Name" (click)="edit(row)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="category-form-heading"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving() || isDeleting()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="category-form-heading" class="h5 mb-0">
+    @if (editing(); as row) {
+      Edit Category {{ row.Code || row.Id }}
+    } @else {
+      New Category
+    }
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="mb-3">
+      <label for="category-main" class="form-label">Main category</label>
+      <select
+        #mainInput
+        id="category-main"
+        class="form-select"
+        formControlName="MainCategoryCode"
+        [class.is-invalid]="hasError('MainCategoryCode')"
+        [attr.aria-invalid]="hasError('MainCategoryCode')"
+        aria-describedby="category-main-error"
+      >
+        <option value="" disabled>Select</option>
+        @for (m of mainCategories(); track m.Code) {
+          <option [value]="m.Code">{{ m.Name }}</option>
+        }
+      </select>
+      @if (hasError('MainCategoryCode')) {
+        <div id="category-main-error" class="invalid-feedback">{{ fieldMessage('MainCategoryCode') }}</div>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label for="category-name" class="form-label">Category name</label>
+      <input
+        #nameInput
+        id="category-name"
+        type="text"
+        class="form-control"
+        formControlName="Name"
+        [maxlength]="nameMax"
+        autocomplete="off"
+        [class.is-invalid]="hasError('Name')"
+        [attr.aria-invalid]="hasError('Name')"
+        aria-describedby="category-name-error"
+      />
+      @if (hasError('Name')) {
+        <div id="category-name-error" class="invalid-feedback">{{ fieldMessage('Name') }}</div>
+      }
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6">
+        <label for="category-vat" class="form-label">VAT (%)</label>
+        <input
+          #vatInput
+          id="category-vat"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="Vat"
+          maxlength="8"
+          autocomplete="off"
+          [class.is-invalid]="hasError('Vat')"
+          [attr.aria-invalid]="hasError('Vat')"
+          aria-describedby="category-vat-error"
+        />
+        @if (hasError('Vat')) {
+          <div id="category-vat-error" class="invalid-feedback">{{ fieldMessage('Vat') }}</div>
+        }
+      </div>
+      <div class="col-sm-6">
+        <label for="category-service-charge" class="form-label">Service charge (%)</label>
+        <input
+          #serviceChargeInput
+          id="category-service-charge"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="ServiceCharge"
+          maxlength="6"
+          autocomplete="off"
+          [class.is-invalid]="hasError('ServiceCharge')"
+          [attr.aria-invalid]="hasError('ServiceCharge')"
+          aria-describedby="category-service-charge-error"
+        />
+        @if (hasError('ServiceCharge')) {
+          <div id="category-service-charge-error" class="invalid-feedback">{{ fieldMessage('ServiceCharge') }}</div>
+        }
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="category-image" class="form-label">Category image</label>
+      <input
+        #fileInput
+        id="category-image"
+        type="file"
+        class="form-control"
+        [accept]="imageAccept"
+        [disabled]="isSaving() || isDeleting()"
+        [class.is-invalid]="!!imageError()"
+        [attr.aria-invalid]="!!imageError()"
+        [attr.aria-describedby]="imageError() ? 'category-image-error' : null"
+        (change)="onImageChosen($event)"
+      />
+      @if (imageError()) {
+        <div id="category-image-error" class="invalid-feedback">{{ imageError() }}</div>
+      }
+      @if (hasImage()) {
+        <div class="d-flex align-items-end gap-2 mt-2">
+          <img [src]="preview()" [width]="thumbWidth" [height]="thumbHeight" class="rounded border" alt="Category image" />
+          @if (newImage()) {
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="undoImage()">Don't use this image</button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="isSaving() || isDeleting() || isReadingImage()"
+          [attr.aria-busy]="isSaving()"
+        >
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editing()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="drawer.cancel()">Cancel</button>
+        @if (editing()) {
+          @if (canDelete()) {
+            <button
+              type="button"
+              class="btn btn-outline-danger ms-auto"
+              [disabled]="isSaving() || isDeleting() || inUse() > 0"
+              [attr.aria-busy]="isDeleting()"
+              [attr.aria-describedby]="inUse() > 0 ? 'category-in-use' : null"
+              (click)="delete()"
+            >
+              @if (isDeleting()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Deleting…
+              } @else {
+                Delete
+              }
+            </button>
+          }
+        }
+      </div>
+      @if (canDelete() && inUse() > 0) {
+        <p id="category-in-use" class="small text-muted-club mt-2 mb-0">
+          Used by {{ inUse() }} {{ inUse() === 1 ? 'item' : 'items' }}, so it can't be deleted.
+        </p>
+      }
+    </div>
+  </form>
+</app-form-drawer>

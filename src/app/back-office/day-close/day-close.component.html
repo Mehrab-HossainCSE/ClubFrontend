@@ -1,0 +1,120 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Quick Book Posting &amp; Day Closing</h1>
+</div>
+
+<section class="club-card p-4" aria-labelledby="day-close-heading">
+  <h2 id="day-close-heading" class="visually-hidden">Day</h2>
+  <form [formGroup]="form" (ngSubmit)="load()" novalidate class="d-flex flex-wrap align-items-end gap-3">
+    <div class="form-check mb-2">
+      <input id="day-close-back" type="checkbox" class="form-check-input" formControlName="BackDate" />
+      <label for="day-close-back" class="form-check-label">Back date</label>
+    </div>
+    <div>
+      <label for="day-close-date" class="form-label">Date</label>
+      <input id="day-close-date" type="date" class="form-control" formControlName="Date" [max]="today" />
+    </div>
+    <button type="submit" class="btn btn-outline-primary" [disabled]="isLoading() || isPosting()" [attr.aria-busy]="isLoading()">
+      @if (isLoading()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        Loading…
+      } @else {
+        Load
+      }
+    </button>
+    <button type="button" class="btn btn-primary" [disabled]="!canPost()" [attr.aria-busy]="isPosting()" (click)="post()">
+      @if (isPosting()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        Posting…
+      } @else {
+        Day Close &amp; Post
+      }
+    </button>
+  </form>
+
+  @if (data(); as d) {
+    <ul class="list-unstyled small text-muted-club mt-3 mb-0">
+      <li>Last closed day: {{ d.LastClosedDate ? (d.LastClosedDate | date: 'd MMM y') : 'none' }}</li>
+      @if (!isCurrent()) {
+        <li>These figures are for {{ loadedDate() | date: 'd MMM y' }}. Load again for the date you chose.</li>
+      }
+    </ul>
+    @if (d.IsClosed) {
+      <div class="alert alert-info mt-3 mb-0" role="status">{{ d.Date | date: 'd MMM y' }} is already closed.</div>
+    } @else if (loadedDate() >= today) {
+      <div class="alert alert-info mt-3 mb-0" role="status">Today can't be closed. Tick Back date and choose an earlier day.</div>
+    }
+    @if (!d.PostingConfigured) {
+      <div class="alert alert-warning mt-3 mb-0" role="alert">Posting to SOROL isn't set up on the server (Sorol:ApiBaseUrl), so the day can't be closed.</div>
+    }
+    @for (note of d.Notes; track note) {
+      <div class="alert alert-light border mt-3 mb-0 small">{{ note }}</div>
+    }
+  }
+
+  @if (message()) {
+    <div class="alert alert-success mt-3 mb-0" role="status">{{ message() }}</div>
+  }
+  @if (error()) {
+    <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ error() }}</div>
+  }
+</section>
+
+@if (data(); as d) {
+  <div class="row g-3 mt-0">
+    @for (group of groups; track group.title) {
+      <div class="col-md-6 col-xl-3">
+        <section class="club-card p-3 h-100" [attr.aria-labelledby]="'day-close-' + $index">
+          <h2 [id]="'day-close-' + $index" class="h6 mb-2">{{ group.title }}</h2>
+          <table class="table table-sm mb-0">
+            <tbody>
+              @for (row of group.rows; track row.key) {
+                <tr [class.fw-semibold]="row.strong">
+                  <th scope="row" class="fw-normal" [class.fw-semibold]="row.strong">{{ row.label }}</th>
+                  <td class="text-end">{{ amount(row.key) | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      </div>
+    }
+  </div>
+
+  <section class="club-card p-4 mt-3" aria-labelledby="day-close-journals">
+    <h2 id="day-close-journals" class="h5 mb-3">Journals to post</h2>
+    @if (d.Journals.length === 0) {
+      <p class="text-muted-club mb-0">No journals for this day.</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Journals to post">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Journal</th>
+              <th scope="col" class="text-end">Vouchers</th>
+              <th scope="col" class="text-end">Debit</th>
+              <th scope="col" class="text-end">Credit</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (j of d.Journals; track $index) {
+              <tr>
+                <td>{{ j.TransectionType }}</td>
+                <td class="text-end">{{ j.Vouchers }}</td>
+                <td class="text-end">{{ j.Debit | number: '1.2-2' }}</td>
+                <td class="text-end">{{ j.Credit | number: '1.2-2' }}</td>
+                <td>
+                  @if (j.Unbalanced > 0) {
+                    <span class="text-danger">{{ j.Unbalanced }} unbalanced</span>
+                  } @else {
+                    Balanced
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}

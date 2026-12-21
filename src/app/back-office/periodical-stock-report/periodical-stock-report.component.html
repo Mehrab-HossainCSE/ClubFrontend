@@ -1,0 +1,186 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Periodical Stock Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="periodical-filter-heading">
+  <h2 id="periodical-filter-heading" class="h5 mb-3">Filters</h2>
+
+  @if (isLoadingLookups()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading filters…
+    </div>
+  } @else if (lookupError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ lookupError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadLookups()">Try again</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+      <div class="row g-3 align-items-start mb-3">
+        <div class="col-sm-6 col-lg-3">
+          <label for="periodical-location" class="form-label">Location</label>
+          <select
+            id="periodical-location"
+            class="form-select"
+            formControlName="LocationId"
+            [class.is-invalid]="locationError()"
+            [attr.aria-invalid]="!!locationError()"
+            aria-describedby="periodical-location-error"
+          >
+            <option [ngValue]="0" disabled>Choose…</option>
+            <option [ngValue]="WAREHOUSE">Warehouse</option>
+            @for (kitchen of lookups()?.Kitchens ?? []; track kitchen.Id) {
+              <option [ngValue]="kitchen.Id">{{ kitchen.Name }}</option>
+            }
+          </select>
+          @if (locationError(); as message) {
+            <div id="periodical-location-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="periodical-from" class="form-label">Date from</label>
+          <input
+            id="periodical-from"
+            type="date"
+            class="form-control"
+            formControlName="FromDate"
+            [class.is-invalid]="dateError('FromDate')"
+            [attr.aria-invalid]="!!dateError('FromDate')"
+            aria-describedby="periodical-from-error"
+          />
+          @if (dateError('FromDate'); as message) {
+            <div id="periodical-from-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="periodical-to" class="form-label">Date to</label>
+          <input
+            id="periodical-to"
+            type="date"
+            class="form-control"
+            formControlName="ToDate"
+            [class.is-invalid]="dateError('ToDate')"
+            [attr.aria-invalid]="!!dateError('ToDate')"
+            aria-describedby="periodical-to-error"
+          />
+          @if (dateError('ToDate'); as message) {
+            <div id="periodical-to-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="periodical-group" class="form-label">Material group</label>
+          <select id="periodical-group" class="form-select" formControlName="GroupId">
+            <option [ngValue]="ALL">All</option>
+            @for (group of lookups()?.Groups ?? []; track group.Id) {
+              <option [ngValue]="group.Id">{{ group.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="periodical-material" class="form-label">Raw material</label>
+          <select id="periodical-material" class="form-select" formControlName="RawMaterialId">
+            <option [ngValue]="ALL">All</option>
+            @for (material of materials(); track material.Id) {
+              <option [ngValue]="material.Id">{{ material.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3 align-self-end">
+          <div class="form-check mb-2">
+            <input id="periodical-hide-idle" class="form-check-input" type="checkbox" formControlName="HideIdle" />
+            <label for="periodical-hide-idle" class="form-check-label">Hide items with no stock or movement</label>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 align-self-end">
+          <button type="submit" class="btn btn-primary w-100" [disabled]="isGenerating()" [attr.aria-busy]="isGenerating()">
+            @if (isGenerating()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Generating…
+            } @else {
+              Generate
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+    @if (error()) {
+      <div class="alert alert-danger mb-0 text-pre-line" role="alert">{{ error() }}</div>
+    }
+  }
+</section>
+
+@if (report(); as data) {
+  <app-report-sheet
+    title="Periodical Stock Report"
+    [company]="data.Company"
+    [filters]="reportFilters()"
+    [generatedAt]="data.GeneratedAt"
+    [generatedBy]="data.GeneratedBy"
+    orientation="landscape"
+  >
+    @if (rowCount() === 0) {
+      <p class="report-empty mb-0">No data found for this period.</p>
+    } @else {
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">SL</th>
+            <th scope="col">Raw material</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Opening</th>
+            <th scope="col">Received</th>
+            <th scope="col">{{ labels().issued }}</th>
+            <th scope="col">{{ labels().issueReturned }}</th>
+            @if (labels().showDamage) {
+              <th scope="col">Damage &amp; lost</th>
+            }
+            <th scope="col">{{ labels().returned }}</th>
+            <th scope="col">Count gain</th>
+            <th scope="col">Count loss</th>
+            <th scope="col">Closing</th>
+            <th scope="col">CPU</th>
+            <th scope="col">Closing value</th>
+          </tr>
+        </thead>
+        @for (group of groups(); track group.name) {
+          <tbody>
+            <tr class="group-row">
+              <td [attr.colspan]="columnCount()">{{ group.name }}</td>
+            </tr>
+            @for (row of group.rows; track row.RawMeterialId) {
+              <tr>
+                <td class="num">{{ $index + 1 }}</td>
+                <td>{{ row.Name }}</td>
+                <td>{{ row.UnitName }}</td>
+                <td class="num" [class.negative]="row.Opening < 0">{{ row.Opening | number: '1.2-3' }}</td>
+                <td class="num">{{ row.Received | number: '1.2-3' }}</td>
+                <td class="num">{{ row.Issued | number: '1.2-3' }}</td>
+                <td class="num">{{ row.IssueReturned | number: '1.2-3' }}</td>
+                @if (labels().showDamage) {
+                  <td class="num">{{ row.Damaged | number: '1.2-3' }}</td>
+                }
+                <td class="num">{{ row.Returned | number: '1.2-3' }}</td>
+                <td class="num">{{ row.Gain | number: '1.2-3' }}</td>
+                <td class="num">{{ row.Loss | number: '1.2-3' }}</td>
+                <td class="num" [class.negative]="row.Closing < 0">{{ row.Closing | number: '1.2-3' }}</td>
+                <td class="num">{{ row.CPU | number: '1.2-2' }}</td>
+                <td class="num">{{ closingValue(row) | number: '1.2-2' }}</td>
+              </tr>
+            }
+            <tr class="total-row">
+              <td [attr.colspan]="columnCount() - 1">Total {{ group.name }}</td>
+              <td class="num">{{ group.value | number: '1.2-2' }}</td>
+            </tr>
+          </tbody>
+        }
+        <tfoot>
+          <tr class="grand-row">
+            <td [attr.colspan]="columnCount() - 1">Grand total ({{ rowCount() }} items)</td>
+            <td class="num">{{ totalValue() | number: '1.2-2' }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    }
+  </app-report-sheet>
+}

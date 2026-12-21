@@ -1,0 +1,55 @@
+.cd-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(79, 146, 121, 0.22), transparent 45%),
+    radial-gradient(circle at 80% 85%, rgba(217, 196, 154, 0.35), transparent 45%),
+    var(--club-bg);
+}
+
+.cd-logo {
+  display: grid;
+  place-items: center;
+  width: clamp(140px, 18vw, 200px);
+  aspect-ratio: 1;
+  margin-bottom: 2rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 10px 40px rgba(59, 115, 96, 0.15);
+}
+
+.cd-welcome {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.5vw, 2rem);
+  color: var(--club-sage-dark);
+}
+
+.cd-club {
+  margin: 0.25rem 0 2.5rem;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-weight: 700;
+  color: var(--club-primary);
+}
+
+.cd-clock {
+  padding: 1rem 2.5rem;
+  border-radius: 1rem;
+  background: #fff;
+  border: 1px solid var(--club-border);
+}
+
+.cd-time {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-date {
+  color: var(--club-muted);
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+}

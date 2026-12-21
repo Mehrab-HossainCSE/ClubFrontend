@@ -1,0 +1,206 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">{{ settings.title }} Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3" [attr.aria-labelledby]="settings.idPrefix + '-filter-heading'">
+  <h2 [id]="settings.idPrefix + '-filter-heading'" class="h5 mb-3">Filters</h2>
+
+  @if (isLoadingLookups()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading filters…
+    </div>
+  } @else if (lookupError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ lookupError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadLookups()">Try again</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+      <div class="row g-3 align-items-start mb-3">
+        <fieldset class="col-lg-6">
+          <legend class="form-label fs-6 mb-2">Type</legend>
+          <div class="d-flex flex-wrap gap-3 pt-1">
+            @for (type of types; track type) {
+              <div class="form-check">
+                <input class="form-check-input" type="radio" [id]="settings.idPrefix + '-type-' + type" formControlName="Type" [value]="type" />
+                <label class="form-check-label" [for]="settings.idPrefix + '-type-' + type">{{ type }}</label>
+              </div>
+            }
+          </div>
+        </fieldset>
+        <div class="col-sm-6 col-lg-3">
+          <label [for]="settings.idPrefix + '-from'" class="form-label">Date from</label>
+          <input
+            [id]="settings.idPrefix + '-from'"
+            type="date"
+            class="form-control"
+            formControlName="FromDate"
+            [class.is-invalid]="dateError('FromDate')"
+            [attr.aria-invalid]="!!dateError('FromDate')"
+            [attr.aria-describedby]="settings.idPrefix + '-from-error'"
+          />
+          @if (dateError('FromDate'); as message) {
+            <div [id]="settings.idPrefix + '-from-error'" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label [for]="settings.idPrefix + '-to'" class="form-label">Date to</label>
+          <input
+            [id]="settings.idPrefix + '-to'"
+            type="date"
+            class="form-control"
+            formControlName="ToDate"
+            [class.is-invalid]="dateError('ToDate')"
+            [attr.aria-invalid]="!!dateError('ToDate')"
+            [attr.aria-describedby]="settings.idPrefix + '-to-error'"
+          />
+          @if (dateError('ToDate'); as message) {
+            <div [id]="settings.idPrefix + '-to-error'" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label [for]="settings.idPrefix + '-supplier'" class="form-label">Supplier</label>
+          <select [id]="settings.idPrefix + '-supplier'" class="form-select" formControlName="SupplierId">
+            <option [ngValue]="ALL">All</option>
+            @for (supplier of lookups()?.ReceiveSuppliers ?? []; track supplier.Id) {
+              <option [ngValue]="supplier.Id">{{ supplier.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label [for]="settings.idPrefix + '-group'" class="form-label">Material group</label>
+          <select [id]="settings.idPrefix + '-group'" class="form-select" formControlName="GroupId">
+            <option [ngValue]="ALL">All</option>
+            @for (group of lookups()?.Groups ?? []; track group.Id) {
+              <option [ngValue]="group.Id">{{ group.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label [for]="settings.idPrefix + '-material'" class="form-label">Raw material</label>
+          <select [id]="settings.idPrefix + '-material'" class="form-select" formControlName="RawMaterialId">
+            <option [ngValue]="ALL">All</option>
+            @for (material of materials(); track material.Id) {
+              <option [ngValue]="material.Id">{{ material.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3 align-self-end">
+          <button type="submit" class="btn btn-primary w-100" [disabled]="isGenerating()" [attr.aria-busy]="isGenerating()">
+            @if (isGenerating()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Generating…
+            } @else {
+              Generate
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+    @if (error()) {
+      <div class="alert alert-danger mb-0 text-pre-line" role="alert">{{ error() }}</div>
+    }
+  }
+</section>
+
+@if (report(); as data) {
+  <app-report-sheet
+    title="{{ settings.title }} {{ reportType() }} Report"
+    [company]="data.Company"
+    [filters]="reportFilters()"
+    [generatedAt]="data.GeneratedAt"
+    [generatedBy]="data.GeneratedBy"
+    [orientation]="reportType() === 'Details' ? 'landscape' : 'portrait'"
+  >
+    @if (data.lines.length === 0) {
+      <p class="report-empty mb-0">No data found for this period.</p>
+    } @else if (reportType() === 'Details') {
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">SL</th>
+            <th scope="col">Raw material</th>
+            <th scope="col">Group</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Expiry</th>
+            <th scope="col">Qty</th>
+            <th scope="col">CPU</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Remarks</th>
+          </tr>
+        </thead>
+        @for (challan of challans(); track challan.challanNo) {
+          <tbody>
+            <tr class="group-row">
+              <td colspan="9">
+                Challan {{ challan.challanNo }} · {{ displayDate(challan.date) }} · {{ challan.supplier }}
+                @if (challan.receiveChallans) {
+                  · Received on {{ challan.receiveChallans }}
+                }
+              </td>
+            </tr>
+            @for (line of challan.lines; track $index) {
+              <tr>
+                <td class="num">{{ $index + 1 }}</td>
+                <td>{{ line.name }}</td>
+                <td>{{ line.group }}</td>
+                <td>{{ line.unit }}</td>
+                <td class="text-nowrap">{{ expiry(line.expiry) }}</td>
+                <td class="num">{{ line.qty | number: '1.2-3' }}</td>
+                <td class="num">{{ line.cpu | number: '1.2-2' }}</td>
+                <td class="num">{{ amount(line) | number: '1.2-2' }}</td>
+                <td>{{ line.remarks }}</td>
+              </tr>
+            }
+            <tr class="total-row">
+              <td colspan="7">Total {{ challan.challanNo }}</td>
+              <td class="num">{{ challan.amount | number: '1.2-2' }}</td>
+              <td></td>
+            </tr>
+          </tbody>
+        }
+        <tfoot>
+          <tr class="grand-row">
+            <td colspan="7">Grand total ({{ challans().length }} challans)</td>
+            <td class="num">{{ total() | number: '1.2-2' }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    } @else {
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">SL</th>
+            <th scope="col">Raw material</th>
+            <th scope="col">Group</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Qty</th>
+            <th scope="col">Average CPU</th>
+            <th scope="col">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of summary(); track $index) {
+            <tr>
+              <td class="num">{{ $index + 1 }}</td>
+              <td>{{ row.name }}</td>
+              <td>{{ row.group }}</td>
+              <td>{{ row.unit }}</td>
+              <td class="num">{{ row.qty | number: '1.2-3' }}</td>
+              <td class="num">{{ averageCpu(row) | number: '1.2-2' }}</td>
+              <td class="num">{{ row.amount | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr class="grand-row">
+            <td colspan="6">Grand total</td>
+            <td class="num">{{ total() | number: '1.2-2' }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    }
+  </app-report-sheet>
+}

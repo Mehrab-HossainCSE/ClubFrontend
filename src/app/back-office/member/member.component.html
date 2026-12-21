@@ -1,0 +1,120 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Member</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New Member</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="member-list-heading"
+    [appGrid]="visibleMembers()"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="member-list-heading" class="h5 mb-0">
+        Members
+        @if (members().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === members().length ? members().length : grid.rows().length + ' of ' + members().length }}</span>
+        }
+      </h2>
+      @if (members().length > 0) {
+        <div class="bo-grid-tools">
+          <input
+            type="search"
+            class="form-control form-control-sm"
+            placeholder="Name, phone, card or membership no"
+            aria-label="Search members"
+            maxlength="100"
+            autocomplete="off"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && members().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading members…
+      </div>
+    } @else if (error() && !drawer.isOpen()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ error() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (members().length === 0) {
+      <p class="text-muted-club mb-0">No members yet.</p>
+    } @else if (grid.rows().length === 0) {
+      <p class="text-muted-club mb-0" aria-live="polite">Nothing matches "{{ search() }}".</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Members">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="PrvCusId">Code</th>
+              <th scope="col" appSort="CusName">Name</th>
+              <th scope="col" appSort="CusCategory">Category</th>
+              <th scope="col" appSort="CardNo">Card</th>
+              <th scope="col" appSort="Active">Status</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of grid.rows(); track m.PrvCusId) {
+              <tr [class.table-active]="editing()?.PrvCusId === m.PrvCusId">
+                <td class="text-muted-club" data-label="Code">{{ m.PrvCusId }}</td>
+                <td class="fw-semibold" data-label="Name">{{ m.CusName }}</td>
+                <td data-label="Category">{{ m.CusCategory || '—' }}</td>
+                <td data-label="Card">{{ m.CardNo || '—' }}</td>
+                <td data-label="Status"><span class="bo-flag" [class.is-on]="m.Active === 'YES'">{{ m.Active }}</span></td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + m.CusName" (click)="edit(m)">Edit</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="member-form-heading"
+  size="lg"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving()"
+  [form]="form"
+  (cancelled)="cancel(); error.set('')"
+>
+  <h2 drawerTitle id="member-form-heading" class="h5 mb-0">{{ editing() ? 'Edit Member' : 'New Member' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="row g-3 mb-3">
+      <div class="col-12"><label for="member-cus-name" class="form-label">Member name</label><input id="member-cus-name" class="form-control" formControlName="CusName" /></div>
+      <div class="col-md-6"><label for="member-cus-category" class="form-label">Category</label><select id="member-cus-category" class="form-select" formControlName="CusCategory"><option value="">Select</option>@for (c of categories(); track c.Id) { <option [value]="c.Name">{{ c.Name }}</option> }</select></div>
+      <div class="col-md-6"><label for="member-phone" class="form-label">Phone</label><input id="member-phone" class="form-control" formControlName="Phone" /></div>
+      <div class="col-md-6"><label for="member-card-no" class="form-label">Card number</label><input id="member-card-no" class="form-control" formControlName="CardNo" /></div>
+      <div class="col-md-6"><label for="member-membership-no" class="form-label">Membership number</label><input id="member-membership-no" class="form-control" formControlName="MembershipNo" /></div>
+      <div class="col-md-6"><label for="member-club-name" class="form-label">Club name</label><input id="member-club-name" class="form-control" formControlName="ClubName" /></div>
+      <div class="col-md-6"><label for="member-email" class="form-label">Email</label><input id="member-email" type="email" class="form-control" formControlName="Email" /></div>
+      <div class="col-md-6"><label for="member-credit-limit" class="form-label">Credit limit</label><input id="member-credit-limit" type="number" class="form-control" formControlName="CreditLimit" /></div>
+      <div class="col-md-6"><label for="member-active" class="form-label">Status</label><select id="member-active" class="form-select" formControlName="Active"><option value="YES">Active</option><option value="NO">Inactive</option></select></div>
+      <div class="col-12"><label for="member-pin" class="form-label">PIN {{ editing() ? '(leave blank to keep)' : '' }}</label><input id="member-pin" type="password" class="form-control" formControlName="Pin" maxlength="20" /></div>
+      <div class="col-12"><div class="form-check"><input type="checkbox" class="form-check-input" id="master-member" formControlName="IsMasterMember" /><label class="form-check-label" for="master-member">Master member</label></div></div>
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : (editing() ? 'Update' : 'Save') }}</button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving()" (click)="drawer.cancel()">Cancel</button>
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

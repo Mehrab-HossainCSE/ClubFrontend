@@ -1,0 +1,25 @@
+<app-fo-dialog [title]="'Addons for ' + itemName()" size="lg" [open]="open()" (closed)="closed.emit()">
+  <div class="letter-filter" role="group" aria-label="Filter by first letter">
+    <button type="button" class="btn btn-sm" [class]="letter() === '' ? 'btn-primary' : 'btn-outline-secondary'" [attr.aria-pressed]="letter() === ''" (click)="letter.set('')">All</button>
+    @for (l of letters(); track l) {
+      <button type="button" class="btn btn-sm" [class]="letter() === l ? 'btn-primary' : 'btn-outline-secondary'" [attr.aria-pressed]="letter() === l" (click)="letter.set(l)">{{ l }}</button>
+    }
+  </div>
+  <ul class="choice-list">
+    @for (addon of visible(); track addon.AddonsId) {
+      <li class="choice" [class.chosen]="picked().includes(addon.AddonsId)">
+        <label class="form-check mb-0 flex-grow-1">
+          <input type="checkbox" class="form-check-input" [checked]="picked().includes(addon.AddonsId)" (change)="toggle(addon.AddonsId)" />
+          <span class="form-check-label">{{ addon.AddonsName }}</span>
+          <span class="small text-muted-club ms-2">{{ addon.Price | number: '1.2-2' }}</span>
+        </label>
+      </li>
+    } @empty {
+      <li class="text-muted-club">No addons are set up.</li>
+    }
+  </ul>
+  <div dialogFooter>
+    <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Close</button>
+    <button type="button" class="btn btn-primary" [disabled]="picked().length === 0" (click)="add()">Add {{ picked().length || '' }}</button>
+  </div>
+</app-fo-dialog>

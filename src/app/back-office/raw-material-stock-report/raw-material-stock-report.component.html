@@ -1,0 +1,203 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Raw Material Stock Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="stock-filter-heading">
+  <h2 id="stock-filter-heading" class="h5 mb-3">Filters</h2>
+
+  @if (isLoadingLookups()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading filters…
+    </div>
+  } @else if (lookupError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ lookupError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadLookups()">Try again</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+      <div class="row g-3 align-items-end mb-3">
+        <fieldset class="col-sm-6 col-lg-3">
+          <legend class="form-label fs-6 mb-2">Type</legend>
+          <div class="d-flex gap-3 pt-1">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" id="type-summary" formControlName="Type" value="Summary" />
+              <label class="form-check-label" for="type-summary">Summary</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" id="type-details" formControlName="Type" value="Details" />
+              <label class="form-check-label" for="type-details">Details</label>
+            </div>
+          </div>
+        </fieldset>
+        <div class="col-sm-6 col-lg-3">
+          <label for="stock-location" class="form-label">Kitchen</label>
+          <select id="stock-location" class="form-select" formControlName="LocationId">
+            <option [ngValue]="ALL">All</option>
+            <option [ngValue]="WAREHOUSE">Warehouse</option>
+            @for (kitchen of lookups()?.Kitchens ?? []; track kitchen.Id) {
+              <option [ngValue]="kitchen.Id">{{ kitchen.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="stock-group" class="form-label">Material group</label>
+          <select id="stock-group" class="form-select" formControlName="GroupId">
+            <option [ngValue]="ALL">All</option>
+            @for (group of lookups()?.Groups ?? []; track group.Id) {
+              <option [ngValue]="group.Id">{{ group.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="stock-material" class="form-label">Raw material</label>
+          <select id="stock-material" class="form-select" formControlName="RawMaterialId">
+            <option [ngValue]="ALL">All</option>
+            @for (material of materials(); track material.Id) {
+              <option [ngValue]="material.Id">{{ material.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="stock-balance" class="form-label">Stock</label>
+          <select id="stock-balance" class="form-select" formControlName="Balance">
+            <option value="All">{{ balanceLabels.All }}</option>
+            <option value="WithoutZero">{{ balanceLabels.WithoutZero }}</option>
+            <option value="NegativeOrZero">{{ balanceLabels.NegativeOrZero }} (zero and below)</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <button type="submit" class="btn btn-primary w-100" [disabled]="isGenerating()" [attr.aria-busy]="isGenerating()">
+            @if (isGenerating()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Generating…
+            } @else {
+              Generate
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+    @if (error()) {
+      <div class="alert alert-danger mb-0 text-pre-line" role="alert">{{ error() }}</div>
+    }
+  }
+</section>
+
+@if (report(); as data) {
+  <app-report-sheet
+    title="Raw Material Stock {{ reportType() }} Report"
+    [company]="data.Company"
+    [filters]="reportFilters()"
+    [generatedAt]="data.GeneratedAt"
+    [generatedBy]="data.GeneratedBy"
+    [orientation]="reportType() === 'Details' ? 'landscape' : 'portrait'"
+  >
+    @if (groups().length === 0) {
+      <p class="report-empty mb-0">No stock matches these filters.</p>
+    } @else if (reportType() === 'Summary') {
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">SL</th>
+            <th scope="col">Raw material</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Balance qty</th>
+            <th scope="col">CPU</th>
+            <th scope="col">Balance value</th>
+          </tr>
+        </thead>
+        @for (group of groups(); track group.key) {
+          <tbody>
+            <tr class="group-row">
+              <td colspan="6">{{ group.name }}</td>
+            </tr>
+            @for (row of group.rows; track $index) {
+              <tr>
+                <td class="num">{{ $index + 1 }}</td>
+                <td>{{ row.Name }}</td>
+                <td>{{ row.UnitName }}</td>
+                <td class="num" [class.negative]="row.BalQty < 0">{{ row.BalQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.CPU | number: '1.2-2' }}</td>
+                <td class="num" [class.negative]="row.BalanceValue < 0">{{ row.BalanceValue | number: '1.2-2' }}</td>
+              </tr>
+            }
+            <tr class="total-row">
+              <td colspan="5">Total {{ group.name }} ({{ group.rows.length }} items)</td>
+              <td class="num">{{ group.totalValue | number: '1.2-2' }}</td>
+            </tr>
+          </tbody>
+        }
+        @if (groups().length > 1) {
+          <tfoot>
+            <tr class="grand-row">
+              <td colspan="5">Grand total</td>
+              <td class="num">{{ grandTotalValue() | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        }
+      </table>
+    } @else {
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">SL</th>
+            <th scope="col">Raw material</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Expiry</th>
+            <th scope="col">Received</th>
+            <th scope="col">Bonus</th>
+            <th scope="col">Issued / sold</th>
+            <th scope="col">Issue / sale return</th>
+            <th scope="col">Supplier return</th>
+            <th scope="col">Damage &amp; lost</th>
+            <th scope="col">Write-off</th>
+            <th scope="col">Write-on</th>
+            <th scope="col">Balance qty</th>
+            <th scope="col">CPU</th>
+            <th scope="col">Balance value</th>
+          </tr>
+        </thead>
+        @for (group of groups(); track group.key) {
+          <tbody>
+            <tr class="group-row">
+              <td colspan="15">{{ group.name }}</td>
+            </tr>
+            @for (row of group.rows; track $index) {
+              <tr>
+                <td class="num">{{ $index + 1 }}</td>
+                <td>{{ row.Name }}</td>
+                <td>{{ row.UnitName }}</td>
+                <td class="text-nowrap">{{ expiry(row.ExpireDate) }}</td>
+                <td class="num">{{ row.RcvQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.BonusQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.SalesQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.SalesRQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.SupRetQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.DMLQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.WoffQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.WonQty | number: '1.2-3' }}</td>
+                <td class="num" [class.negative]="row.BalQty < 0">{{ row.BalQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.CPU | number: '1.2-2' }}</td>
+                <td class="num" [class.negative]="row.BalanceValue < 0">{{ row.BalanceValue | number: '1.2-2' }}</td>
+              </tr>
+            }
+            <tr class="total-row">
+              <td colspan="14">Total {{ group.name }} ({{ group.rows.length }} items)</td>
+              <td class="num">{{ group.totalValue | number: '1.2-2' }}</td>
+            </tr>
+          </tbody>
+        }
+        @if (groups().length > 1) {
+          <tfoot>
+            <tr class="grand-row">
+              <td colspan="14">Grand total</td>
+              <td class="num">{{ grandTotalValue() | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        }
+      </table>
+    }
+  </app-report-sheet>
+}

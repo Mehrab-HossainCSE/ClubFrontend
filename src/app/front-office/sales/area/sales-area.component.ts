@@ -1,0 +1,73 @@
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AppConfig } from '../../../core/services/app-config';
+import { CounterSettingsService } from '../../shared/counter-settings.service';
+import { FoDialogComponent } from '../../shared/fo-dialog.component';
+import { AreaDto, ServiceTypeDto } from '../../shared/front-office.models';
+import { SalesStore } from '../sales.store';
+
+/** Legacy frmAreaSelection: an area and a service type; the first service type is preselected. */
+@Component({
+  selector: 'app-sales-area',
+  imports: [ReactiveFormsModule, FoDialogComponent],
+  templateUrl: './sales-area.component.html',
+  styleUrl: './sales-area.component.scss',
+})
+export class SalesAreaComponent {
+  private readonly store = inject(SalesStore);
+  private readonly counterSettings = inject(CounterSettingsService);
+  private readonly fb = inject(FormBuilder);
+
+  readonly areas = input.required<AreaDto[]>();
+  readonly serviceTypes = input.required<ServiceTypeDto[]>();
+
+  readonly serviceTypeId = linkedSignal<number | null>(() => this.store.state().serviceTypeId ?? this.serviceTypes()[0]?.Id ?? null);
+  readonly errorMessage = signal('');
+
+  readonly counterId = this.counterSettings.counterId;
+  readonly defaultCounterId = AppConfig.counterId;
+  readonly counterDialogOpen = signal(false);
+  readonly counterSubmitted = signal(false);
+  readonly counterForm = this.fb.nonNullable.group({
+    counterId: ['', [Validators.required, Validators.maxLength(10)]],
+  });
+
+  chooseArea(area: AreaDto): void {
+    const serviceType = this.serviceTypes().find((s) => s.Id === this.serviceTypeId());
+    if (!serviceType) {
+      this.errorMessage.set('Select Service Type');
+      return;
+    }
+    this.store.chooseArea(area.AreaId, area.AreaName, serviceType.Id, serviceType.ServiceName, serviceType.ServiceChargePercent);
+  }
+
+  selectServiceType(id: number): void {
+    this.serviceTypeId.set(id);
+    this.errorMessage.set('');
+  }
+
+  openCounterDialog(): void {
+    this.counterForm.reset({ counterId: this.counterId() });
+    this.counterSubmitted.set(false);
+    this.counterDialogOpen.set(true);
+  }
+
+  counterHasError(): boolean {
+    const control = this.counterForm.controls.counterId;
+    return control.invalid && (control.touched || this.counterSubmitted());
+  }
+
+  saveCounter(): void {
+    this.counterSubmitted.set(true);
+    if (this.counterForm.invalid) {
+      return;
+    }
+    this.counterSettings.setCounterId(this.counterForm.getRawValue().counterId);
+    this.counterDialogOpen.set(false);
+  }
+
+  useDefaultCounter(): void {
+    this.counterSettings.setCounterId('');
+    this.counterDialogOpen.set(false);
+  }
+}

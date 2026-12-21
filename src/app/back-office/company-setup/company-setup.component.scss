@@ -1,0 +1,50 @@
+.sync-table {
+  tr.row-removed td {
+    color: var(--club-muted);
+  }
+}
+
+.sync-status {
+  &.status-New {
+    background: var(--club-primary);
+    color: #fff;
+  }
+
+  &.status-Changed {
+    background: var(--club-champagne);
+    color: var(--club-text);
+  }
+
+  &.status-UpToDate {
+    background: var(--club-mint-50);
+    color: var(--club-primary);
+  }
+
+  &.status-Removed {
+    background: var(--club-surface);
+    border: 1px solid var(--club-border);
+    color: var(--club-muted);
+  }
+}
+
+// ---------- Company logo ----------
+.logo-frame {
+  display: grid;
+  place-items: center;
+  width: 180px;
+  height: 100px;
+  padding: 0.5rem;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius);
+  background: #fff;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+.logo-controls {
+  min-width: 16rem;
+}

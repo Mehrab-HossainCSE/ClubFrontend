@@ -1,0 +1,21 @@
+.topup-photo {
+  width: 6rem;
+  height: 7.5rem;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--club-mint-50);
+}
+
+.topup-receipt {
+  max-width: 24rem;
+}
+
+@media print {
+  .topup-receipt {
+    max-width: 80mm;
+    padding-bottom: 6mm;
+    margin-bottom: 6mm;
+    border-bottom: 1px dashed #000;
+    break-inside: avoid;
+  }
+}

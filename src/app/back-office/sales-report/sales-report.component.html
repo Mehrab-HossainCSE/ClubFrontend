@@ -1,0 +1,267 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">{{ config.heading }}</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="sales-report-filter-heading">
+  <h2 id="sales-report-filter-heading" class="h5 mb-3">Filters</h2>
+
+  @if (isLoadingLookups()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading filters…
+    </div>
+  } @else if (lookupError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ lookupError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadLookups()">Try again</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+      @if (config.types; as types) {
+        <fieldset class="mb-3">
+          <legend class="form-label fs-6 mb-2">Report type</legend>
+          <div class="d-flex flex-wrap gap-3">
+            @for (type of types; track type.value) {
+              <div class="form-check">
+                <input class="form-check-input" type="radio" id="sales-report-type-{{ type.value }}" formControlName="Type" [value]="type.value" />
+                <label class="form-check-label" for="sales-report-type-{{ type.value }}">{{ type.label }}</label>
+              </div>
+            }
+          </div>
+        </fieldset>
+      }
+
+      <div class="row g-3 align-items-start">
+        <div class="col-sm-6 col-lg-3">
+          <label for="sales-report-from" class="form-label">Date from</label>
+          <input
+            id="sales-report-from"
+            type="date"
+            class="form-control"
+            formControlName="FromDate"
+            [class.is-invalid]="fieldError('FromDate')"
+            [attr.aria-invalid]="!!fieldError('FromDate')"
+            aria-describedby="sales-report-from-error"
+          />
+          @if (fieldError('FromDate'); as message) {
+            <div id="sales-report-from-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="sales-report-to" class="form-label">Date to</label>
+          <input
+            id="sales-report-to"
+            type="date"
+            class="form-control"
+            formControlName="ToDate"
+            [class.is-invalid]="fieldError('ToDate')"
+            [attr.aria-invalid]="!!fieldError('ToDate')"
+            aria-describedby="sales-report-to-error"
+          />
+          @if (fieldError('ToDate'); as message) {
+            <div id="sales-report-to-error" class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+
+        @if (uses('time')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-from-time" class="form-label">Time from</label>
+            <input
+              id="sales-report-from-time"
+              type="time"
+              class="form-control"
+              formControlName="FromTime"
+              [class.is-invalid]="fieldError('FromTime')"
+              [attr.aria-invalid]="!!fieldError('FromTime')"
+              aria-describedby="sales-report-from-time-error"
+            />
+            @if (fieldError('FromTime'); as message) {
+              <div id="sales-report-from-time-error" class="invalid-feedback">{{ message }}</div>
+            }
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-to-time" class="form-label">Time to</label>
+            <input
+              id="sales-report-to-time"
+              type="time"
+              class="form-control"
+              formControlName="ToTime"
+              [class.is-invalid]="fieldError('ToTime')"
+              [attr.aria-invalid]="!!fieldError('ToTime')"
+              aria-describedby="sales-report-to-time-error"
+            />
+            @if (fieldError('ToTime'); as message) {
+              <div id="sales-report-to-time-error" class="invalid-feedback">{{ message }}</div>
+            }
+          </div>
+        }
+
+        @if (uses('waiter')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-waiter" class="form-label">Waiter</label>
+            <select id="sales-report-waiter" class="form-select" formControlName="WaiterId">
+              <option [ngValue]="ALL_TEXT">All</option>
+              @for (waiter of lookups()?.Waiters ?? []; track waiter.Id) {
+                <option [ngValue]="waiter.Id">{{ waiter.Name }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @if (uses('area')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-area" class="form-label">Area</label>
+            <select id="sales-report-area" class="form-select" formControlName="Area">
+              <option [ngValue]="ALL_TEXT">All</option>
+              @for (area of lookups()?.Areas ?? []; track area) {
+                <option [ngValue]="area">{{ area }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @if (uses('category')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-category" class="form-label">Category</label>
+            <select id="sales-report-category" class="form-select" formControlName="CategoryId">
+              <option [ngValue]="ALL_TEXT">All</option>
+              @for (category of lookups()?.Categories ?? []; track category.Id) {
+                <option [ngValue]="category.Id">{{ category.Name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-item" class="form-label">Product</label>
+            <select id="sales-report-item" class="form-select" formControlName="ItemId">
+              <option [ngValue]="ALL_TEXT">All</option>
+              @for (item of items(); track item.Id) {
+                <option [ngValue]="item.Id">{{ item.Name }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @if (uses('kitchen')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-kitchen" class="form-label">Kitchen</label>
+            <select id="sales-report-kitchen" class="form-select" formControlName="KitchenId">
+              <option [ngValue]="ALL">All</option>
+              @for (kitchen of lookups()?.Kitchens ?? []; track kitchen.Id) {
+                <option [ngValue]="kitchen.Id">{{ kitchen.Name }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @if (uses('serviceType')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-service" class="form-label">Type</label>
+            <select id="sales-report-service" class="form-select" formControlName="ServiceTypeId">
+              <option [ngValue]="ALL">All</option>
+              @for (service of lookups()?.ServiceTypes ?? []; track service.Id) {
+                <option [ngValue]="service.Id">{{ service.Name }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @if (uses('memberType')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-member-type" class="form-label">Member category</label>
+            <select id="sales-report-member-type" class="form-select" formControlName="MemberTypeId">
+              <option [ngValue]="ALL">All</option>
+              @for (type of memberLookups()?.MemberTypes ?? []; track type.Id) {
+                <option [ngValue]="type.Id">{{ type.Name }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @if (uses('activeStatus')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-status" class="form-label">Active status</label>
+            <select id="sales-report-status" class="form-select" formControlName="ActiveStatusId">
+              <option [ngValue]="ALL">All</option>
+              @for (status of memberLookups()?.ActiveStatuses ?? []; track status.Id) {
+                <option [ngValue]="status.Id">{{ status.Name }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @if (uses('member')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-find" class="form-label">Find member</label>
+            <input
+              id="sales-report-find"
+              type="search"
+              class="form-control"
+              formControlName="MemberSearch"
+              maxlength="50"
+              autocomplete="off"
+              placeholder="Name, card or membership no"
+              aria-describedby="sales-report-find-hint"
+            />
+            <div id="sales-report-find-hint" class="form-text">
+              @if (memberMatches().total > memberMatches().shown.length) {
+                Showing {{ memberMatches().shown.length }} of {{ memberMatches().total }} members. Type to narrow the list.
+              } @else {
+                {{ memberMatches().total }} {{ memberMatches().total === 1 ? 'member' : 'members' }}
+              }
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-member" class="form-label">Member</label>
+            <select id="sales-report-member" class="form-select" formControlName="MemberId">
+              <option [ngValue]="ALL_TEXT">All</option>
+              @for (member of memberMatches().shown; track member.PrvCusId) {
+                <option [ngValue]="member.PrvCusId">{{ memberLabel(member) }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @if (uses('cardNo')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-card" class="form-label">Card or membership no</label>
+            <input id="sales-report-card" type="text" class="form-control" formControlName="CardNo" maxlength="50" autocomplete="off" />
+          </div>
+        }
+
+        @if (uses('invoiceStatus')) {
+          <div class="col-sm-6 col-lg-3">
+            <label for="sales-report-invoices" class="form-label">Invoices</label>
+            <select id="sales-report-invoices" class="form-select" formControlName="InvoiceStatus">
+              <option [ngValue]="ALL_TEXT">All</option>
+              <option ngValue="PAID">Paid</option>
+              <option ngValue="UNPAID">Unpaid</option>
+            </select>
+          </div>
+        }
+
+        <div class="col-sm-6 col-lg-3 align-self-end">
+          <button type="submit" class="btn btn-primary w-100" [disabled]="view.isGenerating()" [attr.aria-busy]="view.isGenerating()">
+            @if (view.isGenerating()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Generating…
+            } @else {
+              Generate
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</section>
+
+<app-paged-report #view>
+  @if (view.report()?.Charts; as charts) {
+    @if (charts.length) {
+      <div class="charts">
+        @for (chart of charts; track chart.Title) {
+          <app-sales-report-chart [chart]="chart" />
+        }
+      </div>
+    }
+  }
+</app-paged-report>

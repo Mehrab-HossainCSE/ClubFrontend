@@ -1,0 +1,375 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Item</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New Item</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="item-list-heading"
+    [appGrid]="filtered()"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="item-list-heading" class="h5 mb-0">
+        Items
+        @if (items().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === items().length ? items().length : grid.rows().length + ' of ' + items().length }}</span>
+        }
+      </h2>
+      @if (items().length > 0) {
+        <div class="bo-grid-tools">
+          <label for="item-search" class="visually-hidden">Find an item</label>
+          <input
+            id="item-search"
+            type="search"
+            class="form-control form-control-sm"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="Item, category or item ID"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && items().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading items…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (items().length === 0) {
+      <p class="text-muted-club mb-0">No items yet.</p>
+    } @else if (filtered().length === 0) {
+      <p class="text-muted-club mb-0">No items found.</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Items">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="ItemId">Item ID</th>
+              <th scope="col" appSort="Name">Item</th>
+              <th scope="col" appSort="CategoryName">Category</th>
+              <th scope="col" class="text-end" appSort="RegularPrice">Regular price</th>
+              <th scope="col" class="text-end" appSort="HhPrice">HH price</th>
+              <th scope="col" appSort="IsInventory">Inventory</th>
+              <th scope="col" appSort="IsOptionsAvailable">Options</th>
+              <th scope="col" appSort="IsDiscountApplicable">Discount</th>
+              <th scope="col" appSort="IsActive">Active</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of grid.rows(); track r.Id) {
+              <tr [class.table-active]="editing()?.Id === r.Id">
+                <td class="text-muted-club" data-label="Item ID">{{ r.ItemId }}</td>
+                <td class="fw-semibold" data-label="Item">{{ r.Name }}</td>
+                <td data-label="Category">{{ r.CategoryName || '—' }}</td>
+                <td class="text-end text-nowrap" data-label="Regular price">{{ r.RegularPrice | number: '1.2-2' }}</td>
+                <td class="text-end text-nowrap" data-label="HH price">{{ r.HhPrice | number: '1.2-2' }}</td>
+                <td data-label="Inventory"><span class="bo-flag" [class.is-on]="r.IsInventory">{{ r.IsInventory ? 'Yes' : 'No' }}</span></td>
+                <td data-label="Options"><span class="bo-flag" [class.is-on]="r.IsOptionsAvailable">{{ r.IsOptionsAvailable ? 'Yes' : 'No' }}</span></td>
+                <td data-label="Discount"><span class="bo-flag" [class.is-on]="r.IsDiscountApplicable">{{ r.IsDiscountApplicable ? 'Yes' : 'No' }}</span></td>
+                <td data-label="Active"><span class="bo-flag" [class.is-on]="r.IsActive">{{ r.IsActive ? 'Yes' : 'No' }}</span></td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + r.Name" (click)="edit(r)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="item-form-heading"
+  size="lg"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving() || isDeleting()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="item-form-heading" class="h5 mb-0">
+    @if (editing(); as r) {
+      Edit Item {{ r.ItemId }}
+    } @else {
+      New Item
+    }
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label for="item-category" class="form-label">Category</label>
+        <select
+          id="item-category"
+          class="form-select"
+          formControlName="CategoryId"
+          [class.is-invalid]="hasError('CategoryId')"
+          [attr.aria-invalid]="hasError('CategoryId')"
+          aria-describedby="item-category-error"
+        >
+          <option [ngValue]="null" disabled>Select</option>
+          @for (c of categories(); track c.Id) {
+            <option [ngValue]="c.Id">{{ c.Name }}</option>
+          }
+        </select>
+        @if (hasError('CategoryId')) {
+          <div id="item-category-error" class="invalid-feedback">{{ message$('CategoryId') }}</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="item-kitchen" class="form-label">Kitchen</label>
+        <select
+          id="item-kitchen"
+          class="form-select"
+          formControlName="KitchenId"
+          [class.is-invalid]="hasError('KitchenId')"
+          [attr.aria-invalid]="hasError('KitchenId')"
+          aria-describedby="item-kitchen-error"
+        >
+          <option [ngValue]="null" disabled>Select</option>
+          @for (k of kitchens(); track k.Id) {
+            <option [ngValue]="k.Id">{{ k.Name }}</option>
+          }
+        </select>
+        @if (hasError('KitchenId')) {
+          <div id="item-kitchen-error" class="invalid-feedback">{{ message$('KitchenId') }}</div>
+        }
+      </div>
+
+      <div class="col-12">
+        <label for="item-name" class="form-label">Item name</label>
+        <input
+          #nameInput
+          id="item-name"
+          type="text"
+          class="form-control"
+          formControlName="Name"
+          [maxlength]="nameMax"
+          autocomplete="off"
+          [class.is-invalid]="hasError('Name')"
+          [attr.aria-invalid]="hasError('Name')"
+          aria-describedby="item-name-error"
+        />
+        @if (hasError('Name')) {
+          <div id="item-name-error" class="invalid-feedback">{{ message$('Name') }}</div>
+        }
+      </div>
+      <div class="col-12">
+        <label for="item-name-invoice" class="form-label">Item name 2</label>
+        <input
+          id="item-name-invoice"
+          type="text"
+          class="form-control"
+          formControlName="NameInvoice"
+          [maxlength]="nameMax"
+          autocomplete="off"
+          [class.is-invalid]="hasError('NameInvoice')"
+          [attr.aria-invalid]="hasError('NameInvoice')"
+          aria-describedby="item-name-invoice-error"
+        />
+        @if (hasError('NameInvoice')) {
+          <div id="item-name-invoice-error" class="invalid-feedback">{{ message$('NameInvoice') }}</div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <label for="item-price" class="form-label">Regular price</label>
+        <input
+          id="item-price"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="RegularPrice"
+          maxlength="15"
+          autocomplete="off"
+          [class.is-invalid]="hasError('RegularPrice')"
+          [attr.aria-invalid]="hasError('RegularPrice')"
+          aria-describedby="item-price-error"
+        />
+        @if (hasError('RegularPrice')) {
+          <div id="item-price-error" class="invalid-feedback">{{ message$('RegularPrice') }}</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="item-hh-price" class="form-label">HH price</label>
+        <input
+          id="item-hh-price"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="HhPrice"
+          maxlength="15"
+          autocomplete="off"
+          [class.is-invalid]="hasError('HhPrice')"
+          [attr.aria-invalid]="hasError('HhPrice')"
+          aria-describedby="item-hh-price-error"
+        />
+        @if (hasError('HhPrice')) {
+          <div id="item-hh-price-error" class="invalid-feedback">{{ message$('HhPrice') }}</div>
+        }
+      </div>
+
+      <div class="col-md-4">
+        <label for="item-vat" class="form-label">VAT (%)</label>
+        <input
+          id="item-vat"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="VatPercent"
+          maxlength="6"
+          autocomplete="off"
+          [class.is-invalid]="hasError('VatPercent')"
+          [attr.aria-invalid]="hasError('VatPercent')"
+          aria-describedby="item-vat-error"
+        />
+        @if (hasError('VatPercent')) {
+          <div id="item-vat-error" class="invalid-feedback">{{ message$('VatPercent') }}</div>
+        }
+      </div>
+      <div class="col-md-4">
+        <label for="item-sd" class="form-label">SD (%)</label>
+        <input
+          id="item-sd"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="SdPercent"
+          maxlength="6"
+          autocomplete="off"
+          [class.is-invalid]="hasError('SdPercent')"
+          [attr.aria-invalid]="hasError('SdPercent')"
+          aria-describedby="item-sd-error"
+        />
+        @if (hasError('SdPercent')) {
+          <div id="item-sd-error" class="invalid-feedback">{{ message$('SdPercent') }}</div>
+        }
+      </div>
+      <div class="col-md-4">
+        <label for="item-profit" class="form-label">Profit (%)</label>
+        <input
+          id="item-profit"
+          type="text"
+          inputmode="decimal"
+          class="form-control"
+          formControlName="ProfitPercent"
+          maxlength="7"
+          autocomplete="off"
+          [class.is-invalid]="hasError('ProfitPercent')"
+          [attr.aria-invalid]="hasError('ProfitPercent')"
+          aria-describedby="item-profit-error"
+        />
+        @if (hasError('ProfitPercent')) {
+          <div id="item-profit-error" class="invalid-feedback">{{ message$('ProfitPercent') }}</div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <label for="item-brand" class="form-label">Brand</label>
+        <select
+          id="item-brand"
+          class="form-select"
+          formControlName="BrandId"
+          [class.is-invalid]="hasError('BrandId')"
+          [attr.aria-invalid]="hasError('BrandId')"
+          aria-describedby="item-brand-error"
+        >
+          @for (b of brands(); track b.Id) {
+            <option [ngValue]="b.Id">{{ b.Name }}</option>
+          }
+        </select>
+        @if (hasError('BrandId')) {
+          <div id="item-brand-error" class="invalid-feedback">{{ message$('BrandId') }}</div>
+        }
+      </div>
+      @if (itemWisePrinter()) {
+        <div class="col-md-6">
+          <label for="item-printer" class="form-label">Item printer</label>
+          <input
+            id="item-printer"
+            type="text"
+            class="form-control"
+            formControlName="PrinterName"
+            [maxlength]="printerMax"
+            list="item-printer-names"
+            autocomplete="off"
+            [class.is-invalid]="hasError('PrinterName')"
+            [attr.aria-invalid]="hasError('PrinterName')"
+            aria-describedby="item-printer-error"
+          />
+          <datalist id="item-printer-names">
+            @for (p of printerNames(); track p) {
+              <option [value]="p"></option>
+            }
+          </datalist>
+          @if (hasError('PrinterName')) {
+            <div id="item-printer-error" class="invalid-feedback">{{ message$('PrinterName') }}</div>
+          }
+        </div>
+      }
+
+      @for (f of flags; track f.key) {
+        <fieldset class="col-md-6">
+          <legend class="form-label fs-6">{{ f.label }}</legend>
+          <div class="d-flex flex-wrap gap-2">
+            <input type="radio" class="btn-check" [id]="f.id + '-yes'" [formControlName]="f.key" [value]="true" />
+            <label class="btn btn-outline-primary" [for]="f.id + '-yes'">Yes</label>
+            <input type="radio" class="btn-check" [id]="f.id + '-no'" [formControlName]="f.key" [value]="false" />
+            <label class="btn btn-outline-primary" [for]="f.id + '-no'">No</label>
+          </div>
+        </fieldset>
+      }
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving() || isDeleting()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editing()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="drawer.cancel()">Cancel</button>
+        @if (editing()) {
+          @if (canDelete()) {
+            <button
+              type="button"
+              class="btn btn-outline-danger ms-auto"
+              [disabled]="isSaving() || isDeleting()"
+              [attr.aria-busy]="isDeleting()"
+              (click)="delete()"
+            >
+              @if (isDeleting()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Deleting…
+              } @else {
+                Delete
+              }
+            </button>
+          }
+        }
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

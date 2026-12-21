@@ -1,0 +1,135 @@
+<div class="row g-3">
+  <div class="col-xl-7">
+    <section class="club-card p-4 h-100" aria-labelledby="chairs-heading">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <h2 id="chairs-heading" class="h5 mb-0">Chairs at {{ store.state().tableName }}</h2>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-primary" (click)="selectAllFree()" [disabled]="freeCount() === 0">
+            All free chairs
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="back()">Back</button>
+        </div>
+      </div>
+
+      @if (isLoading()) {
+        <div class="d-flex align-items-center gap-2" role="status">
+          <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+          Loading chairs…
+        </div>
+      } @else if (loadError()) {
+        <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0" role="alert">
+          <span>{{ loadError() }}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadChairs()">Try again</button>
+        </div>
+      } @else {
+        <div class="chair-stage" [attr.aria-busy]="releasingChair()">
+          <app-table-visual
+            size="lg"
+            [interactive]="true"
+            [label]="store.state().tableName"
+            [chairs]="chairViews()"
+            (chairClick)="onChair($event)"
+          />
+        </div>
+        <p class="small text-muted-club text-center mb-0">
+          Select the chairs for this order. Select a booked (red) chair to release it.
+          {{ selectedChairIds().length }} of {{ freeCount() }} free chairs selected.
+        </p>
+        @if (chairMessage()) {
+          <p class="small text-center mt-2 mb-0" role="status">{{ chairMessage() }}</p>
+        }
+        @if (chairError()) {
+          <div class="alert alert-danger mt-3 mb-0" role="alert">{{ chairError() }}</div>
+        }
+      }
+    </section>
+  </div>
+
+  <div class="col-xl-5">
+    <section class="club-card p-4 h-100 d-flex flex-column" aria-labelledby="member-heading">
+      <h2 id="member-heading" class="h5 mb-3">Member</h2>
+
+      <form [formGroup]="searchForm" (ngSubmit)="search()" novalidate class="mb-3">
+        <label for="member-card" class="form-label">Card or membership number</label>
+        <div class="d-flex gap-2 align-items-start">
+          <div class="flex-grow-1">
+            <input
+              id="member-card"
+              type="text"
+              class="form-control"
+              formControlName="card"
+              autocomplete="off"
+              inputmode="text"
+              [class.is-invalid]="searchHasError()"
+              [attr.aria-invalid]="searchHasError()"
+              aria-describedby="member-card-error"
+            />
+            @if (searchHasError()) {
+              <div id="member-card-error" class="invalid-feedback">Enter the card or membership number.</div>
+            }
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="isSearching()" [attr.aria-busy]="isSearching()">
+            @if (isSearching()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Searching…
+            } @else {
+              Search
+            }
+          </button>
+        </div>
+      </form>
+
+      @if (searchError()) {
+        <div class="alert alert-danger" role="alert">{{ searchError() }}</div>
+      }
+
+      @if (matches().length > 0) {
+        <div class="mb-3">
+          <p class="small text-muted-club mb-2">More than one member has this number. Choose one:</p>
+          <div class="list-group">
+            @for (match of matches(); track match.PrvCusID) {
+              <button type="button" class="list-group-item list-group-item-action" (click)="pick(match)">
+                <span class="fw-semibold">{{ match.CusName }}</span>
+                <span class="small text-muted-club d-block">{{ match.CardNo }} / {{ match.MembershipNo }} · {{ match.CusCategory }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (member(); as m) {
+        <div class="member-card mb-3">
+          @if (photoUrl(); as url) {
+            <img [src]="url" alt="Photo of {{ m.CusName }}" class="member-photo" />
+          } @else {
+            <span class="member-photo member-initials" aria-hidden="true">{{ m.CusName.charAt(0) }}</span>
+          }
+          <div class="min-w-0">
+            <div class="fw-semibold">{{ m.CusName }}</div>
+            <div class="small text-muted-club">{{ m.CardNo }} / {{ m.MembershipNo }} · {{ m.CusCategory }}</div>
+            <dl class="member-figures">
+              <div>
+                <dt>Balance</dt>
+                <dd>{{ m.Balance | number: '1.0-0' }}</dd>
+              </div>
+              <div>
+                <dt>Today / daily limit</dt>
+                <dd>
+                  {{ m.TodaysSale | number: '1.2-2' }} /
+                  {{ m.CreditLimit > 0 ? (m.CreditLimit | number: '1.0-0') : 'No limit' }}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      }
+
+      <div class="mt-auto">
+        @if (startError()) {
+          <div class="alert alert-danger" role="alert">{{ startError() }}</div>
+        }
+        <button type="button" class="btn btn-primary w-100" (click)="startOrder()">Start order</button>
+      </div>
+    </section>
+  </div>
+</div>

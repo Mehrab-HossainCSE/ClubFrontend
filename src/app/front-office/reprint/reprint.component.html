@@ -1,0 +1,128 @@
+<div class="mb-4">
+  <h1 class="h3 mb-1">Reprint</h1>
+  <p class="text-muted-club mb-0">Send an invoice or kitchen ticket to the printer again.</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <section class="club-card p-4 h-100" aria-labelledby="search-heading">
+      <h2 id="search-heading" class="h5 mb-3">Find invoices</h2>
+      <form [formGroup]="searchForm" (ngSubmit)="search()" novalidate>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="reprint-from" class="form-label">From</label>
+            <input
+              id="reprint-from"
+              type="date"
+              class="form-control"
+              formControlName="from"
+              [class.is-invalid]="hasError('from') || rangeError()"
+              [attr.aria-invalid]="hasError('from') || rangeError()"
+              aria-describedby="reprint-from-error reprint-range-error"
+            />
+            @if (hasError('from')) {
+              <div id="reprint-from-error" class="invalid-feedback">Enter the first date.</div>
+            }
+          </div>
+          <div class="col-sm-6">
+            <label for="reprint-to" class="form-label">To</label>
+            <input
+              id="reprint-to"
+              type="date"
+              class="form-control"
+              formControlName="to"
+              [class.is-invalid]="hasError('to') || rangeError()"
+              [attr.aria-invalid]="hasError('to') || rangeError()"
+              aria-describedby="reprint-to-error reprint-range-error"
+            />
+            @if (hasError('to')) {
+              <div id="reprint-to-error" class="invalid-feedback">Enter the last date.</div>
+            }
+          </div>
+          @if (rangeError()) {
+            <div id="reprint-range-error" class="col-12 invalid-feedback d-block mt-1">The first date must be on or before the last date.</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label for="reprint-card" class="form-label">Card or membership number <span class="text-muted-club">(optional)</span></label>
+          <input id="reprint-card" type="text" class="form-control" formControlName="card" maxlength="20" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-primary" [disabled]="isSearching()" [attr.aria-busy]="isSearching()">
+          @if (isSearching()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Searching…
+          } @else {
+            Search
+          }
+        </button>
+      </form>
+      @if (searchError()) {
+        <div class="alert alert-danger mt-3 mb-0" role="alert">{{ searchError() }}</div>
+      }
+    </section>
+  </div>
+
+  <div class="col-lg-7">
+    <section class="club-card p-4 h-100" aria-labelledby="results-heading">
+      <h2 id="results-heading" class="h5 mb-3">Invoices</h2>
+      @if (results(); as items) {
+        @if (items.length === 0) {
+          <p class="text-muted-club mb-0">No invoices found for these dates.</p>
+        } @else {
+          <fieldset>
+            <legend class="visually-hidden">Invoice to reprint</legend>
+            <div class="invoice-list">
+              @for (item of items; track item.Invoice) {
+                <label class="invoice-option" [class.chosen]="invoice() === item.Invoice">
+                  <input
+                    type="radio"
+                    class="form-check-input"
+                    name="reprint-invoice"
+                    [value]="item.Invoice"
+                    [checked]="invoice() === item.Invoice"
+                    (change)="invoice.set(item.Invoice)"
+                  />
+                  <span>{{ item.Label }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="mt-3">
+            <legend class="form-label fs-6">Print</legend>
+            <div class="d-flex flex-wrap gap-2">
+              @for (t of types; track t.value) {
+                <input
+                  type="radio"
+                  class="btn-check"
+                  name="reprint-type"
+                  [id]="'reprint-type-' + t.value"
+                  [checked]="type() === t.value"
+                  (change)="type.set(t.value)"
+                />
+                <label class="btn btn-outline-primary" [for]="'reprint-type-' + t.value">{{ t.label }}</label>
+              }
+            </div>
+          </fieldset>
+
+          <button type="button" class="btn btn-primary mt-3" [disabled]="isSending()" [attr.aria-busy]="isSending()" (click)="reprint()">
+            @if (isSending()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Sending…
+            } @else {
+              Reprint
+            }
+          </button>
+          @if (sendMessage()) {
+            <div class="alert alert-success mt-3 mb-0" role="status">{{ sendMessage() }}</div>
+          }
+          @if (sendError()) {
+            <div class="alert alert-danger mt-3 mb-0" role="alert">{{ sendError() }}</div>
+          }
+        }
+      } @else {
+        <p class="text-muted-club mb-0">Search by date to list the invoices.</p>
+      }
+    </section>
+  </div>
+</div>

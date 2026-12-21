@@ -1,0 +1,95 @@
+@if (error()) {
+  <div class="alert alert-danger text-pre-line" role="alert">{{ error() }}</div>
+}
+
+@if (report(); as data) {
+  <div #reportTop class="report-top mb-3" tabindex="-1" [class.is-loading]="isLoadingPage()" [attr.aria-busy]="isLoadingPage()">
+    <app-report-sheet
+      [title]="data.Title"
+      [company]="data.Company"
+      [filters]="reportFilters()"
+      [generatedAt]="data.GeneratedAt"
+      [generatedBy]="data.GeneratedBy"
+      [orientation]="data.Landscape ? 'landscape' : 'portrait'"
+      [printLabel]="data.PageCount > 1 ? 'Print this page' : 'Print'"
+    >
+      @if (data.PageCount > 1 && data.CanPrintAll) {
+        <button reportActions type="button" class="btn btn-outline-primary" [disabled]="isBusy()" [attr.aria-busy]="isPreparingPrint()" (click)="printAll()">
+          @if (isPreparingPrint()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Preparing…
+          } @else {
+            Print all pages
+          }
+        </button>
+      }
+      @if (data.TotalRows === 0) {
+        <p class="report-empty mb-0">{{ emptyText() }}</p>
+      } @else {
+        <ng-content />
+        <table class="report-table">
+          <thead>
+            <tr>
+              @for (column of data.Columns; track $index) {
+                <th scope="col">{{ column.Title }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of lines(); track $index) {
+              @switch (line.kind) {
+                @case ('group') {
+                  <tr class="group-row" [class.group-inner]="line.level > 0">
+                    <td [attr.colspan]="data.Columns.length">{{ line.label }}</td>
+                  </tr>
+                }
+                @case ('subtotal') {
+                  <tr class="total-row">
+                    <td class="num" [attr.colspan]="line.labelSpan">{{ line.label }}</td>
+                    @for (cell of line.cells; track $index) {
+                      <td [class.num]="cell.numeric" [class.negative]="cell.negative">{{ cell.text }}</td>
+                    }
+                  </tr>
+                }
+                @default {
+                  <tr>
+                    @for (cell of line.cells; track $index) {
+                      <td [class.num]="cell.numeric" [class.negative]="cell.negative">{{ cell.text }}</td>
+                    }
+                  </tr>
+                }
+              }
+            }
+            @if (grandTotal(); as total) {
+              <tr class="grand-row">
+                <td class="num" [attr.colspan]="total.labelSpan">{{ total.label }}</td>
+                @for (cell of total.cells; track $index) {
+                  <td [class.num]="cell.numeric" [class.negative]="cell.negative">{{ cell.text }}</td>
+                }
+              </tr>
+            }
+            @for (line of data.Summary; track line.Label) {
+              <tr class="total-row">
+                <td class="num" [attr.colspan]="data.Columns.length - 1">{{ line.Label }}</td>
+                <td class="num">{{ money(line.Amount) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </app-report-sheet>
+  </div>
+
+  @if (data.TotalRows > 0 && !isPrintingAll()) {
+    <app-pager
+      [label]="data.Title"
+      [page]="data.Page"
+      [pageCount]="data.PageCount"
+      [pageSize]="data.PageSize"
+      [totalRows]="data.TotalRows"
+      [disabled]="isBusy()"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+  }
+}

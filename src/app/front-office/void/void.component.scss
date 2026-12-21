@@ -1,0 +1,31 @@
+.find-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 32rem;
+
+  > .btn {
+    margin-top: 2rem;
+  }
+}
+
+.void-table {
+  thead th {
+    background: var(--club-mint-50);
+    font-size: 0.875rem;
+  }
+
+  tr.selected > td {
+    background: var(--club-mint-50);
+  }
+
+  tr.row-option td {
+    color: var(--club-muted);
+    font-size: 0.875rem;
+  }
+}
+
+.qty-input {
+  width: 5rem;
+}

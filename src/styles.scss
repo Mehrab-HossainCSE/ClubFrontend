@@ -1,0 +1,113 @@
+// ---------- Theme: Mint Green + Sage Green + White + Champagne ----------
+// Darker sage #3B7360 is used wherever text sits on the colour or the colour is text
+// (5.5:1 on white, 4.9:1 on mint). Sage #4F9279 is for fills, borders and large text only (3.7:1).
+// Champagne #D9C49A is an accent, always with dark text on it.
+$primary: #3B7360;
+$secondary: #5B6F52;
+$success: #3B7360;
+$danger: #B02A37;
+$body-bg: #EAF3F0;
+$body-color: #1E2B25;
+$link-color: #3B7360;
+$border-color: #DCE6DF;
+$border-radius: 0.5rem;
+$border-radius-lg: 0.75rem;
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$input-border-color: #7F9085; // 3.1:1 against the input fill (WCAG 1.4.11)
+$input-focus-border-color: #3B7360;
+$input-btn-focus-color: rgba(79, 146, 121, 0.35);
+$form-select-focus-box-shadow: 0 0 0 0.25rem rgba(79, 146, 121, 0.35);
+
+@import "bootstrap/scss/bootstrap";
+
+:root {
+  --club-primary: #3B7360;       // darker sage: text, solid buttons
+  --club-primary-dark: #2E5B4C;  // derived from #3B7360: hover, gradients
+  --club-mint: #4F9279;          // sage accent: borders, fills, large text only
+  --club-mint-50: #EAF3F0;       // mint green: soft fills
+  --club-sage: #4F9279;
+  --club-sage-dark: #5B6F52;
+  --club-champagne: #D9C49A;     // accent; dark text only
+  --club-champagne-50: #F6F0E3;
+  --club-bg: #EAF3F0;
+  --club-text: #1E2B25;
+  --club-muted: #5F6B65;
+  --club-border: #DCE6DF;
+  --club-surface: #fff;
+  --club-overlay: rgba(30, 43, 37, 0.4);
+  --club-shadow-lg: 0 1rem 3rem rgba(30, 43, 37, 0.2);
+  --club-shadow-sm: 0 0.5rem 1rem rgba(30, 43, 37, 0.15);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+.club-card {
+  background: #fff;
+  border: 1px solid var(--club-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(30, 43, 37, 0.04), 0 4px 16px rgba(30, 43, 37, 0.04);
+}
+
+.text-muted-club {
+  color: var(--club-muted);
+}
+
+// Messages from the API can hold line breaks (legacy MessageBox text).
+.text-pre-line {
+  white-space: pre-line;
+}
+
+// ---------- Input groups ----------
+// The field and its addon (unit text, show-password button) sit a little apart,
+// each with its own rounded corners, instead of Bootstrap's joined box.
+.input-group {
+  column-gap: 0.5rem;
+
+  // Doubled class + Bootstrap's own :not() list, so this outranks its joined-corner rules.
+  &.input-group > :not(.dropdown-menu):not(.valid-tooltip):not(.valid-feedback):not(.invalid-tooltip):not(.invalid-feedback) {
+    margin-left: 0;
+    border-radius: var(--bs-border-radius);
+  }
+}
+
+// ---------- Back Office pages and grids ----------
+// Use .table-scroll on the .table-responsive wrapper: role="region" tabindex="0" aria-label="…".
+@import "styles/back-office-grid";
+
+// ---------- Motion (Front Office) ----------
+// Shared entrance animations. Components turn them off under prefers-reduced-motion.
+@keyframes fo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+// Uses the scale property, so it composes with an element's own transform.
+@keyframes fo-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-report,
+  .print-report * {
+    visibility: visible !important;
+  }
+
+  .print-report {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    box-shadow: none !important;
+  }
+}

@@ -1,0 +1,81 @@
+<div class="row g-3">
+  <div class="col-lg-8">
+    <section class="club-card p-4 h-100" aria-labelledby="area-heading">
+      <h2 id="area-heading" class="h5 mb-3">Area</h2>
+
+      <fieldset class="mb-4">
+        <legend class="form-label fs-6">Service type</legend>
+        <div class="d-flex flex-wrap gap-2">
+          @for (type of serviceTypes(); track type.Id) {
+            <input
+              type="radio"
+              class="btn-check"
+              name="serviceType"
+              [id]="'service-' + type.Id"
+              [checked]="type.Id === serviceTypeId()"
+              (change)="selectServiceType(type.Id)"
+            />
+            <label class="btn btn-outline-primary" [for]="'service-' + type.Id">
+              {{ type.ServiceName }}
+              <span class="small">({{ type.ServiceChargePercent }}% service charge)</span>
+            </label>
+          } @empty {
+            <p class="text-muted-club mb-0">No service types are set up.</p>
+          }
+        </div>
+      </fieldset>
+
+      @if (errorMessage()) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+      }
+
+      <div class="area-grid">
+        @for (area of areas(); track area.AreaId; let i = $index) {
+          <button type="button" class="area-tile" [style.--i]="i" (click)="chooseArea(area)">
+            <span class="area-icon" aria-hidden="true">
+              <span class="area-icon-table"></span>
+            </span>
+            <span class="area-name">{{ area.AreaName }}</span>
+          </button>
+        } @empty {
+          <p class="text-muted-club mb-0">No areas are set up.</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-4">
+    <section class="club-card p-4 h-100" aria-labelledby="device-heading">
+      <h2 id="device-heading" class="h5 mb-3">This device</h2>
+      <div class="small text-muted-club">Counter ID</div>
+      <div class="fs-5 fw-semibold mb-1">{{ counterId() || 'Not set' }}</div>
+      <p class="small text-muted-club">Saved on this device only. Orders from this device carry this counter ID.</p>
+      <button type="button" class="btn btn-outline-primary" (click)="openCounterDialog()">Change counter ID</button>
+    </section>
+  </div>
+</div>
+
+<app-fo-dialog title="Counter ID" size="sm" [open]="counterDialogOpen()" (closed)="counterDialogOpen.set(false)">
+  <form id="counter-form" [formGroup]="counterForm" (ngSubmit)="saveCounter()" novalidate>
+    <label for="counter-id" class="form-label">Counter ID of this device</label>
+    <input
+      id="counter-id"
+      type="text"
+      class="form-control"
+      formControlName="counterId"
+      maxlength="10"
+      autocomplete="off"
+      [class.is-invalid]="counterHasError()"
+      [attr.aria-invalid]="counterHasError()"
+      aria-describedby="counter-id-help counter-id-error"
+    />
+    @if (counterHasError()) {
+      <div id="counter-id-error" class="invalid-feedback">Enter a counter ID of up to 10 characters.</div>
+    }
+    <div id="counter-id-help" class="form-text">Default: {{ defaultCounterId || 'none' }}</div>
+  </form>
+  <div dialogFooter>
+    <button type="button" class="btn btn-outline-secondary" (click)="useDefaultCounter()">Use default</button>
+    <button type="submit" form="counter-form" class="btn btn-primary">Save</button>
+  </div>
+</app-fo-dialog>

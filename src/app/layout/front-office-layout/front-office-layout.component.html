@@ -1,0 +1,26 @@
+<header class="fo-header">
+  <a class="fo-brand" routerLink="/front-office/dashboard">
+    <img src="images/club-logo.png" alt="" width="36" height="36" />
+    <span>
+      <strong>{{ clubName }}</strong>
+      <small>Front Office</small>
+    </span>
+  </a>
+
+  <nav class="fo-nav" aria-label="Front Office">
+    @for (item of menu(); track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ item.label }}</a>
+    }
+  </nav>
+
+  <div class="fo-user">
+    <span class="user-chip" title="Signed in user">{{ user()?.UserName }}</span>
+    <button type="button" class="btn btn-outline-primary" (click)="logout()">Sign out</button>
+  </div>
+</header>
+
+<main class="fo-content">
+  <router-outlet />
+</main>
+
+<app-fo-confirm-host />

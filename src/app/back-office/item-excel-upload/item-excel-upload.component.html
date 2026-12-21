@@ -1,0 +1,182 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Excel Upload</h1>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-5">
+    <section class="club-card p-4 h-100" aria-labelledby="ixu-file-heading">
+      <h2 id="ixu-file-heading" class="h5 mb-3">Workbook</h2>
+
+      <div class="mb-3">
+        <button type="button" class="btn btn-outline-primary" [disabled]="isDownloading()" [attr.aria-busy]="isDownloading()" (click)="downloadTemplate()">
+          @if (isDownloading()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Downloading…
+          } @else {
+            Download format
+          }
+        </button>
+      </div>
+
+      <div class="mb-3">
+        <label for="ixu-file" class="form-label">Excel file</label>
+        <input
+          #fileInput
+          id="ixu-file"
+          type="file"
+          class="form-control"
+          accept=".xlsx"
+          [disabled]="isReading() || !!isUploading()"
+          [class.is-invalid]="!!fileError()"
+          [attr.aria-invalid]="!!fileError()"
+          [attr.aria-describedby]="fileError() ? 'ixu-file-error' : null"
+          (change)="onFileChosen($event)"
+        />
+        @if (fileError()) {
+          <div id="ixu-file-error" class="invalid-feedback text-pre-line">{{ fileError() }}</div>
+        }
+      </div>
+
+      @if (isReading()) {
+        <div class="d-flex align-items-center gap-2 mb-3" role="status">
+          <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+          Reading {{ file()?.name }}…
+        </div>
+      }
+
+      @if (sheets().length > 0) {
+        <h3 class="h6 mt-4 mb-2">Sheets</h3>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Sheet</th>
+                <th scope="col">State</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of sheets(); track s.Sheet) {
+                <tr [class.table-active]="shownSheet() === s.Sheet">
+                  <td class="fw-semibold text-nowrap">{{ s.SheetName }}</td>
+                  <td
+                    class="small"
+                    [class.text-danger]="s.Found && (!!s.Problem || problemCount(s) > 0) && !uploaded().has(s.Sheet)"
+                    [class.text-muted-club]="!(s.Found && (!!s.Problem || problemCount(s) > 0)) || uploaded().has(s.Sheet)"
+                    [id]="'ixu-state-' + s.Sheet"
+                  >
+                    {{ state(s) }}
+                  </td>
+                  <td class="text-end text-nowrap">
+                    @if (s.Found && s.Rows.length > 0) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary me-1"
+                        [attr.aria-pressed]="shownSheet() === s.Sheet"
+                        [attr.aria-label]="'Show the rows of ' + s.SheetName"
+                        (click)="show(s)"
+                      >
+                        Rows
+                      </button>
+                    }
+                    @if (s.Found) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        [disabled]="!canUpload(s)"
+                        [attr.aria-busy]="isUploading() === s.Sheet"
+                        [attr.aria-describedby]="'ixu-state-' + s.Sheet"
+                        (click)="upload(s)"
+                      >
+                        @if (isUploading() === s.Sheet) {
+                          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                          Uploading…
+                        } @else {
+                          Upload {{ s.Title }}
+                        }
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="!!isUploading() || isReading()" (click)="chooseAgain()">Choose another file</button>
+      }
+
+      @if (message()) {
+        <div class="alert alert-success mt-3 mb-0" role="status">{{ message() }}</div>
+      }
+      @if (error()) {
+        <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ error() }}</div>
+      }
+    </section>
+  </div>
+
+  <div class="col-xl-7">
+    <section class="club-card p-4 h-100" aria-labelledby="ixu-rows-heading">
+      <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+        <h2 id="ixu-rows-heading" class="h5 mb-0">
+          @if (current(); as c) {
+            {{ c.SheetName }} rows
+          } @else {
+            Rows
+          }
+        </h2>
+        @if (current(); as c) {
+          <span class="small text-muted-club" aria-live="polite">{{ shownRows().length }} of {{ c.Rows.length }}</span>
+        }
+      </div>
+
+      @if (current(); as c) {
+        @if (problemCount(c) > 0) {
+          <fieldset class="mb-3">
+            <legend class="form-label fs-6 mb-1">Show</legend>
+            <div class="btn-group btn-group-sm" role="group">
+              <input type="radio" class="btn-check" name="ixu-filter" id="ixu-filter-problems" [checked]="filter() === 'problems'" (change)="filter.set('problems')" />
+              <label class="btn btn-outline-primary" for="ixu-filter-problems">With problems ({{ problemCount(c) }})</label>
+              <input type="radio" class="btn-check" name="ixu-filter" id="ixu-filter-all" [checked]="filter() === 'all'" (change)="filter.set('all')" />
+              <label class="btn btn-outline-primary" for="ixu-filter-all">All</label>
+            </div>
+          </fieldset>
+        }
+
+        @if (shownRows().length === 0) {
+          <p class="text-muted-club mb-0">No rows to show.</p>
+        } @else {
+          <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.aria-label]="c.SheetName + ' rows'">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Row</th>
+                  @for (col of c.Columns; track col) {
+                    <th scope="col" class="text-nowrap">{{ col }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of shownRows(); track r.RowNumber) {
+                  <tr [class.table-danger]="!!r.Problem && !uploaded().has(c.Sheet)">
+                    <td class="text-muted-club">{{ r.RowNumber }}</td>
+                    @for (v of r.Values; track $index) {
+                      <td>{{ v || '—' }}</td>
+                    }
+                  </tr>
+                  @if (r.Problem && !uploaded().has(c.Sheet)) {
+                    <tr class="table-danger">
+                      <td></td>
+                      <td class="small text-danger" [attr.colspan]="c.Columns.length">{{ r.Problem }}</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else {
+        <p class="text-muted-club mb-0">No sheet chosen yet.</p>
+      }
+    </section>
+  </div>
+</div>

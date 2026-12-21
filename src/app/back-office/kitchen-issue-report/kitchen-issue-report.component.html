@@ -1,0 +1,101 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Kitchen Issue Report</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="kitchen-issue-filter-heading">
+  <h2 id="kitchen-issue-filter-heading" class="h5 mb-3">Filters</h2>
+
+  @if (isLoadingLookups()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading filters…
+    </div>
+  } @else if (loadError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadLookups()">Try again</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="generate()" novalidate>
+      <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-3">
+          <label for="kitchen-issue-from" class="form-label">Date from</label>
+          <input id="kitchen-issue-from" type="date" class="form-control" formControlName="FromDate"
+            [class.is-invalid]="dateError('FromDate')" />
+          @if (dateError('FromDate'); as message) {
+            <div class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="kitchen-issue-to" class="form-label">Date to</label>
+          <input id="kitchen-issue-to" type="date" class="form-control" formControlName="ToDate"
+            [class.is-invalid]="dateError('ToDate')" />
+          @if (dateError('ToDate'); as message) {
+            <div class="invalid-feedback">{{ message }}</div>
+          }
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="kitchen-issue-kitchen" class="form-label">Kitchen</label>
+          <select id="kitchen-issue-kitchen" class="form-select" formControlName="KitchenId" (change)="loadChallans()">
+            <option [ngValue]="ALL">All</option>
+            @for (kitchen of lookups()?.Kitchens ?? []; track kitchen.Id) {
+              <option [ngValue]="kitchen.Id">{{ kitchen.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="kitchen-issue-group" class="form-label">Material group</label>
+          <select id="kitchen-issue-group" class="form-select" formControlName="GroupId">
+            <option [ngValue]="ALL">All</option>
+            @for (group of lookups()?.Groups ?? []; track group.Id) {
+              <option [ngValue]="group.Id">{{ group.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="kitchen-issue-material" class="form-label">Raw material</label>
+          <select id="kitchen-issue-material" class="form-select" formControlName="RawMaterialId">
+            <option [ngValue]="ALL">All</option>
+            @for (material of materials(); track material.Id) {
+              <option [ngValue]="material.Id">{{ material.Name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="kitchen-issue-challan" class="form-label">Challan number</label>
+          <select id="kitchen-issue-challan" class="form-select" formControlName="ChallanNo">
+            <option [ngValue]="'ALL'">All</option>
+            @for (challan of challans(); track challan) {
+              <option [ngValue]="challan">{{ challan }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <button type="button" class="btn btn-outline-secondary w-100" [disabled]="isLoadingChallans()" (click)="loadChallans()">
+            @if (isLoadingChallans()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Loading…
+            } @else {
+              Refresh challans
+            }
+          </button>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <button type="submit" class="btn btn-primary w-100" [disabled]="view.isGenerating()" [attr.aria-busy]="view.isGenerating()">
+            @if (view.isGenerating()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Generating…
+            } @else {
+              Generate
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+    @if (challanError()) {
+      <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ challanError() }}</div>
+    }
+  }
+</section>
+
+<app-paged-report #view />

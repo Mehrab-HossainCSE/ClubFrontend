@@ -1,0 +1,329 @@
+<div class="bo-page">
+  <div class="bo-page-head">
+    <h1 class="h3 mb-0">Supplier Management</h1>
+    <button type="button" class="btn btn-primary" (click)="drawer.openNew()">New Supplier</button>
+  </div>
+
+  <section
+    class="club-card bo-grid-card"
+    aria-labelledby="supplier-list-heading"
+    [appGrid]="filtered()"
+    #grid="appGrid"
+  >
+    <div class="bo-grid-bar">
+      <h2 id="supplier-list-heading" class="h5 mb-0">
+        Suppliers
+        @if (suppliers().length > 0) {
+          <span class="bo-count" aria-live="polite">{{ grid.rows().length === suppliers().length ? suppliers().length : grid.rows().length + ' of ' + suppliers().length }}</span>
+        }
+      </h2>
+      @if (suppliers().length > 0) {
+        <div class="bo-grid-tools">
+          <label for="supplier-search" class="visually-hidden">Find a supplier</label>
+          <input
+            id="supplier-search"
+            type="search"
+            class="form-control form-control-sm"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="Name, phone, contact, account code or type"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (isLoading() && suppliers().length === 0) {
+      <div class="d-flex align-items-center gap-2" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Loading suppliers…
+      </div>
+    } @else if (loadError()) {
+      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+      </div>
+    } @else if (suppliers().length === 0) {
+      <p class="text-muted-club mb-0">No suppliers yet.</p>
+    } @else if (filtered().length === 0) {
+      <p class="text-muted-club mb-0">No suppliers found.</p>
+    } @else {
+      <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.inert]="isLoading() ? '' : null" aria-label="Suppliers">
+        <table class="table table-hover align-middle bo-stack">
+          <thead>
+            <tr>
+              <th scope="col" appSort="Id">ID</th>
+              <th scope="col" appSort="Name">Supplier name</th>
+              <th scope="col" appSort="SupplierTypeName">Type</th>
+              <th scope="col" appSort="PaymentTypeName">Payment</th>
+              <th scope="col" appSort="Phone">Phone</th>
+              <th scope="col" appSort="AccountCode">Account code</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of grid.rows(); track s.Id) {
+              <tr [class.table-active]="editing()?.Id === s.Id">
+                <td class="text-muted-club" data-label="ID">{{ s.Id }}</td>
+                <td data-label="Supplier name">
+                  <div class="fw-semibold">{{ s.Name }}</div>
+                  @if (s.ContactPerson) {
+                    <div class="small text-muted-club">{{ s.ContactPerson }}</div>
+                  }
+                </td>
+                <td data-label="Type">{{ s.SupplierTypeName || '—' }}</td>
+                <td data-label="Payment">{{ s.PaymentTypeName || '—' }}</td>
+                <td class="text-nowrap" data-label="Phone">{{ s.Phone || '—' }}</td>
+                <td data-label="Account code">{{ s.AccountCode || '—' }}</td>
+                <td class="col-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + s.Name" (click)="edit(s)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-form-drawer
+  #drawer
+  titleId="supplier-form-heading"
+  size="lg"
+  [editing]="editing()"
+  [message]="message()"
+  [busy]="isSaving() || isDeleting()"
+  [form]="form"
+  (cancelled)="cancelEdit()"
+>
+  <h2 drawerTitle id="supplier-form-heading" class="h5 mb-0">
+    @if (editing(); as s) {
+      Edit Supplier {{ s.Id }}
+    } @else {
+      New Supplier
+    }
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="row g-3 mb-3">
+      <div class="col-12">
+        <label for="supplier-name" class="form-label">Supplier name</label>
+        <input
+          #nameInput
+          id="supplier-name"
+          type="text"
+          class="form-control"
+          formControlName="Name"
+          [maxlength]="max.Name"
+          autocomplete="off"
+          [class.is-invalid]="hasError('Name')"
+          [attr.aria-invalid]="hasError('Name')"
+          aria-describedby="supplier-name-error"
+        />
+        @if (hasError('Name')) {
+          <div id="supplier-name-error" class="invalid-feedback">{{ message$('Name') }}</div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <label for="supplier-type" class="form-label">Supplier type</label>
+        <select
+          id="supplier-type"
+          class="form-select"
+          formControlName="SupplierTypeId"
+          [class.is-invalid]="hasError('SupplierTypeId')"
+          [attr.aria-invalid]="hasError('SupplierTypeId')"
+          aria-describedby="supplier-type-error"
+        >
+          <option [ngValue]="null" disabled>Select</option>
+          @for (t of supplierTypes(); track t.Id) {
+            <option [ngValue]="t.Id">{{ t.Name }}</option>
+          }
+        </select>
+        @if (hasError('SupplierTypeId')) {
+          <div id="supplier-type-error" class="invalid-feedback">{{ message$('SupplierTypeId') }}</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="supplier-payment" class="form-label">Payment type</label>
+        <select
+          id="supplier-payment"
+          class="form-select"
+          formControlName="PaymentTypeId"
+          [class.is-invalid]="hasError('PaymentTypeId')"
+          [attr.aria-invalid]="hasError('PaymentTypeId')"
+          aria-describedby="supplier-payment-error"
+        >
+          <option [ngValue]="null" disabled>Select</option>
+          @for (p of paymentTypes(); track p.Id) {
+            <option [ngValue]="p.Id">{{ p.Name }}</option>
+          }
+        </select>
+        @if (hasError('PaymentTypeId')) {
+          <div id="supplier-payment-error" class="invalid-feedback">{{ message$('PaymentTypeId') }}</div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <label for="supplier-contact" class="form-label">Contact person <span class="text-muted-club">(optional)</span></label>
+        <input
+          id="supplier-contact"
+          type="text"
+          class="form-control"
+          formControlName="ContactPerson"
+          [maxlength]="max.ContactPerson"
+          autocomplete="off"
+          [class.is-invalid]="hasError('ContactPerson')"
+          [attr.aria-invalid]="hasError('ContactPerson')"
+          aria-describedby="supplier-contact-error"
+        />
+        @if (hasError('ContactPerson')) {
+          <div id="supplier-contact-error" class="invalid-feedback">{{ message$('ContactPerson') }}</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="supplier-phone" class="form-label">Phone <span class="text-muted-club">(optional)</span></label>
+        <input
+          id="supplier-phone"
+          type="tel"
+          class="form-control"
+          formControlName="Phone"
+          [maxlength]="max.Phone"
+          autocomplete="off"
+          [class.is-invalid]="hasError('Phone')"
+          [attr.aria-invalid]="hasError('Phone')"
+          aria-describedby="supplier-phone-error"
+        />
+        @if (hasError('Phone')) {
+          <div id="supplier-phone-error" class="invalid-feedback">{{ message$('Phone') }}</div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <label for="supplier-email" class="form-label">E-mail <span class="text-muted-club">(optional)</span></label>
+        <input
+          id="supplier-email"
+          type="email"
+          class="form-control"
+          formControlName="Email"
+          [maxlength]="max.Email"
+          autocomplete="off"
+          spellcheck="false"
+          [class.is-invalid]="hasError('Email')"
+          [attr.aria-invalid]="hasError('Email')"
+          aria-describedby="supplier-email-error"
+        />
+        @if (hasError('Email')) {
+          <div id="supplier-email-error" class="invalid-feedback">{{ message$('Email') }}</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="supplier-doe" class="form-label">DOE</label>
+        <input
+          id="supplier-doe"
+          type="date"
+          class="form-control"
+          formControlName="Doe"
+          min="1900-01-01"
+          [class.is-invalid]="hasError('Doe')"
+          [attr.aria-invalid]="hasError('Doe')"
+          aria-describedby="supplier-doe-error"
+        />
+        @if (hasError('Doe')) {
+          <div id="supplier-doe-error" class="invalid-feedback">{{ message$('Doe') }}</div>
+        }
+      </div>
+
+      <div class="col-12">
+        <label for="supplier-address" class="form-label">Address <span class="text-muted-club">(optional)</span></label>
+        <textarea
+          id="supplier-address"
+          class="form-control"
+          rows="2"
+          formControlName="Address"
+          [maxlength]="max.Address"
+          [class.is-invalid]="hasError('Address')"
+          [attr.aria-invalid]="hasError('Address')"
+          aria-describedby="supplier-address-error"
+        ></textarea>
+        @if (hasError('Address')) {
+          <div id="supplier-address-error" class="invalid-feedback">{{ message$('Address') }}</div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <label for="supplier-account" class="form-label">Account code <span class="text-muted-club">(optional)</span></label>
+        <input
+          id="supplier-account"
+          type="text"
+          class="form-control"
+          formControlName="AccountCode"
+          [maxlength]="max.AccountCode"
+          autocomplete="off"
+          [class.is-invalid]="hasError('AccountCode')"
+          [attr.aria-invalid]="hasError('AccountCode')"
+          aria-describedby="supplier-account-error"
+        />
+        @if (hasError('AccountCode')) {
+          <div id="supplier-account-error" class="invalid-feedback">{{ message$('AccountCode') }}</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label for="supplier-qb" class="form-label">QB account name <span class="text-muted-club">(optional)</span></label>
+        <input
+          id="supplier-qb"
+          type="text"
+          class="form-control"
+          formControlName="QbAccountName"
+          [maxlength]="max.QbAccountName"
+          autocomplete="off"
+          [class.is-invalid]="hasError('QbAccountName')"
+          [attr.aria-invalid]="hasError('QbAccountName')"
+          aria-describedby="supplier-qb-error"
+        />
+        @if (hasError('QbAccountName')) {
+          <div id="supplier-qb-error" class="invalid-feedback">{{ message$('QbAccountName') }}</div>
+        }
+      </div>
+    </div>
+
+    <div class="bo-drawer-foot">
+      @if (error()) {
+        <div class="alert alert-danger mb-3 text-pre-line" role="alert">{{ error() }}</div>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving() || isDeleting()" [attr.aria-busy]="isSaving()">
+          @if (isSaving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Saving…
+          } @else if (editing()) {
+            Update
+          } @else {
+            Save
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving() || isDeleting()" (click)="drawer.cancel()">Cancel</button>
+        @if (editing()) {
+          <button
+            type="button"
+            class="btn btn-outline-danger ms-auto"
+            [disabled]="isSaving() || isDeleting()"
+            [attr.aria-busy]="isDeleting()"
+            (click)="delete()"
+          >
+            @if (isDeleting()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Deleting…
+            } @else {
+              Delete
+            }
+          </button>
+        }
+      </div>
+    </div>
+  </form>
+</app-form-drawer>

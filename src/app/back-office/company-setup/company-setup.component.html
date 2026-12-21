@@ -1,0 +1,199 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Company Setup</h1>
+</div>
+
+<section class="club-card p-4 mb-3" aria-labelledby="company-heading">
+  <h2 id="company-heading" class="h5 mb-3">Company Information</h2>
+
+  @if (isLoadingCompany()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading company information…
+    </div>
+  } @else if (companyLoadError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ companyLoadError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadCompany()">Try again</button>
+    </div>
+  } @else {
+    <form [formGroup]="companyForm" (ngSubmit)="saveCompany()" novalidate>
+      <div class="row g-3 mb-3">
+        <div class="col-12">
+          <label for="company-logo" class="form-label">Company logo</label>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="logo-frame">
+              @if (logoPreview() && !logoMissing()) {
+                <img [src]="logoPreview()" alt="Company logo" (error)="logoMissing.set(true)" />
+              } @else if (logoUrl()) {
+                <span class="text-muted-club small">Logo file not found</span>
+              } @else {
+                <span class="text-muted-club small">No logo</span>
+              }
+            </div>
+            <div class="logo-controls">
+              <input
+                id="company-logo"
+                type="file"
+                class="form-control"
+                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                (change)="uploadLogo($event)"
+                [disabled]="isUploadingLogo() || isRemovingLogo()"
+                aria-describedby="company-logo-help"
+              />
+              <div id="company-logo-help" class="form-text">PNG or JPG, up to 2 MB. Saved as soon as it is chosen.</div>
+              <div class="d-flex align-items-center gap-2 mt-2">
+                @if (logoUrl()) {
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeLogo()" [disabled]="isUploadingLogo() || isRemovingLogo()">
+                    Remove logo
+                  </button>
+                }
+                @if (isUploadingLogo()) {
+                  <span class="small d-flex align-items-center gap-2" role="status">
+                    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>Uploading…
+                  </span>
+                }
+                @if (isRemovingLogo()) {
+                  <span class="small d-flex align-items-center gap-2" role="status">
+                    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>Removing…
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+          @if (logoMessage()) {
+            <div class="alert alert-success mt-2 mb-0 py-2" role="status">{{ logoMessage() }}</div>
+          }
+          @if (logoError()) {
+            <div class="alert alert-danger mt-2 mb-0 py-2 text-pre-line" role="alert">{{ logoError() }}</div>
+          }
+        </div>
+        <div class="col-md-6">
+          <label for="company-name" class="form-label">Company name</label>
+          <input
+            id="company-name"
+            type="text"
+            class="form-control"
+            formControlName="CompanyName"
+            maxlength="80"
+            autocomplete="organization"
+            [class.is-invalid]="hasError('CompanyName')"
+            [attr.aria-invalid]="hasError('CompanyName')"
+            aria-describedby="company-name-error"
+          />
+          @if (hasError('CompanyName')) {
+            <div id="company-name-error" class="invalid-feedback">Enter the company name.</div>
+          }
+        </div>
+        <div class="col-md-6">
+          <label for="company-vat" class="form-label">VAT reg. no <span class="text-muted-club">(optional)</span></label>
+          <input id="company-vat" type="text" class="form-control" formControlName="VATRegNo" maxlength="50" autocomplete="off" />
+        </div>
+        <div class="col-md-6">
+          <label for="company-address" class="form-label">Company address</label>
+          <textarea
+            id="company-address"
+            class="form-control"
+            rows="2"
+            formControlName="CompanyAddress"
+            maxlength="150"
+            [class.is-invalid]="hasError('CompanyAddress')"
+            [attr.aria-invalid]="hasError('CompanyAddress')"
+            aria-describedby="company-address-error"
+          ></textarea>
+          @if (hasError('CompanyAddress')) {
+            <div id="company-address-error" class="invalid-feedback">Enter the company address.</div>
+          }
+        </div>
+        <div class="col-md-6">
+          <label for="company-owner" class="form-label">Owner info <span class="text-muted-club">(optional)</span></label>
+          <textarea id="company-owner" class="form-control" rows="2" formControlName="OwnerInfo" maxlength="100"></textarea>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="isSavingCompany()" [attr.aria-busy]="isSavingCompany()">
+        @if (isSavingCompany()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          Saving…
+        } @else {
+          Save
+        }
+      </button>
+    </form>
+    @if (companyMessage()) {
+      <div class="alert alert-success mt-3 mb-0" role="status">{{ companyMessage() }}</div>
+    }
+    @if (companyError()) {
+      <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ companyError() }}</div>
+    }
+  }
+</section>
+
+<section class="club-card p-4" aria-labelledby="sync-heading">
+  <h2 id="sync-heading" class="h5 mb-3">Menu Sync</h2>
+
+  @if (isLoadingSync()) {
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading menus…
+    </div>
+  } @else if (syncLoadError()) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ syncLoadError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadSync()">Try again</button>
+    </div>
+  } @else if (syncItems(); as items) {
+    @if (items.length === 0) {
+      <p class="text-muted-club mb-3">No menus are defined in the application.</p>
+    } @else {
+      <div class="table-responsive table-scroll mb-3" role="region" tabindex="0" aria-label="Menus">
+        <table class="table table-hover align-middle sync-table">
+          <thead>
+            <tr>
+              <th scope="col" class="text-end">ID</th>
+              <th scope="col">Menu</th>
+              <th scope="col">In folder</th>
+              <th scope="col">Page</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items; track item.MenuId) {
+              <tr [class.row-removed]="item.Status === 'Removed'">
+                <td class="text-end">{{ item.MenuId }}</td>
+                <td>{{ item.MenuName }}</td>
+                <td>{{ item.ParentId !== null ? (menuNames().get(item.ParentId) ?? item.ParentId) : '—' }}</td>
+                <td class="text-muted-club small">{{ item.Route || (folderIds().has(item.MenuId) ? 'Folder (no page)' : 'Coming soon') }}</td>
+                <td>
+                  <span class="badge rounded-pill sync-status" [class]="'status-' + item.Status">{{ statusLabels[item.Status] }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <button type="button" class="btn btn-primary" [disabled]="isSyncing()" [attr.aria-busy]="isSyncing()" (click)="runSync()">
+        @if (isSyncing()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          Syncing…
+        } @else {
+          Sync menus
+        }
+      </button>
+      <span class="text-muted-club small">
+        @if (pendingCount() === 0) {
+          Menus are up to date.
+        } @else {
+          {{ pendingCount() }} {{ pendingCount() === 1 ? 'menu needs' : 'menus need' }} a sync.
+        }
+      </span>
+    </div>
+    @if (syncMessage()) {
+      <div class="alert alert-success mt-3 mb-0" role="status">{{ syncMessage() }}</div>
+    }
+    @if (syncError()) {
+      <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ syncError() }}</div>
+    }
+  }
+</section>

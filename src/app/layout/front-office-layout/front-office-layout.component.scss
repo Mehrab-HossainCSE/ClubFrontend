@@ -1,0 +1,77 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.fo-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--club-surface);
+  border-bottom: 3px solid var(--club-mint);
+}
+
+.fo-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--club-text);
+  text-decoration: none;
+
+  span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  small {
+    color: var(--club-primary);
+    font-weight: 600;
+  }
+}
+
+.fo-nav {
+  display: flex;
+  gap: 0.25rem;
+
+  a {
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    color: var(--club-text);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--club-mint-50);
+    }
+
+    &.active {
+      background: var(--club-mint-50);
+      color: var(--club-primary);
+    }
+  }
+}
+
+.fo-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.user-chip {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--club-bg);
+  border: 1px solid var(--club-border);
+  font-size: 0.9rem;
+}
+
+.fo-content {
+  padding: 1.5rem;
+}

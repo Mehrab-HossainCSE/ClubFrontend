@@ -1,0 +1,46 @@
+<div class="report-toolbar d-flex justify-content-end gap-2 mb-2">
+  <ng-content select="[reportActions]" />
+  <button type="button" class="btn btn-outline-primary" (click)="print()">{{ printLabel() }}</button>
+</div>
+
+<article class="report-sheet print-report" [attr.aria-label]="title()">
+  <header class="report-head">
+    @if (logoUrl() && !logoFailed()) {
+      <img class="report-logo" [src]="logoUrl()" alt="{{ company().CompanyName }} logo" (error)="logoFailed.set(true)" />
+    }
+    <div class="report-company">
+      <p class="report-company-name">{{ company().CompanyName }}</p>
+      @if (company().CompanyAddress) {
+        <p class="report-company-line">{{ company().CompanyAddress }}</p>
+      }
+      @if (company().VATRegNo) {
+        <p class="report-company-line">VAT Reg. No: {{ company().VATRegNo }}</p>
+      }
+    </div>
+  </header>
+
+  <h2 class="report-title">{{ title() }}</h2>
+
+  <div class="report-meta">
+    @if (filters().length) {
+      <dl class="report-filters">
+        @for (filter of filters(); track filter.label) {
+          <div>
+            <dt>{{ filter.label }}:</dt>
+            <dd>{{ filter.value }}</dd>
+          </div>
+        }
+      </dl>
+    }
+    <p class="report-printed">
+      Printed {{ generatedAt() | date: 'dd MMM yyyy, h:mm a' }}
+      @if (generatedBy()) {
+        by {{ generatedBy() }}
+      }
+    </p>
+  </div>
+
+  <div class="report-body">
+    <ng-content />
+  </div>
+</article>

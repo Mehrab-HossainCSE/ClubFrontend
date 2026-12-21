@@ -1,0 +1,286 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Member Topup</h1>
+</div>
+
+@if (isLoading()) {
+  <div class="club-card p-4 d-flex align-items-center gap-2" role="status">
+    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+    Loading…
+  </div>
+} @else if (loadError()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 text-pre-line" role="alert">
+    <span>{{ loadError() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+  </div>
+} @else if (init(); as setup) {
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <section class="club-card p-4 h-100" aria-labelledby="topup-member-heading">
+        <h2 id="topup-member-heading" class="h5 mb-3">Member</h2>
+        <form [formGroup]="searchForm" (ngSubmit)="find()" novalidate>
+          <label for="topup-card" class="form-label">Card / Membership number</label>
+          <div class="input-group has-validation">
+            <input
+              #cardInput
+              id="topup-card"
+              type="text"
+              class="form-control"
+              formControlName="Card"
+              maxlength="20"
+              autocomplete="off"
+              [class.is-invalid]="!!findError()"
+              [attr.aria-invalid]="!!findError()"
+              aria-describedby="topup-card-error"
+            />
+            <button type="submit" class="btn btn-outline-primary" [disabled]="isFinding() || isSaving()" [attr.aria-busy]="isFinding()">
+              @if (isFinding()) {
+                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+              }
+              Find
+            </button>
+            @if (findError()) {
+              <div id="topup-card-error" class="invalid-feedback text-pre-line">{{ findError() }}</div>
+            }
+          </div>
+        </form>
+
+        @if (matches().length) {
+          <div class="mt-3">
+            <div class="small text-muted-club mb-2">{{ matches().length }} members have this number. Select one.</div>
+            <div class="list-group">
+              @for (m of matches(); track m.PrvCusId) {
+                <button type="button" class="list-group-item list-group-item-action" [disabled]="isFinding()" (click)="pick(m)">
+                  <div class="d-flex justify-content-between gap-2">
+                    <span class="fw-semibold">{{ m.CusName }}</span>
+                    @if (!m.IsActive) {
+                      <span class="badge text-bg-secondary">Inactive</span>
+                    }
+                  </div>
+                  <div class="small text-muted-club">Card {{ m.CardNo }} · Membership {{ m.MembershipNo }} · {{ m.CusCategory }}</div>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (member(); as m) {
+          <div class="d-flex gap-3 mt-4">
+            @if (m.Photo) {
+              <img [src]="m.Photo" alt="Photo of {{ m.CusName }}" class="topup-photo rounded border" />
+            } @else {
+              <div class="topup-photo rounded border d-flex align-items-center justify-content-center text-muted-club small">No photo</div>
+            }
+            <dl class="row small mb-0 flex-grow-1">
+              <dt class="col-5 fw-normal text-muted-club">Name</dt>
+              <dd class="col-7 fw-semibold mb-1">{{ m.CusName }}</dd>
+              <dt class="col-5 fw-normal text-muted-club">Card no</dt>
+              <dd class="col-7 mb-1">{{ m.CardNo }}</dd>
+              <dt class="col-5 fw-normal text-muted-club">Membership no</dt>
+              <dd class="col-7 mb-1">{{ m.MembershipNo }}</dd>
+              <dt class="col-5 fw-normal text-muted-club">Category</dt>
+              <dd class="col-7 mb-1">{{ m.CusCategory || '—' }}</dd>
+              <dt class="col-5 fw-normal text-muted-club">Phone</dt>
+              <dd class="col-7 mb-1">{{ m.Phone || '—' }}</dd>
+              <dt class="col-5 fw-normal text-muted-club">Balance</dt>
+              <dd class="col-7 fw-semibold mb-0">{{ m.Balance | number: '1.2-2' }}</dd>
+            </dl>
+          </div>
+        }
+      </section>
+    </div>
+
+    <div class="col-lg-7">
+      <section class="club-card p-4 h-100" aria-labelledby="topup-form-heading">
+        <h2 id="topup-form-heading" class="h5 mb-3">Topup</h2>
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <fieldset [disabled]="!member() || isSaving()">
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label for="topup-paytype" class="form-label">Payment type</label>
+                <select
+                  id="topup-paytype"
+                  class="form-select"
+                  formControlName="PayType"
+                  [class.is-invalid]="hasError('PayType')"
+                  [attr.aria-invalid]="hasError('PayType')"
+                  aria-describedby="topup-paytype-error"
+                >
+                  @for (type of setup.PaymentTypes; track type) {
+                    <option [value]="type">{{ type }}</option>
+                  }
+                </select>
+                @if (hasError('PayType')) {
+                  <div id="topup-paytype-error" class="invalid-feedback">{{ errorMessage('PayType') }}</div>
+                }
+              </div>
+              @if (bankOptions(); as options) {
+                <div class="col-sm-6">
+                  <label for="topup-bank" class="form-label">{{ bankLabel() }}</label>
+                  <select id="topup-bank" class="form-select" formControlName="BankCardName">
+                    @for (name of options; track name) {
+                      <option [value]="name">{{ name }}</option>
+                    }
+                  </select>
+                </div>
+              }
+              @if (showNumber()) {
+                <div class="col-sm-6">
+                  <label for="topup-number" class="form-label">{{ numberLabel() }}</label>
+                  <input
+                    id="topup-number"
+                    type="text"
+                    class="form-control"
+                    formControlName="ChequeCardNo"
+                    [maxlength]="numberMax"
+                    autocomplete="off"
+                    [class.is-invalid]="hasError('ChequeCardNo')"
+                    [attr.aria-invalid]="hasError('ChequeCardNo')"
+                    aria-describedby="topup-number-error"
+                  />
+                  @if (hasError('ChequeCardNo')) {
+                    <div id="topup-number-error" class="invalid-feedback">{{ errorMessage('ChequeCardNo') }}</div>
+                  }
+                </div>
+              }
+              <div class="col-sm-6">
+                <label for="topup-amount" class="form-label">Amount</label>
+                <input
+                  id="topup-amount"
+                  type="text"
+                  inputmode="decimal"
+                  class="form-control text-end"
+                  formControlName="Amount"
+                  maxlength="12"
+                  autocomplete="off"
+                  [class.is-invalid]="hasError('Amount')"
+                  [attr.aria-invalid]="hasError('Amount')"
+                  aria-describedby="topup-amount-error"
+                />
+                @if (hasError('Amount')) {
+                  <div id="topup-amount-error" class="invalid-feedback">{{ errorMessage('Amount') }}</div>
+                }
+              </div>
+              <div class="col-12">
+                <label for="topup-notes" class="form-label">Notes</label>
+                <textarea
+                  id="topup-notes"
+                  class="form-control"
+                  rows="2"
+                  formControlName="Notes"
+                  [maxlength]="notesMax"
+                  [class.is-invalid]="hasError('Notes')"
+                  [attr.aria-invalid]="hasError('Notes')"
+                  aria-describedby="topup-notes-error"
+                ></textarea>
+                @if (hasError('Notes')) {
+                  <div id="topup-notes-error" class="invalid-feedback">{{ errorMessage('Notes') }}</div>
+                }
+              </div>
+            </div>
+
+            @if (setup.WithInvoice && member(); as m) {
+              <h3 class="h6 mt-4 mb-2">Unpaid invoices</h3>
+              @if (m.UnpaidInvoices.length === 0) {
+                <p class="text-muted-club small mb-0">No unpaid invoices.</p>
+              } @else {
+                <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Unpaid invoices">
+                  <table class="table table-hover align-middle">
+                    <thead>
+                      <tr>
+                        <th scope="col"><span class="visually-hidden">Pay</span></th>
+                        <th scope="col">Invoice</th>
+                        <th scope="col">Area</th>
+                        <th scope="col">Date</th>
+                        <th scope="col" class="text-end">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (inv of m.UnpaidInvoices; track inv.Invoice) {
+                        <tr>
+                          <td>
+                            <input
+                              type="checkbox"
+                              class="form-check-input"
+                              [id]="'topup-inv-' + inv.Invoice"
+                              [checked]="selectedInvoices().has(inv.Invoice)"
+                              (change)="toggleInvoice(inv.Invoice, $any($event.target).checked)"
+                            />
+                          </td>
+                          <td><label class="mb-0" [for]="'topup-inv-' + inv.Invoice">{{ inv.Invoice }}</label></td>
+                          <td>{{ inv.Area }}</td>
+                          <td>{{ inv.SaleDT | date: 'd MMM y, h:mm a' }}</td>
+                          <td class="text-end">{{ inv.NetAmt | number: '1.2-2' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <div class="small text-muted-club mt-2">
+                  Selected: {{ selectedInvoices().size }} · Total {{ invoiceTotal() | number: '1.2-2' }}
+                </div>
+              }
+            }
+          </fieldset>
+
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn btn-primary" [disabled]="!member() || isSaving()" [attr.aria-busy]="isSaving()">
+              @if (isSaving()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Saving…
+              } @else {
+                Save Topup
+              }
+            </button>
+            <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving()" (click)="clear()">Clear</button>
+          </div>
+        </form>
+
+        @if (message()) {
+          <div class="alert alert-success mt-3 mb-0" role="status">{{ message() }}</div>
+        }
+        @if (error()) {
+          <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ error() }}</div>
+        }
+      </section>
+    </div>
+  </div>
+
+  @if (receipt(); as r) {
+    <section class="club-card p-4 mt-3" aria-labelledby="topup-receipt-heading">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 id="topup-receipt-heading" class="h5 mb-0">Receipt {{ r.TopupId }}</h2>
+        <button type="button" class="btn btn-outline-primary" (click)="print()">Print</button>
+      </div>
+      <div class="print-report">
+        <!-- Two copies, as the desktop printed the topup invoice twice. -->
+        @for (copy of [1, 2]; track copy) {
+          <div class="topup-receipt" [class.d-none]="copy === 2" [class.d-print-block]="copy === 2">
+            <div class="fw-semibold text-center mb-2">Topup Receipt</div>
+            <dl class="row small mb-0">
+              <dt class="col-5 fw-normal">Topup no</dt>
+              <dd class="col-7 mb-1">{{ r.TopupId }}</dd>
+              <dt class="col-5 fw-normal">Date</dt>
+              <dd class="col-7 mb-1">{{ r.DatesTime | date: 'd MMM y, h:mm a' }}</dd>
+              <dt class="col-5 fw-normal">Member</dt>
+              <dd class="col-7 mb-1">{{ r.CusName }}</dd>
+              <dt class="col-5 fw-normal">Card no</dt>
+              <dd class="col-7 mb-1">{{ r.CardNo }}</dd>
+              <dt class="col-5 fw-normal">Membership no</dt>
+              <dd class="col-7 mb-1">{{ r.MembershipNo }}</dd>
+              <dt class="col-5 fw-normal">Payment</dt>
+              <dd class="col-7 mb-1">
+                {{ r.PayType }}@if (r.BankCreditCardName) { · {{ r.BankCreditCardName }} }@if (r.ChequeCardNo) { · {{ r.ChequeCardNo }} }
+              </dd>
+              <dt class="col-5 fw-normal">Amount</dt>
+              <dd class="col-7 fw-semibold mb-1">{{ r.Amount | number: '1.2-2' }}</dd>
+              <dt class="col-5 fw-normal">Current balance</dt>
+              <dd class="col-7 mb-1">{{ r.CurrentBalance | number: '1.2-2' }}</dd>
+              <dt class="col-5 fw-normal">Received by</dt>
+              <dd class="col-7 mb-0">{{ r.UpdateBy || '—' }}</dd>
+            </dl>
+          </div>
+        }
+      </div>
+    </section>
+  }
+}

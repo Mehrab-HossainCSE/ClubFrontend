@@ -1,0 +1,167 @@
+<div class="mb-4">
+  <h1 class="h3 mb-0">Software Configuration</h1>
+</div>
+
+@if (isLoading()) {
+  <section class="club-card p-4">
+    <div class="d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      Loading software configuration…
+    </div>
+  </section>
+} @else if (loadError()) {
+  <section class="club-card p-4">
+    <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3 mb-0 text-pre-line" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+    </div>
+  </section>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="club-card p-4 mb-3" aria-labelledby="general-heading">
+      <h2 id="general-heading" class="h5 mb-3">General</h2>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label for="display-time" class="form-label">Now serving display time</label>
+          <div class="input-group has-validation">
+            <input
+              id="display-time"
+              type="text"
+              inputmode="numeric"
+              class="form-control"
+              formControlName="NowServingDisplayTime"
+              maxlength="3"
+              autocomplete="off"
+              [class.is-invalid]="hasError('NowServingDisplayTime')"
+              [attr.aria-invalid]="hasError('NowServingDisplayTime')"
+              aria-describedby="display-time-unit display-time-error"
+            />
+            <span id="display-time-unit" class="input-group-text">minutes</span>
+            @if (hasError('NowServingDisplayTime')) {
+              <div id="display-time-error" class="invalid-feedback">{{ displayTimeMessage() }}</div>
+            }
+          </div>
+        </div>
+
+        <fieldset class="col-md-4">
+          <legend class="form-label fs-6">Allow without stock sale</legend>
+          <div class="d-flex flex-wrap gap-2">
+            <input type="radio" class="btn-check" id="stock-sale-yes" formControlName="AllowWithoutStockSale" [value]="true" />
+            <label class="btn btn-outline-primary" for="stock-sale-yes">Yes</label>
+            <input type="radio" class="btn-check" id="stock-sale-no" formControlName="AllowWithoutStockSale" [value]="false" />
+            <label class="btn btn-outline-primary" for="stock-sale-no">No</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="col-md-4">
+          <legend class="form-label fs-6">Disable hold option</legend>
+          <div class="d-flex flex-wrap gap-2">
+            <input type="radio" class="btn-check" id="disable-hold-yes" formControlName="DisableHold" [value]="true" />
+            <label class="btn btn-outline-primary" for="disable-hold-yes">Yes</label>
+            <input type="radio" class="btn-check" id="disable-hold-no" formControlName="DisableHold" [value]="false" />
+            <label class="btn btn-outline-primary" for="disable-hold-no">No</label>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="club-card p-4 mb-3" aria-labelledby="happy-hour-heading">
+      <h2 id="happy-hour-heading" class="h5 mb-3">Happy Hour</h2>
+      <div class="row g-3">
+        <div class="col-sm-6 col-md-4">
+          <label for="hh-start" class="form-label">Start time</label>
+          <input
+            id="hh-start"
+            type="time"
+            class="form-control"
+            formControlName="HappyHourStart"
+            [class.is-invalid]="hasError('HappyHourStart') || orderError()"
+            [attr.aria-invalid]="hasError('HappyHourStart') || orderError()"
+            aria-describedby="hh-start-error hh-order-error"
+          />
+          @if (hasError('HappyHourStart')) {
+            <div id="hh-start-error" class="invalid-feedback">Enter the start time.</div>
+          }
+        </div>
+        <div class="col-sm-6 col-md-4">
+          <label for="hh-end" class="form-label">End time</label>
+          <input
+            id="hh-end"
+            type="time"
+            class="form-control"
+            formControlName="HappyHourEnd"
+            [class.is-invalid]="hasError('HappyHourEnd') || orderError()"
+            [attr.aria-invalid]="hasError('HappyHourEnd') || orderError()"
+            aria-describedby="hh-end-error hh-order-error"
+          />
+          @if (hasError('HappyHourEnd')) {
+            <div id="hh-end-error" class="invalid-feedback">Enter the end time.</div>
+          }
+        </div>
+      </div>
+      @if (orderError()) {
+        <div id="hh-order-error" class="invalid-feedback d-block">End time can't be earlier than the start time. Happy hour can't run past midnight.</div>
+      }
+    </section>
+
+    <section class="club-card p-4 mb-3" aria-labelledby="accounts-heading">
+      <h2 id="accounts-heading" class="h5 mb-3">QuickBooks Account Codes</h2>
+      @for (a of accounts; track a.code) {
+        <fieldset class="row g-2 mb-3">
+          <legend class="col-12 form-label fs-6 fw-semibold mb-0">{{ a.label }}</legend>
+          <div class="col-md-4">
+            <label [for]="'code-' + a.code" class="form-label small text-muted-club mb-1">Code ID</label>
+            <input
+              [id]="'code-' + a.code"
+              type="text"
+              class="form-control"
+              [formControlName]="a.code"
+              [maxlength]="codeMax"
+              autocomplete="off"
+              [class.is-invalid]="hasError(a.code)"
+              [attr.aria-invalid]="hasError(a.code)"
+              [attr.aria-describedby]="'code-' + a.code + '-error'"
+            />
+            @if (hasError(a.code)) {
+              <div [id]="'code-' + a.code + '-error'" class="invalid-feedback">Use {{ codeMax }} characters or fewer.</div>
+            }
+          </div>
+          <div class="col-md-8">
+            <label [for]="'title-' + a.title" class="form-label small text-muted-club mb-1">Title</label>
+            <input
+              [id]="'title-' + a.title"
+              type="text"
+              class="form-control"
+              [formControlName]="a.title"
+              [maxlength]="titleMax"
+              autocomplete="off"
+              [class.is-invalid]="hasError(a.title)"
+              [attr.aria-invalid]="hasError(a.title)"
+              [attr.aria-describedby]="'title-' + a.title + '-error'"
+            />
+            @if (hasError(a.title)) {
+              <div [id]="'title-' + a.title + '-error'" class="invalid-feedback">Use {{ titleMax }} characters or fewer.</div>
+            }
+          </div>
+        </fieldset>
+      }
+    </section>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <button type="submit" class="btn btn-primary" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
+        @if (isSaving()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          Saving…
+        } @else {
+          Save
+        }
+      </button>
+    </div>
+    @if (message()) {
+      <div class="alert alert-success mt-3 mb-0" role="status">{{ message() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ error() }}</div>
+    }
+  </form>
+}

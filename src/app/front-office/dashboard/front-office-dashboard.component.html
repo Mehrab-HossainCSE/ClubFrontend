@@ -1,0 +1,52 @@
+<div class="mb-4">
+  <h1 class="h3 mb-1">Front Office Dashboard</h1>
+  <p class="text-muted-club mb-0">Welcome, {{ user()?.UserName }}.</p>
+</div>
+
+@if (isLoading()) {
+  <div class="club-card p-4 d-flex align-items-center gap-2" role="status">
+    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+    Loading dashboard…
+  </div>
+} @else if (errorMessage()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between gap-3" role="alert">
+    <span>{{ errorMessage() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+  </div>
+} @else if (info(); as info) {
+  <div class="row g-3">
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Signed in as</div>
+        <div class="fs-5 fw-semibold">{{ info.UserName }}</div>
+        <div class="small text-muted-club">ID: {{ info.UserId }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Module</div>
+        <div class="fs-5 fw-semibold">Front Office</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Server date</div>
+        <div class="fs-5 fw-semibold">{{ info.ServerDate | date: 'mediumDate' }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="club-card p-3 h-100">
+        <div class="small text-muted-club">Session ends</div>
+        <div class="fs-5 fw-semibold">{{ user()?.ExpiresAt | date: 'shortTime' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="club-card p-4 mt-4 text-center">
+    <h2 class="h5 mb-1">Take an order</h2>
+    <p class="text-muted-club mb-3">Choose the area, table, chairs and member, then add items from the menu.</p>
+    <a class="btn btn-primary" routerLink="/front-office/sales">Start a new order</a>
+  </div>
+}
+
+<app-print-monitor />

@@ -1,0 +1,38 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="h3 mb-1">Raw Material Purchase Order</h1><p class="text-body-secondary mb-0">Prepare and post a supplier purchase order.</p></div>
+  <button class="btn btn-outline-secondary" type="button" (click)="load()" [disabled]="busy()">Refresh</button>
+</div>
+
+@if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+@if (message()) { <div class="alert alert-success" role="status">{{ message() }}</div> }
+
+<section class="club-card p-4 mb-4" aria-labelledby="po-details-heading">
+  <h2 id="po-details-heading" class="h5 mb-3">Order details</h2>
+  <div class="row g-3">
+    <div class="col-md-4"><label for="po-supplier" class="form-label">Supplier</label><select id="po-supplier" class="form-select" [ngModel]="supplierId()" (ngModelChange)="supplierId.set($event); requisitionNo.set('')" [disabled]="busy() || !!data()?.Lines?.length"><option [ngValue]="null">Select supplier</option>@for (s of data()?.Suppliers ?? []; track s.Id) {<option [ngValue]="s.Id">{{ s.Name }}</option>}</select></div>
+    @if (requisitions().length || requisitionNo()) {<div class="col-md-6"><label for="po-requisition" class="form-label">Approved requisition</label><select id="po-requisition" class="form-select" [ngModel]="requisitionNo()" (ngModelChange)="requisitionNo.set($event)" [disabled]="busy() || !!data()?.Lines?.length"><option value="">Select approved requisition</option>@for (r of requisitions(); track r.PoNo) {<option [value]="r.PoNo">{{ r.PoNo }}</option>}</select></div><div class="col-md-2 d-grid align-content-end"><button class="btn btn-outline-primary" type="button" (click)="loadRequisition()" [disabled]="busy() || !requisitionNo() || !!data()?.Lines?.length">Load requisition</button></div>}
+    <div class="col-md-4"><label for="po-date" class="form-label">PO date</label><input id="po-date" class="form-control" type="date" [ngModel]="poDate()" (ngModelChange)="poDate.set($event)" /></div>
+    <div class="col-md-4"><label for="po-delivery" class="form-label">Delivery date</label><input id="po-delivery" class="form-control" type="date" [ngModel]="deliveryDate()" (ngModelChange)="deliveryDate.set($event)" /></div>
+    <div class="col-12"><label for="po-remarks" class="form-label">Remarks</label><input id="po-remarks" class="form-control" maxlength="500" [ngModel]="remarks()" (ngModelChange)="remarks.set($event)" /></div>
+  </div>
+</section>
+
+<section class="club-card p-4 mb-4" aria-labelledby="po-lines-heading">
+  <h2 id="po-lines-heading" class="h5 mb-3">Add raw material</h2>
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-3"><label for="po-group" class="form-label">Group</label><select id="po-group" class="form-select" [ngModel]="groupId()" (ngModelChange)="groupId.set($event); rawMaterialId.set(null)"><option [ngValue]="null">Select group</option>@for (g of data()?.Groups ?? []; track g.Id) {<option [ngValue]="g.Id">{{ g.Name }}</option>}</select></div>
+    <div class="col-lg-4"><label for="po-material" class="form-label">Raw material</label><select id="po-material" class="form-select" [ngModel]="rawMaterialId()" (ngModelChange)="rawMaterialId.set($event); selectMaterial()"><option [ngValue]="null">Select raw material</option>@for (m of materials(); track m.Id) {<option [ngValue]="m.Id">{{ m.Name }} · {{ m.UnitName }}</option>}</select></div>
+    <div class="col-lg-2"><label for="po-cost" class="form-label">Unit price</label><input id="po-cost" class="form-control" type="number" min="0.0001" step="0.0001" [ngModel]="appCost()" (ngModelChange)="appCost.set($event)" /></div>
+    <div class="col-lg-2"><label for="po-qty" class="form-label">Quantity</label><input id="po-qty" class="form-control" type="number" min="0.0001" step="0.0001" [ngModel]="orderQty()" (ngModelChange)="orderQty.set($event)" /></div>
+    <div class="col-lg-1 d-grid"><button class="btn btn-primary" type="button" (click)="addLine()" [disabled]="busy() || !!requisitionNo()">Add</button></div>
+  </div>
+</section>
+
+<section class="club-card p-4" aria-labelledby="po-summary-heading">
+  <div class="d-flex justify-content-between align-items-center mb-3"><h2 id="po-summary-heading" class="h5 mb-0">Purchase order lines</h2><span class="text-body-secondary">{{ data()?.Lines?.length ?? 0 }} lines</span></div>
+  <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Order lines"><table class="table table-hover align-middle"><thead><tr><th>Raw material</th><th>Unit</th><th class="text-end">Unit price</th><th class="text-end">Quantity</th><th class="text-end">Value</th><th></th></tr></thead><tbody>
+    @for (line of data()?.Lines ?? []; track line.RawMaterialId) {<tr><td class="fw-semibold">{{ line.RawMaterialName }}</td><td>{{ line.UnitName }}</td><td class="text-end">{{ line.AppCost | number:'1.2-4' }}</td><td class="text-end">{{ line.OrderQty | number:'1.0-4' }}</td><td class="text-end">{{ line.AppCost * line.OrderQty | number:'1.2-4' }}</td><td class="text-end"><button class="btn btn-sm btn-outline-danger" type="button" (click)="removeLine(line.RawMaterialId)" [disabled]="busy() || !!requisitionNo()" [attr.aria-label]="'Remove ' + line.RawMaterialName">Remove</button></td></tr>}
+    @empty {<tr><td colspan="6" class="text-center text-body-secondary py-4">Add raw materials to prepare the order.</td></tr>}
+  </tbody><tfoot><tr class="fw-semibold"><td colspan="3">Total</td><td class="text-end">{{ totalQty() | number:'1.0-4' }}</td><td class="text-end">{{ totalValue() | number:'1.2-4' }}</td><td></td></tr></tfoot></table></div>
+  <div class="d-flex justify-content-end"><button class="btn btn-primary" type="button" (click)="post()" [disabled]="busy() || !data()?.Lines?.length">Post purchase order</button></div>
+</section>
