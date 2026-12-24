@@ -7,6 +7,9 @@ import { displayPeriod, isoDate } from '../shared/report-format';
 import { ReportSheetComponent } from '../shared/report-sheet/report-sheet.component';
 import { ALL_ID, PeriodicalStockRow, ReportFilter, ReportResponse, StockReportLookups, WAREHOUSE_ID } from '../shared/report.models';
 import { StockReportApiService } from '../shared/stock-report-api.service';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
+import { groupedRows } from '../shared/grid/grouped-rows';
 
 const FORBIDDEN = 'Your account does not have access to this report.';
 
@@ -50,7 +53,7 @@ function periodValidator(group: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-periodical-stock-report',
-  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent, GridDirective, GridPagerComponent],
   templateUrl: './periodical-stock-report.component.html',
 })
 export class PeriodicalStockReportComponent implements OnInit {
@@ -108,6 +111,9 @@ export class PeriodicalStockReportComponent implements OnInit {
     }
     return [...byGroup.values()];
   });
+
+  /** The rows of every group in one list, for the pages. */
+  readonly reportRows = computed(() => groupedRows(this.groups(), (group) => group.rows));
 
   readonly totalValue = computed(() => this.groups().reduce((sum, g) => sum + g.value, 0));
   readonly rowCount = computed(() => this.groups().reduce((sum, g) => sum + g.rows.length, 0));

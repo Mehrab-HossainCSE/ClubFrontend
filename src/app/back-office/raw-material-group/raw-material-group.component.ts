@@ -8,6 +8,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { RawMaterialGroup } from '../shared/back-office.models';
 import { nameTaken, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** RawMeterialGroup.GroupName is nvarchar(50). */
@@ -20,7 +21,7 @@ const NAME_MAX = 50;
  */
 @Component({
   selector: 'app-raw-material-group',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './raw-material-group.component.html',
 })
 export class RawMaterialGroupComponent implements OnInit {

@@ -8,6 +8,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { GlobalSetupApiService } from '../shared/global-setup-api.service';
 import { AreaOption, DiningTable } from '../shared/global-setup.models';
 import { requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** TablesSetup.TableName nvarchar(250); chairs 1 to 100 (live tables have 2 to 50). */
@@ -24,7 +25,7 @@ type Field = 'AreaId' | 'Name' | 'NoOfChair';
  */
 @Component({
   selector: 'app-table-setup',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './table-setup.component.html',
 })
 export class TableSetupComponent implements OnInit {

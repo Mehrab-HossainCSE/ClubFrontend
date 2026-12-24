@@ -7,6 +7,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { CreditCard } from '../shared/back-office.models';
 import { nameTaken, optionalPercent, percentMessage, percentValue, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** CreditCardList column sizes. */
@@ -21,7 +22,7 @@ type Field = 'Name' | 'BankCommission' | 'AccBankCode' | 'CommissionCode';
  */
 @Component({
   selector: 'app-credit-card-management',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './credit-card-management.component.html',
 })
 export class CreditCardManagementComponent implements OnInit {

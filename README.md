@@ -12,7 +12,7 @@ The API address, club name and default counter ID are read at runtime from `web.
 - `settings/production/web.settings.js` is copied to `dist/club-management/browser/` by `npm run build`.
   Set the production API address here, or edit the copy on the server; no rebuild is needed.
 
-The API must also allow the site's address in `Cors:AllowedOrigins` when the two are on different hosts or ports.
+The API accepts calls from any address, so nothing has to be set on the API for the site's host or port.
 
 ## Structure
 

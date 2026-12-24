@@ -116,34 +116,41 @@
     @if (isEmpty()) {
       <p class="report-empty mb-0">No data found for this period.</p>
     } @else if (reportType() === 'Details') {
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col">SL</th>
-            <th scope="col">Raw material</th>
-            <th scope="col">Group</th>
-            <th scope="col">Unit</th>
-            <th scope="col">Expiry</th>
-            <th scope="col">Qty</th>
-            <th scope="col">Bonus</th>
-            <th scope="col">CPU</th>
-            <th scope="col">Added cost</th>
-            <th scope="col">Amount</th>
-          </tr>
-        </thead>
-        @for (challan of challans(); track challan.challanNo) {
-          <tbody>
-            <tr class="group-row">
-              <td colspan="10">
-                Challan {{ challan.challanNo }} · {{ displayDate(challan.date) }} · {{ challan.supplier }}
-                @if (challan.reference) {
-                  · Ref {{ challan.reference }}
-                }
-              </td>
+      <div [appGrid]="reportRows()" [resetPageOn]="[data]" [startPageSize]="50" #detailGrid="appGrid">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col">SL</th>
+              <th scope="col">Raw material</th>
+              <th scope="col">Group</th>
+              <th scope="col">Unit</th>
+              <th scope="col">Expiry</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Bonus</th>
+              <th scope="col">CPU</th>
+              <th scope="col">Added cost</th>
+              <th scope="col">Amount</th>
             </tr>
-            @for (row of challan.rows; track $index) {
+          </thead>
+          <tbody>
+            @for (entry of detailGrid.pageRows(); track $index) {
+              @let challan = entry.group;
+              @let row = entry.row;
+              @if ($first || entry.number === 1) {
+                <tr class="group-row">
+                  <td colspan="10">
+                    Challan {{ challan.challanNo }} · {{ displayDate(challan.date) }} · {{ challan.supplier }}
+                    @if (challan.reference) {
+                      · Ref {{ challan.reference }}
+                    }
+                    @if (entry.number > 1) {
+                      (continued)
+                    }
+                  </td>
+                </tr>
+              }
               <tr [class.negative]="row.RowType === 'RETURN'">
-                <td class="num">{{ $index + 1 }}</td>
+                <td class="num">{{ entry.number }}</td>
                 <td>
                   {{ row.Name }}
                   @if (row.RowType === 'RETURN') {
@@ -159,82 +166,91 @@
                 <td class="num">{{ row.AddCost | number: '1.2-2' }}</td>
                 <td class="num">{{ lineAmount(row) | number: '1.2-2' }}</td>
               </tr>
+              @if (entry.isLast) {
+                <tr class="total-row">
+                  <td colspan="9">Total {{ challan.challanNo }}</td>
+                  <td class="num">{{ challan.amount | number: '1.2-2' }}</td>
+                </tr>
+              }
             }
-            <tr class="total-row">
-              <td colspan="9">Total {{ challan.challanNo }}</td>
-              <td class="num">{{ challan.amount | number: '1.2-2' }}</td>
-            </tr>
           </tbody>
-        }
-        <tfoot>
-          <tr class="grand-row">
-            <td colspan="9">Grand total ({{ challans().length }} challans)</td>
-            <td class="num">{{ detailsTotal() | number: '1.2-2' }}</td>
-          </tr>
-        </tfoot>
-      </table>
+          <tfoot>
+            <tr class="grand-row">
+              <td colspan="9">Grand total ({{ challans().length }} challans)</td>
+              <td class="num">{{ detailsTotal() | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <app-grid-pager label="received raw materials" />
+      </div>
     } @else if (reportType() === 'Summary') {
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col">SL</th>
-            <th scope="col">Raw material</th>
-            <th scope="col">Group</th>
-            <th scope="col">Unit</th>
-            <th scope="col">Supplier</th>
-            <th scope="col">Average CPU</th>
-            <th scope="col">Qty</th>
-            <th scope="col">Bonus</th>
-            <th scope="col">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of data.Summary; track $index) {
+      <div [appGrid]="data.Summary" [resetPageOn]="[data]" [startPageSize]="50" #summaryGrid="appGrid">
+        <table class="report-table">
+          <thead>
             <tr>
-              <td class="num">{{ $index + 1 }}</td>
-              <td>{{ row.Name }}</td>
-              <td>{{ row.GroupName }}</td>
-              <td>{{ row.UnitName }}</td>
-              <td>{{ row.SupplierName }}</td>
-              <td class="num">{{ row.CPU | number: '1.2-2' }}</td>
-              <td class="num">{{ row.QtyRec | number: '1.2-3' }}</td>
-              <td class="num">{{ row.BonusQty | number: '1.2-3' }}</td>
-              <td class="num">{{ row.ItemTotalAmt | number: '1.2-2' }}</td>
+              <th scope="col">SL</th>
+              <th scope="col">Raw material</th>
+              <th scope="col">Group</th>
+              <th scope="col">Unit</th>
+              <th scope="col">Supplier</th>
+              <th scope="col">Average CPU</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Bonus</th>
+              <th scope="col">Amount</th>
             </tr>
-          }
-        </tbody>
-        <tfoot>
-          <tr class="grand-row">
-            <td colspan="8">Grand total</td>
-            <td class="num">{{ summaryTotal() | number: '1.2-2' }}</td>
-          </tr>
-        </tfoot>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of summaryGrid.pageRows(); track $index) {
+              <tr>
+                <td class="num">{{ summaryGrid.firstRow() + $index }}</td>
+                <td>{{ row.Name }}</td>
+                <td>{{ row.GroupName }}</td>
+                <td>{{ row.UnitName }}</td>
+                <td>{{ row.SupplierName }}</td>
+                <td class="num">{{ row.CPU | number: '1.2-2' }}</td>
+                <td class="num">{{ row.QtyRec | number: '1.2-3' }}</td>
+                <td class="num">{{ row.BonusQty | number: '1.2-3' }}</td>
+                <td class="num">{{ row.ItemTotalAmt | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="grand-row">
+              <td colspan="8">Grand total</td>
+              <td class="num">{{ summaryTotal() | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <app-grid-pager label="raw materials" />
+      </div>
     } @else {
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col">SL</th>
-            <th scope="col">Supplier</th>
-            <th scope="col">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of data.Suppliers; track row.SupplierId) {
+      <div [appGrid]="data.Suppliers" [resetPageOn]="[data]" [startPageSize]="50" #supplierGrid="appGrid">
+        <table class="report-table">
+          <thead>
             <tr>
-              <td class="num">{{ $index + 1 }}</td>
-              <td>{{ row.SupplierName }}</td>
-              <td class="num">{{ row.ItemTotalAmt | number: '1.2-2' }}</td>
+              <th scope="col">SL</th>
+              <th scope="col">Supplier</th>
+              <th scope="col">Amount</th>
             </tr>
-          }
-        </tbody>
-        <tfoot>
-          <tr class="grand-row">
-            <td colspan="2">Grand total</td>
-            <td class="num">{{ suppliersTotal() | number: '1.2-2' }}</td>
-          </tr>
-        </tfoot>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of supplierGrid.pageRows(); track row.SupplierId) {
+              <tr>
+                <td class="num">{{ supplierGrid.firstRow() + $index }}</td>
+                <td>{{ row.SupplierName }}</td>
+                <td class="num">{{ row.ItemTotalAmt | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="grand-row">
+              <td colspan="2">Grand total</td>
+              <td class="num">{{ suppliersTotal() | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <app-grid-pager label="suppliers" />
+      </div>
     }
   </app-report-sheet>
 }

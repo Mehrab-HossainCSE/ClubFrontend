@@ -3,7 +3,7 @@
     <h1 class="h3 mb-0">Item Order Hold</h1>
   </div>
 
-  <section class="club-card bo-grid-card" aria-labelledby="hold-list-heading" [appGrid]="visibleItems()" #grid="appGrid">
+  <section class="club-card bo-grid-card" aria-labelledby="hold-list-heading" [appGrid]="visibleItems()" [resetPageOn]="[search(), filter()]" #grid="appGrid">
     <div class="bo-grid-bar">
       <h2 id="hold-list-heading" class="h5 mb-0">
         Items
@@ -62,10 +62,10 @@
       } @else {
         <div class="d-flex flex-wrap gap-2 mt-0 mb-3">
           <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isSaving()" (click)="setAllVisible(false)">
-            Hold all {{ visibleItems().length }} shown
+            Hold all {{ visibleItems().length }} items
           </button>
           <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isSaving()" (click)="setAllVisible(true)">
-            Make all {{ visibleItems().length }} shown available
+            Make all {{ visibleItems().length }} items available
           </button>
         </div>
         <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Items">
@@ -78,7 +78,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (i of grid.rows(); track i.ItemId) {
+              @for (i of grid.pageRows(); track i.ItemId) {
                 <tr [class.table-warning]="isChanged(i)">
                   <td class="text-muted-club">{{ i.ItemId }}</td>
                   <td class="fw-semibold">
@@ -105,6 +105,7 @@
             </tbody>
           </table>
         </div>
+        <app-grid-pager label="Items" />
       }
 
       <div class="bo-grid-foot">

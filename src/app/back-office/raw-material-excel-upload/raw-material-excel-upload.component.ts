@@ -5,6 +5,8 @@ import { apiErrorMessage } from '../../core/services/api-error';
 import { ConfirmService } from '../../front-office/shared/confirm.service';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { ExcelStockRow, ExcelStockRowRequest, RawMaterialExcelInfo } from '../shared/back-office.models';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Same limit as the API (RawMaterialExcelRules.MaxFileBytes). */
@@ -28,7 +30,7 @@ function stamp(): string {
  */
 @Component({
   selector: 'app-raw-material-excel-upload',
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe, GridDirective, GridPagerComponent],
   templateUrl: './raw-material-excel-upload.component.html',
 })
 export class RawMaterialExcelUploadComponent implements OnInit {

@@ -1,0 +1,90 @@
+// The member bar of an order (photo, name, then the figures): one compact row, wrapping only on narrow
+// screens. Used by the Sales page header and by the Order review dialog.
+@mixin styles {
+  .order-header {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .order-member {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .min-w-0 {
+    min-width: 0;
+  }
+
+  .member-name {
+    overflow: hidden;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .member-ids {
+    overflow: hidden;
+    color: var(--club-muted);
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Label over value, divided by thin rules rather than boxes, so the bar stays one line high.
+  .order-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    margin: 0;
+
+    > div {
+      padding: 0 1rem;
+      border-left: 1px solid var(--club-border);
+      line-height: 1.25;
+    }
+
+    > div:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    dt {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--club-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+    }
+  }
+
+  // Champagne accent, dark text only.
+  .happy-badge {
+    margin-left: auto;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--bs-border-radius-pill);
+    background: var(--club-champagne);
+    color: var(--club-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    animation: fo-pop 0.3s ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .happy-badge {
+      animation: none;
+    }
+  }
+}

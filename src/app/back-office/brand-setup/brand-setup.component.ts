@@ -8,6 +8,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { CategorySetupApiService } from '../shared/category-setup-api.service';
 import { Brand } from '../shared/category-setup.models';
 import { nameTaken, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Brand.BrandName and BrandCountry are nvarchar(100). */
@@ -21,7 +22,7 @@ type Field = 'Name' | 'Country';
  */
 @Component({
   selector: 'app-brand-setup',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './brand-setup.component.html',
 })
 export class BrandSetupComponent implements OnInit {

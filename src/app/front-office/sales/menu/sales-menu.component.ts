@@ -27,7 +27,7 @@ import { OpenItemDialogComponent } from '../dialogs/open-item-dialog.component';
 import { OptionsDialogComponent } from '../dialogs/options-dialog.component';
 import { PinDialogComponent } from '../dialogs/pin-dialog.component';
 import { CartAddon, CartOpenItem, CartOption } from '../sales.models';
-import { itemPrice } from '../sales-pricing';
+import { CategoryColour, GridRow, categoryColour, itemPrice, nameTone } from '../sales-pricing';
 import { SalesStore } from '../sales.store';
 import { FoThumbComponent } from '../thumb/fo-thumb.component';
 
@@ -49,7 +49,7 @@ type KeypadMode = 'qty' | 'priority';
     PinDialogComponent,
   ],
   templateUrl: './sales-menu.component.html',
-  styleUrl: './sales-menu.component.scss',
+  styleUrls: ['./sales-menu.component.scss', './menu-items.scss', './order-panel.scss', './order-review.scss'],
 })
 export class SalesMenuComponent implements OnInit {
   readonly store = inject(SalesStore);
@@ -70,7 +70,7 @@ export class SalesMenuComponent implements OnInit {
   readonly categoryId = signal('');
   readonly categoryImages = signal<Record<string, string | null>>({});
   readonly itemImages = signal<Record<string, string | null>>({});
-  readonly memberPhoto = signal<string | null>(null);
+  readonly memberPhoto = this.store.memberPhoto;
 
   readonly categories = computed(() => this.menu()?.Categories ?? []);
   readonly items = computed(() =>
@@ -144,6 +144,7 @@ export class SalesMenuComponent implements OnInit {
       if (url) {
         URL.revokeObjectURL(url);
       }
+      this.memberPhoto.set(null);
     });
   }
 
@@ -175,6 +176,21 @@ export class SalesMenuComponent implements OnInit {
 
   price(item: MenuItem): number {
     return itemPrice(item, this.store.happyHour());
+  }
+
+  /** Colour tone of an item card (see _tones.scss). */
+  tone(name: string): number {
+    return nameTone(name);
+  }
+
+  /** Solid colour of a category button (see CATEGORY_COLOURS in sales-pricing.ts). */
+  categoryColour(name: string): CategoryColour {
+    return categoryColour(name);
+  }
+
+  /** The name shown in the order list: options and addons without the legacy " - " / " + " prefix (a marker shows it). */
+  rowLabel(row: GridRow): string {
+    return row.kind === 'item' ? row.name.trim() : row.name.replace(/^\s*[-+]\s*/, '');
   }
 
   isItemHappyHour(item: MenuItem): boolean {
@@ -267,8 +283,8 @@ export class SalesMenuComponent implements OnInit {
     }
     const question =
       row.kind === 'item'
-        ? `Remove ${row.name.trim()}? Its options and addons will be removed too.`
-        : `Remove ${row.name.replace(/^\s*\+\s*/, '')}?`;
+        ? `Remove ${this.rowLabel(row)}? Its options and addons will be removed too.`
+        : `Remove ${this.rowLabel(row)}?`;
     if (await this.confirm.ask(question, { title: 'Remove', yesLabel: 'Remove', noLabel: 'Keep', danger: true })) {
       this.store.removeSelected();
     }

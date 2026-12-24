@@ -6,6 +6,7 @@ import { GridDirective } from '../shared/grid/grid.directive';
 import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { Counter } from '../shared/back-office.models';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** The API's range for invoice print copies (the largest value in use is 100). */
@@ -27,7 +28,7 @@ function macAddress(control: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-counter-management',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './counter-management.component.html',
 })
 export class CounterManagementComponent implements OnInit {

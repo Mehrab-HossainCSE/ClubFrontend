@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnInit, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -21,6 +21,23 @@ const HIDDEN_KEY = 'bo-nav-hidden';
 /** From this width up the sidebar sits beside the page; below it, it opens over the page. */
 const WIDE_SCREEN = '(min-width: 992px)';
 
+/** Icons of the top-level folders (BackOfficeMenus.cs, ParentId null), by name; any other folder gets FOLDER_ICON. */
+const FOLDER_ICONS: Record<string, string> = {
+  setup: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+  member: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  operation: 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+  reports: 'M3 3v18h18M8 17v-5M13 17V8M18 17v-8',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12',
+  kitchen: 'M3 2v7a3 3 0 0 0 3 3v10M9 2v7a3 3 0 0 1-3 3M6 2v5M18 22V2c-2.5 1-4 4-4 8h4',
+};
+const FOLDER_ICON = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z';
+
+/** A piece of a menu name; `hit` marks the part that matches the search. */
+export interface LabelPart {
+  text: string;
+  hit: boolean;
+}
+
 @Component({
   selector: 'app-back-office-layout',
   // ConfirmHostComponent: answers ConfirmService questions (e.g. delete confirmations) on Back Office pages too.
@@ -34,6 +51,14 @@ export class BackOfficeLayoutComponent implements OnInit {
 
   readonly clubName = AppConfig.clubName;
   readonly user = this.authService.currentUser;
+  /** Up to two letters of the user name, for the avatar. */
+  readonly userInitials = computed(() => {
+    const name = (this.user()?.UserName ?? '').trim();
+    const words = name.split(/\s+/).filter(Boolean);
+    const letters = words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2);
+    return letters.toUpperCase() || '?';
+  });
+  private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
   /** Narrow screens: the menu is open over the page. */
   readonly menuOpen = signal(false);
   /** Wide screens: the user put the menu away to give the page the full width; kept on this device. */
@@ -125,7 +150,12 @@ export class BackOfficeLayoutComponent implements OnInit {
   });
 
   constructor() {
-    const onWidth = (event: MediaQueryListEvent) => this.isWide.set(event.matches);
+    const onWidth = (event: MediaQueryListEvent) => {
+      this.isWide.set(event.matches);
+      if (event.matches) {
+        this.menuOpen.set(false); // the over-page menu and its backdrop do not carry over to a wide screen
+      }
+    };
     this.wideScreen.addEventListener('change', onWidth);
     inject(DestroyRef).onDestroy(() => this.wideScreen.removeEventListener('change', onWidth));
 
@@ -173,6 +203,78 @@ export class BackOfficeLayoutComponent implements OnInit {
   onSearch(event: Event): void {
     this.menuSearch.set((event.target as HTMLInputElement).value);
     this.searchClosed.set(new Set());
+  }
+
+  clearSearch(): void {
+    this.menuSearch.set('');
+    this.searchClosed.set(new Set());
+    this.searchBox()?.nativeElement.focus();
+  }
+
+  /** Enter opens the first page that matches; Escape clears the search. */
+  onSearchKey(event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      const first = this.firstPage(this.visibleTree());
+      if (first) {
+        event.preventDefault();
+        this.router.navigateByUrl(first);
+        this.menuSearch.set('');
+        this.closeMenu();
+      }
+    } else if (event.key === 'Escape' && this.menuSearch()) {
+      event.stopPropagation(); // clears only; a second Escape closes the menu on a narrow screen
+      this.clearSearch();
+    }
+  }
+
+  private firstPage(nodes: NavNode[]): string | null {
+    for (const node of nodes) {
+      const path = node.children.length ? this.firstPage(node.children) : node.path;
+      if (path) {
+        return path;
+      }
+    }
+    return null;
+  }
+
+  /** Ctrl+K (Cmd+K on a Mac) shows the menu and puts the cursor in its search; Escape closes the menu over the page. */
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKey(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && this.searchBox()) {
+      event.preventDefault();
+      if (!this.menuVisible()) {
+        this.toggleMenu();
+      }
+      setTimeout(() => this.searchBox()?.nativeElement.select());
+    } else if (event.key === 'Escape' && this.menuOpen()) {
+      this.closeMenu();
+    }
+  }
+
+  folderIcon(label: string): string {
+    return FOLDER_ICONS[label.trim().toLowerCase()] ?? FOLDER_ICON;
+  }
+
+  /** The name cut where it matches the search, so the matching text can be marked. */
+  highlight(label: string): LabelPart[] {
+    const query = this.menuSearch().trim().toLowerCase();
+    if (!query) {
+      return [{ text: label, hit: false }];
+    }
+    const lower = label.toLowerCase();
+    const parts: LabelPart[] = [];
+    let from = 0;
+    for (let at = lower.indexOf(query); at !== -1; at = lower.indexOf(query, from)) {
+      if (at > from) {
+        parts.push({ text: label.slice(from, at), hit: false });
+      }
+      parts.push({ text: label.slice(at, at + query.length), hit: true });
+      from = at + query.length;
+    }
+    if (from < label.length) {
+      parts.push({ text: label.slice(from), hit: false });
+    }
+    return parts;
   }
 
   private allFolderIds(nodes: NavNode[]): number[] {

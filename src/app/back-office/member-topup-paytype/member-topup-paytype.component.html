@@ -7,6 +7,7 @@
     class="club-card bo-grid-card"
     aria-labelledby="paytype-list-heading"
     [appGrid]="topups()"
+    [resetPageOn]="[filters.value]"
     #grid="appGrid"
   >
     <form [formGroup]="filters" (ngSubmit)="load()" class="bo-grid-bar align-items-end">
@@ -56,7 +57,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (row of grid.rows(); track row.TopupId) {
+            @for (row of grid.pageRows(); track row.TopupId) {
               <tr [class.table-active]="selected()?.TopupId === row.TopupId">
                 <td class="text-muted-club" data-label="Topup ID">{{ row.TopupId }}</td>
                 <td class="fw-semibold" data-label="Member">{{ row.MemberName }}</td>
@@ -71,6 +72,7 @@
           </tbody>
         </table>
       </div>
+      <app-grid-pager label="Topups" />
     }
   </section>
 </div>

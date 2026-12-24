@@ -8,6 +8,7 @@
     class="club-card bo-grid-card"
     aria-labelledby="nsi-list-heading"
     [appGrid]="filtered()"
+    [resetPageOn]="[search()]"
     #grid="appGrid"
   >
     <div class="bo-grid-bar">
@@ -60,7 +61,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (r of grid.rows(); track r.Id) {
+            @for (r of grid.pageRows(); track r.Id) {
               <tr [class.table-active]="editing()?.Id === r.Id">
                 <td class="fw-semibold" data-label="Item">{{ r.Name }}</td>
                 <td data-label="Category">{{ r.CategoryName || '—' }}</td>
@@ -75,6 +76,7 @@
           </tbody>
         </table>
       </div>
+      <app-grid-pager label="Non saleble items" />
     }
   </section>
 </div>

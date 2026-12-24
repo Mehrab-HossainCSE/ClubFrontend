@@ -42,7 +42,7 @@
   overflow: hidden;
 
   // Everything between the bar and the grid (loading, empty, error) keeps the card's side space.
-  > :not(.bo-grid-bar, .bo-grid-foot, .table-scroll, .bo-grid-fill) {
+  > :not(.bo-grid-bar, .bo-grid-foot, .table-scroll, .bo-grid-fill, app-grid-pager) {
     margin: 1.25rem;
   }
 
@@ -85,6 +85,47 @@
   .alert {
     flex-basis: 100%;
     margin: 0;
+  }
+}
+
+// Page numbers under a grid: part of its card, not a bar of their own.
+app-grid-pager {
+  display: block;
+
+  .club-card & app-pager {
+    position: static;
+  }
+
+  .club-card & .pager {
+    padding: 0.75rem 0 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .report-body & .pager {
+    border-width: 1px 0 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  .bo-grid-card > &,
+  .bo-grid-fill > & {
+    flex-shrink: 0;
+    margin-top: auto;
+
+    .pager {
+      padding: 0.625rem 1.25rem;
+
+      @media (max-width: 575.98px) {
+        padding-inline: 1rem;
+      }
+    }
+
+    + .bo-grid-foot {
+      margin-top: 0;
+    }
   }
 }
 
@@ -295,7 +336,7 @@ tr:hover > td > .bo-flag.is-on {
     padding-inline: 1rem;
   }
 
-  .bo-grid-card > :not(.bo-grid-bar, .bo-grid-foot, .table-scroll, .bo-grid-fill) {
+  .bo-grid-card > :not(.bo-grid-bar, .bo-grid-foot, .table-scroll, .bo-grid-fill, app-grid-pager) {
     margin-inline: 1rem;
   }
 

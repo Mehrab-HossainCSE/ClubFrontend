@@ -116,33 +116,40 @@
     @if (data.lines.length === 0) {
       <p class="report-empty mb-0">No data found for this period.</p>
     } @else if (reportType() === 'Details') {
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col">SL</th>
-            <th scope="col">Raw material</th>
-            <th scope="col">Group</th>
-            <th scope="col">Unit</th>
-            <th scope="col">Expiry</th>
-            <th scope="col">Qty</th>
-            <th scope="col">CPU</th>
-            <th scope="col">Amount</th>
-            <th scope="col">Remarks</th>
-          </tr>
-        </thead>
-        @for (challan of challans(); track challan.challanNo) {
-          <tbody>
-            <tr class="group-row">
-              <td colspan="9">
-                Challan {{ challan.challanNo }} · {{ displayDate(challan.date) }} · {{ challan.supplier }}
-                @if (challan.receiveChallans) {
-                  · Received on {{ challan.receiveChallans }}
-                }
-              </td>
+      <div [appGrid]="reportRows()" [resetPageOn]="[data]" [startPageSize]="50" #detailGrid="appGrid">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col">SL</th>
+              <th scope="col">Raw material</th>
+              <th scope="col">Group</th>
+              <th scope="col">Unit</th>
+              <th scope="col">Expiry</th>
+              <th scope="col">Qty</th>
+              <th scope="col">CPU</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Remarks</th>
             </tr>
-            @for (line of challan.lines; track $index) {
+          </thead>
+          <tbody>
+            @for (entry of detailGrid.pageRows(); track $index) {
+              @let challan = entry.group;
+              @let line = entry.row;
+              @if ($first || entry.number === 1) {
+                <tr class="group-row">
+                  <td colspan="9">
+                    Challan {{ challan.challanNo }} · {{ displayDate(challan.date) }} · {{ challan.supplier }}
+                    @if (challan.receiveChallans) {
+                      · Received on {{ challan.receiveChallans }}
+                    }
+                    @if (entry.number > 1) {
+                      (continued)
+                    }
+                  </td>
+                </tr>
+              }
               <tr>
-                <td class="num">{{ $index + 1 }}</td>
+                <td class="num">{{ entry.number }}</td>
                 <td>{{ line.name }}</td>
                 <td>{{ line.group }}</td>
                 <td>{{ line.unit }}</td>
@@ -152,55 +159,61 @@
                 <td class="num">{{ amount(line) | number: '1.2-2' }}</td>
                 <td>{{ line.remarks }}</td>
               </tr>
+              @if (entry.isLast) {
+                <tr class="total-row">
+                  <td colspan="7">Total {{ challan.challanNo }}</td>
+                  <td class="num">{{ challan.amount | number: '1.2-2' }}</td>
+                  <td></td>
+                </tr>
+              }
             }
-            <tr class="total-row">
-              <td colspan="7">Total {{ challan.challanNo }}</td>
-              <td class="num">{{ challan.amount | number: '1.2-2' }}</td>
+          </tbody>
+          <tfoot>
+            <tr class="grand-row">
+              <td colspan="7">Grand total ({{ challans().length }} challans)</td>
+              <td class="num">{{ total() | number: '1.2-2' }}</td>
               <td></td>
             </tr>
-          </tbody>
-        }
-        <tfoot>
-          <tr class="grand-row">
-            <td colspan="7">Grand total ({{ challans().length }} challans)</td>
-            <td class="num">{{ total() | number: '1.2-2' }}</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
+          </tfoot>
+        </table>
+        <app-grid-pager label="raw materials by challan" />
+      </div>
     } @else {
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col">SL</th>
-            <th scope="col">Raw material</th>
-            <th scope="col">Group</th>
-            <th scope="col">Unit</th>
-            <th scope="col">Qty</th>
-            <th scope="col">Average CPU</th>
-            <th scope="col">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of summary(); track $index) {
+      <div [appGrid]="summary()" [resetPageOn]="[data]" [startPageSize]="50" #summaryGrid="appGrid">
+        <table class="report-table">
+          <thead>
             <tr>
-              <td class="num">{{ $index + 1 }}</td>
-              <td>{{ row.name }}</td>
-              <td>{{ row.group }}</td>
-              <td>{{ row.unit }}</td>
-              <td class="num">{{ row.qty | number: '1.2-3' }}</td>
-              <td class="num">{{ averageCpu(row) | number: '1.2-2' }}</td>
-              <td class="num">{{ row.amount | number: '1.2-2' }}</td>
+              <th scope="col">SL</th>
+              <th scope="col">Raw material</th>
+              <th scope="col">Group</th>
+              <th scope="col">Unit</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Average CPU</th>
+              <th scope="col">Amount</th>
             </tr>
-          }
-        </tbody>
-        <tfoot>
-          <tr class="grand-row">
-            <td colspan="6">Grand total</td>
-            <td class="num">{{ total() | number: '1.2-2' }}</td>
-          </tr>
-        </tfoot>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of summaryGrid.pageRows(); track $index) {
+              <tr>
+                <td class="num">{{ summaryGrid.firstRow() + $index }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.group }}</td>
+                <td>{{ row.unit }}</td>
+                <td class="num">{{ row.qty | number: '1.2-3' }}</td>
+                <td class="num">{{ averageCpu(row) | number: '1.2-2' }}</td>
+                <td class="num">{{ row.amount | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="grand-row">
+              <td colspan="6">Grand total</td>
+              <td class="num">{{ total() | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <app-grid-pager label="raw materials" />
+      </div>
     }
   </app-report-sheet>
 }

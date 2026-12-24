@@ -62,7 +62,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (row of grid.rows(); track row.Id) {
+            @for (row of grid.pageRows(); track row.Id) {
               <tr [class.table-active]="editing()?.Id === row.Id">
                 <td class="text-muted-club" data-label="Main category ID">{{ row.Code || '—' }}</td>
                 <td class="fw-semibold" data-label="Main category name">{{ row.Name }}</td>
@@ -79,6 +79,7 @@
           </tbody>
         </table>
       </div>
+      <app-grid-pager label="Main categories" />
     }
   </section>
 </div>

@@ -6,6 +6,8 @@ import { ItemCategoryOption } from '../shared/back-office.models';
 import { ItemSetupApiService } from '../shared/item-setup-api.service';
 import { ItemOptionGroup, ItemsOptionsItem, ItemsOptionsOption } from '../shared/item-setup.models';
 import { requiredText } from '../shared/setup-validators';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Same limits as the API (ItemsOptionsRules). */
@@ -32,7 +34,7 @@ function maxOption(control: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-items-options',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, GridDirective, GridPagerComponent],
   templateUrl: './items-options.component.html',
 })
 export class ItemsOptionsComponent implements OnInit {

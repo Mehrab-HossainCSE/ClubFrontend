@@ -10,6 +10,9 @@ import { displayDate, displayPeriod, isoDate } from '../shared/report-format';
 import { ReportSheetComponent } from '../shared/report-sheet/report-sheet.component';
 import { ALL_ID, ReportCompany, ReportFilter, StockOutReportFilter, StockReportLookups } from '../shared/report.models';
 import { StockReportApiService } from '../shared/stock-report-api.service';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
+import { groupedRows } from '../shared/grid/grouped-rows';
 
 const FORBIDDEN = 'Your account does not have access to this report.';
 
@@ -83,7 +86,7 @@ function firstOfMonth(): string {
  */
 @Component({
   selector: 'app-raw-material-stock-out-report',
-  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent, GridDirective, GridPagerComponent],
   templateUrl: './raw-material-stock-out-report.component.html',
 })
 export class RawMaterialStockOutReportComponent implements OnInit {
@@ -200,6 +203,9 @@ export class RawMaterialStockOutReportComponent implements OnInit {
     }
     return [...byChallan.values()];
   });
+
+  /** The rows of every group in one list, for the pages. */
+  readonly reportRows = computed(() => groupedRows(this.challans(), (group) => group.lines));
 
   /** Summary: per raw material and unit, by name. */
   readonly summary = computed<SummaryRow[]>(() => {

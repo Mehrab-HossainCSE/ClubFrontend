@@ -145,33 +145,36 @@
         @if (shownRows().length === 0) {
           <p class="text-muted-club mb-0">No rows to show.</p>
         } @else {
-          <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.aria-label]="c.SheetName + ' rows'">
-            <table class="table table-sm align-middle mb-0">
-              <thead>
-                <tr>
-                  <th scope="col">Row</th>
-                  @for (col of c.Columns; track col) {
-                    <th scope="col" class="text-nowrap">{{ col }}</th>
-                  }
-                </tr>
-              </thead>
-              <tbody>
-                @for (r of shownRows(); track r.RowNumber) {
-                  <tr [class.table-danger]="!!r.Problem && !uploaded().has(c.Sheet)">
-                    <td class="text-muted-club">{{ r.RowNumber }}</td>
-                    @for (v of r.Values; track $index) {
-                      <td>{{ v || '—' }}</td>
+          <div [appGrid]="shownRows()" [resetPageOn]="[c.Sheet, filter()]" #grid="appGrid">
+            <div class="table-responsive table-scroll" role="region" tabindex="0" [attr.aria-label]="c.SheetName + ' rows'">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Row</th>
+                    @for (col of c.Columns; track col) {
+                      <th scope="col" class="text-nowrap">{{ col }}</th>
                     }
                   </tr>
-                  @if (r.Problem && !uploaded().has(c.Sheet)) {
-                    <tr class="table-danger">
-                      <td></td>
-                      <td class="small text-danger" [attr.colspan]="c.Columns.length">{{ r.Problem }}</td>
+                </thead>
+                <tbody>
+                  @for (r of grid.pageRows(); track r.RowNumber) {
+                    <tr [class.table-danger]="!!r.Problem && !uploaded().has(c.Sheet)">
+                      <td class="text-muted-club">{{ r.RowNumber }}</td>
+                      @for (v of r.Values; track $index) {
+                        <td>{{ v || '—' }}</td>
+                      }
                     </tr>
+                    @if (r.Problem && !uploaded().has(c.Sheet)) {
+                      <tr class="table-danger">
+                        <td></td>
+                        <td class="small text-danger" [attr.colspan]="c.Columns.length">{{ r.Problem }}</td>
+                      </tr>
+                    }
                   }
-                }
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </div>
+            <app-grid-pager [label]="c.SheetName + ' rows'" />
           </div>
         }
       } @else {

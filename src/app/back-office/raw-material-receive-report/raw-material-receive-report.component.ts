@@ -14,6 +14,9 @@ import {
   StockReportLookups,
 } from '../shared/report.models';
 import { StockReportApiService } from '../shared/stock-report-api.service';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
+import { groupedRows } from '../shared/grid/grouped-rows';
 
 const FORBIDDEN = 'Your account does not have access to this report.';
 
@@ -45,7 +48,7 @@ function firstOfMonth(): string {
  */
 @Component({
   selector: 'app-raw-material-receive-report',
-  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent, GridDirective, GridPagerComponent],
   templateUrl: './raw-material-receive-report.component.html',
 })
 export class RawMaterialReceiveReportComponent implements OnInit {
@@ -107,6 +110,9 @@ export class RawMaterialReceiveReportComponent implements OnInit {
     }
     return [...byChallan.values()];
   });
+
+  /** The rows of every group in one list, for the pages. */
+  readonly reportRows = computed(() => groupedRows(this.challans(), (group) => group.rows));
 
   readonly detailsTotal = computed(() => this.challans().reduce((sum, c) => sum + c.amount, 0));
   readonly summaryTotal = computed(() => (this.report()?.Summary ?? []).reduce((sum, r) => sum + r.ItemTotalAmt, 0));

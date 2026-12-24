@@ -1,0 +1,672 @@
+// Back Office shell: sidebar menu, top bar and content frame of app-back-office-layout.
+// Global (too large for a component style budget); every rule is scoped under the shell root .bo-shell,
+// which gives the same specificity the component's encapsulation did.
+
+$sidebar-width: 280px;
+
+// The sidebar's colours, on the primary-dark gradient.
+$nav-text: #fff;
+$nav-muted: rgba(255, 255, 255, 0.78);
+$nav-hover: rgba(255, 255, 255, 0.1);
+$nav-line: rgba(255, 255, 255, 0.16);
+
+.bo-shell {
+  min-height: 100vh;
+
+  .bo-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: $sidebar-width;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--club-champagne) 16%, transparent) 0%, transparent 60%),
+      linear-gradient(180deg, var(--club-primary-dark) 0%, var(--club-sage-dark) 100%);
+    box-shadow: 1px 0 0 rgba(0, 0, 0, 0.06), 4px 0 24px rgba(30, 43, 37, 0.12);
+    color: $nav-text;
+    // visibility follows the slide, so the menu leaves the Tab order once it is out of sight.
+    transition: transform 0.2s ease, visibility 0.2s;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .bo-brand {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    height: var(--bo-topbar-height);
+    padding: 0 0.75rem 0 1rem;
+    border-bottom: 1px solid $nav-line;
+  }
+
+  .bo-brand-link {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+      border-radius: 0.5rem;
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+
+  .bo-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+
+    strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: $nav-muted;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+  }
+
+  .bo-logo {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--club-champagne) 45%, transparent);
+    flex-shrink: 0;
+  }
+
+  // Only where the menu opens over the page; wide screens use the topbar button.
+  .bo-brand-close {
+    display: none;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: $nav-text;
+
+    &:hover {
+      background: $nav-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: -2px;
+    }
+  }
+
+  .bo-nav-tools {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.375rem;
+    padding: 0.875rem 0.75rem 0.25rem;
+  }
+
+  .bo-search {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .bo-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.625rem;
+    transform: translateY(-50%);
+    color: $nav-muted;
+    pointer-events: none;
+  }
+
+  .bo-nav-search {
+    height: 2.25rem;
+    padding-left: 2rem;
+    padding-right: 3.25rem;
+    border-color: rgba(255, 255, 255, 0.2);
+    border-radius: 0.5rem;
+    background-color: rgba(0, 0, 0, 0.14);
+    color: #fff;
+
+    &::placeholder {
+      color: $nav-muted;
+    }
+
+    // The browser's own clear cross; ours sits in its place.
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    &:focus {
+      border-color: #fff;
+      background-color: rgba(0, 0, 0, 0.2);
+      color: #fff;
+      box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+    }
+  }
+
+  .bo-search-key {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 0.3rem;
+    background: none;
+    color: $nav-muted;
+    font-family: inherit;
+    font-size: 0.6875rem;
+    pointer-events: none;
+  }
+
+  .bo-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 0.375rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    transform: translateY(-50%);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 1px;
+    }
+  }
+
+  .bo-nav-collapse {
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.5rem;
+    color: #fff;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+  }
+
+  .bo-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1 1 auto;
+    min-height: 0; // lets the list scroll inside the full-height sidebar
+    padding: 0.5rem 0.75rem 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+  }
+
+  // Dashboard, pages and folders share one row shape.
+  %bo-nav-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.4375rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: $nav-text;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    text-align: left;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  // The icon tile of the Dashboard and the top-level folders.
+  .bo-nav-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-left: -0.25rem;
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .bo-nav-label {
+    flex: 1 1 auto;
+  }
+
+  .bo-nav-home,
+  .bo-nav-link {
+    @extend %bo-nav-row;
+
+    &:hover {
+      background: $nav-hover;
+    }
+
+    // The open page: a white row with a champagne edge.
+    &.active {
+      background: #fff;
+      box-shadow: inset 3px 0 0 var(--club-champagne), 0 2px 8px rgba(0, 0, 0, 0.12);
+      color: var(--club-primary-dark);
+      font-weight: 600;
+    }
+  }
+
+  .bo-nav-link {
+    color: $nav-muted;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  .bo-nav-home {
+    margin-bottom: 0.25rem;
+    padding-block: 0.375rem;
+    font-weight: 600;
+
+    &.active .bo-nav-icon {
+      background: var(--club-champagne);
+      color: var(--club-text);
+    }
+  }
+
+  .bo-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // A folder's contents, indented under it with a guide line.
+  .bo-nav-sub {
+    margin: 0.125rem 0 0.375rem 1.125rem;
+    padding-left: 0.5rem;
+    border-left: 1px solid $nav-line;
+
+    .bo-nav-sub {
+      margin-left: 0.75rem;
+    }
+  }
+
+  .bo-nav-folder {
+    @extend %bo-nav-row;
+    color: $nav-muted;
+
+    &:hover {
+      background: $nav-hover;
+      color: #fff;
+    }
+
+    &.bo-nav-top {
+      padding-block: 0.375rem;
+      font-weight: 600;
+      color: #fff;
+
+      &[aria-expanded='true'] {
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      &:hover .bo-nav-icon {
+        background: rgba(255, 255, 255, 0.18);
+      }
+    }
+
+    // Holds the page that is open.
+    &.has-active {
+      color: #fff;
+      font-weight: 600;
+
+      &.bo-nav-top .bo-nav-icon {
+        background: var(--club-champagne);
+        color: var(--club-text);
+      }
+    }
+
+    &[aria-expanded='true'] .bo-nav-chevron {
+      transform: rotate(90deg);
+    }
+  }
+
+  .bo-nav-chevron {
+    flex-shrink: 0;
+    opacity: 0.7;
+    transition: transform 0.15s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  // Labels wrap inside the row instead of pushing it wider at the deepest levels.
+  .bo-nav-list li,
+  .bo-nav-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  // The searched text inside a menu name.
+  .bo-hit {
+    padding: 0 0.0625rem;
+    border-radius: 0.2rem;
+    background: var(--club-champagne);
+    color: var(--club-text);
+    font-weight: 600;
+  }
+
+  .bo-nav-home:focus-visible,
+  .bo-nav-link:focus-visible,
+  .bo-nav-folder:focus-visible,
+  .bo-nav-collapse:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+
+  // A menu the user has, whose page is not built in the web app yet. The pill drops under the label when the row is narrow.
+  .bo-nav-soon {
+    @extend %bo-nav-row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0.25rem;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: default;
+
+    .bo-nav-label {
+      flex: 0 1 auto;
+    }
+  }
+
+  .bo-soon-pill {
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: transparent;
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .bo-nav-empty {
+    margin: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: $nav-muted;
+  }
+
+  .bo-nav-error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0 0.75rem 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 0.875rem;
+  }
+
+  .bo-main {
+    margin-left: $sidebar-width;
+    transition: margin-left 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 992px) {
+    &.nav-hidden .bo-sidebar {
+      visibility: hidden; // out of the Tab order too
+      transform: translateX(-100%);
+    }
+
+    &.nav-hidden .bo-main {
+      margin-left: 0;
+    }
+  }
+
+  .bo-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: var(--bo-topbar-height);
+    padding: 0 var(--bo-page-padding);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(1.4) blur(8px);
+    border-bottom: 1px solid var(--club-border);
+    box-shadow: 0 1px 3px rgba(30, 43, 37, 0.05);
+  }
+
+  .bo-menu-button {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-color: var(--club-border);
+    background: var(--club-surface);
+    color: var(--club-primary-dark);
+
+    &:hover {
+      border-color: var(--club-sage);
+      background: var(--club-mint-50);
+      color: var(--club-primary-dark);
+    }
+  }
+
+  // The breadcrumb: chevrons between the steps, the open page in full colour.
+  .bo-trail {
+    li {
+      display: flex;
+      align-items: center;
+
+      + li::before {
+        content: '';
+        display: inline-block; // the current crumb is a block, not a flex row
+        flex-shrink: 0;
+        width: 0.4rem;
+        height: 0.4rem;
+        margin: 0 0.625rem 0 0.375rem;
+        border: solid var(--club-muted);
+        border-width: 1.5px 1.5px 0 0;
+        opacity: 0.6;
+        transform: rotate(45deg);
+      }
+
+      &[aria-current] {
+        display: block;
+        color: var(--club-text);
+        font-weight: 600;
+      }
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.5rem;
+      margin-left: -0.5rem;
+      border-radius: 0.5rem;
+
+      &:hover {
+        background: var(--club-mint-50);
+        text-decoration: none;
+      }
+    }
+  }
+
+  // Narrow bars keep only the page's own name (as the shared .bo-trail rules, which the rules above would otherwise beat).
+  @media (max-width: 767.98px) {
+    .bo-trail li:not([aria-current]) {
+      display: none;
+    }
+
+    .bo-trail li:only-child {
+      display: flex;
+    }
+
+    .bo-trail li + li[aria-current]::before {
+      content: none;
+    }
+  }
+
+  .bo-user {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .bo-user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 14rem;
+    padding: 0.1875rem 0.75rem 0.1875rem 0.1875rem;
+    border: 1px solid var(--club-border);
+    border-radius: 999px;
+    background: var(--club-surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .bo-avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 50%;
+    background: var(--club-champagne);
+    color: var(--club-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .bo-user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bo-signout {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  // Small screens: the avatar and an icon-only Sign out keep the breadcrumb readable.
+  @media (max-width: 575.98px) {
+    .bo-user-chip {
+      padding-right: 0.1875rem;
+    }
+
+    .bo-user-name,
+    .bo-signout span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .bo-signout {
+      width: 2.25rem;
+      height: 2.25rem;
+      justify-content: center;
+      padding: 0;
+    }
+  }
+
+  .bo-content {
+    padding: var(--bo-page-padding);
+  }
+
+  .bo-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: var(--club-overlay);
+  }
+
+  @media (max-width: 991.98px) {
+    .bo-sidebar {
+      visibility: hidden; // out of the Tab order while closed
+      transform: translateX(-100%);
+    }
+
+    &.menu-open .bo-sidebar {
+      visibility: visible;
+      transform: none;
+    }
+
+    .bo-main {
+      margin-left: 0;
+    }
+
+    .bo-brand-close {
+      display: inline-grid;
+    }
+
+    .bo-search-key {
+      display: none;
+    }
+  }
+}

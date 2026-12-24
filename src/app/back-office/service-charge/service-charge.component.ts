@@ -9,6 +9,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { GlobalSetupApiService } from '../shared/global-setup-api.service';
 import { ServiceChargeSetup } from '../shared/global-setup.models';
 import { nameTaken, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** ServiceCharge.ServiceName nvarchar(50); the percents are decimal(18,2). */
@@ -26,7 +27,7 @@ type Field = 'Name' | 'ChargePercent' | 'VatPercent';
  */
 @Component({
   selector: 'app-service-charge',
-  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './service-charge.component.html',
 })
 export class ServiceChargeComponent implements OnInit {

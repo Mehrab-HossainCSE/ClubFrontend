@@ -10,6 +10,7 @@ import { CategorySetupApiService } from '../shared/category-setup-api.service';
 import { Category, CategoryMainOption } from '../shared/category-setup.models';
 import { IMAGE_ACCEPT, THUMB_HEIGHT, THUMB_WIDTH, makeThumbnail } from '../shared/setup-image';
 import { nameTaken, optionalPercent, percentMessage, percentValue, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Category.Category_Name is nvarchar(100). */
@@ -33,7 +34,7 @@ type Field = 'MainCategoryCode' | 'Name' | 'Vat' | 'ServiceCharge';
  */
 @Component({
   selector: 'app-category',
-  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './category.component.html',
 })
 export class CategoryComponent implements OnInit, OnDestroy {

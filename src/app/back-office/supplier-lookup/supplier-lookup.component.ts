@@ -10,6 +10,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { BackOfficeResult, SaveSupplierLookupRequest, SupplierLookup } from '../shared/back-office.models';
 import { nameTaken, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** SupplierType.SupplierTypeName and PaymentTypeManagement.Name are both nvarchar(50). */
@@ -67,7 +68,7 @@ const PAGES: Record<SupplierLookupKind, LookupPage> = {
  */
 @Component({
   selector: 'app-supplier-lookup',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './supplier-lookup.component.html',
 })
 export class SupplierLookupComponent implements OnInit {

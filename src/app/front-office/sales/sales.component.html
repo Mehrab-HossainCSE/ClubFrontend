@@ -1,4 +1,4 @@
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+<div class="sales-head">
   <div>
     <h1 class="h3 mb-0">Sales</h1>
     @if (subtitle()) {
@@ -6,7 +6,49 @@
     }
   </div>
 
-  <nav aria-label="Order steps">
+  <!-- Order step: the member bar sits in the header row, so the menu and the order get the height. -->
+  @if (store.state().step === 'menu' && areaSelection()) {
+    @let s = store.state();
+    <section class="club-card order-header" aria-label="Order details">
+      <div class="order-member">
+        <app-fo-thumb size="md" [url]="store.memberPhoto()" [name]="s.member?.CusName ?? '?'" />
+        <div class="min-w-0">
+          <div class="member-name">{{ s.member?.CusName }}</div>
+          <div class="member-ids">{{ s.member?.CardNo }} / {{ s.member?.MembershipNo }} · {{ s.member?.CusCategory }}</div>
+        </div>
+      </div>
+      <dl class="order-figures">
+        <div>
+          <dt>Table</dt>
+          <dd>{{ s.areaName }} · {{ s.tableName }} · {{ s.chairNames.length }} {{ s.chairNames.length === 1 ? 'chair' : 'chairs' }}</dd>
+        </div>
+        <div>
+          <dt>Balance</dt>
+          <dd>{{ s.member?.Balance ?? 0 | number: '1.0-0' }}</dd>
+        </div>
+        <div>
+          <dt>Today / daily limit</dt>
+          <dd>
+            {{ s.member?.TodaysSale ?? 0 | number: '1.2-2' }} /
+            {{ (s.member?.CreditLimit ?? 0) > 0 ? (s.member?.CreditLimit | number: '1.0-0') : 'No limit' }}
+          </dd>
+        </div>
+        <div>
+          <dt>Waiter</dt>
+          <dd>{{ areaSelection()?.WaiterName }}</dd>
+        </div>
+        <div>
+          <dt>Counter</dt>
+          <dd>{{ counterId() || '—' }}</dd>
+        </div>
+      </dl>
+      @if (store.happyHour()) {
+        <span class="happy-badge">Happy hour</span>
+      }
+    </section>
+  }
+
+  <nav class="sales-steps-nav" aria-label="Order steps">
     <ol class="sales-steps">
       @for (step of steps; track step.key; let i = $index) {
         <li

@@ -6,6 +6,8 @@ import { apiErrorMessage } from '../../core/services/api-error';
 import { MergeableInvoice, OtherReportApiService } from '../shared/other-report-api.service';
 import { PagedReportComponent } from '../shared/paged-report/paged-report.component';
 import { displayPeriod, isoDate } from '../shared/report-format';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 /** The API takes at most this many invoices in one print. */
 const MAX_INVOICES = 1000;
@@ -25,7 +27,7 @@ function requiredText(control: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-merged-invoice-print',
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, PagedReportComponent],
+  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, PagedReportComponent, GridDirective, GridPagerComponent],
   templateUrl: './merged-invoice-print.component.html',
 })
 export class MergedInvoicePrintComponent {

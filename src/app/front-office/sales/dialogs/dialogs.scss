@@ -1,4 +1,7 @@
 // Shared by the sales dialogs.
+@use '../touch';
+
+@include touch.controls;
 
 .option-group {
   margin-bottom: 1.5rem;
@@ -17,11 +20,18 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid var(--club-border);
-  border-radius: var(--bs-border-radius);
+  border-radius: var(--bs-border-radius-lg);
   background: var(--club-surface);
   transition: background-color 0.2s, border-color 0.2s;
+
+  // The whole row is the tap target (its label wraps the tick box).
+  > .form-check {
+    @include touch.tile;
+    cursor: pointer;
+  }
 
   &.chosen {
     border-color: var(--club-sage);
@@ -36,7 +46,8 @@
 }
 
 .qty-value {
-  min-width: 2rem;
+  min-width: 2.5rem;
+  font-size: 1.125rem;
   text-align: center;
   font-weight: 600;
 }
@@ -44,7 +55,7 @@
 .letter-filter {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
@@ -54,8 +65,8 @@
   gap: 0.5rem;
 
   .btn {
-    padding: 0.75rem 0;
-    font-size: 1.25rem;
+    --bs-btn-padding-y: 1rem;
+    --bs-btn-font-size: 1.5rem;
     font-weight: 600;
   }
 }

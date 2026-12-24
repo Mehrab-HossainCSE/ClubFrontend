@@ -8,6 +8,7 @@
     class="club-card bo-grid-card"
     aria-labelledby="oa-list-heading"
     [appGrid]="filtered()"
+    [resetPageOn]="[search()]"
     #grid="appGrid"
   >
     <div class="bo-grid-bar">
@@ -71,7 +72,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (r of grid.rows(); track r.Id) {
+            @for (r of grid.pageRows(); track r.Id) {
               <tr [class.table-active]="editing()?.Id === r.Id">
                 <td class="text-muted-club" data-label="Code">{{ r.Id }}</td>
                 <td class="fw-semibold" [attr.data-label]="page.noun">{{ r.Name }}</td>
@@ -97,6 +98,7 @@
           </tbody>
         </table>
       </div>
+      <app-grid-pager [label]="page.listHeading" />
     }
   </section>
 </div>

@@ -1,0 +1,34 @@
+// Five colour tones from the theme, for category and item cards (data-tone="0".."4", set from the name).
+// --fo-tone-bg / --fo-tone-fg colour the initials chip (fo-thumb); --fo-tone-wash tints the card's picture area.
+// Every pair keeps text contrast of at least 4.5:1.
+@mixin styles {
+  [data-tone='0'] {
+    --fo-tone-bg: color-mix(in srgb, var(--club-sage) 25%, var(--club-surface));
+    --fo-tone-fg: var(--club-primary-dark);
+    --fo-tone-wash: var(--club-mint-50);
+  }
+
+  [data-tone='1'] {
+    --fo-tone-bg: var(--club-champagne);
+    --fo-tone-fg: var(--club-text);
+    --fo-tone-wash: var(--club-champagne-50);
+  }
+
+  [data-tone='2'] {
+    --fo-tone-bg: color-mix(in srgb, var(--club-primary) 18%, var(--club-surface));
+    --fo-tone-fg: var(--club-primary-dark);
+    --fo-tone-wash: color-mix(in srgb, var(--club-primary) 12%, var(--club-surface));
+  }
+
+  [data-tone='3'] {
+    --fo-tone-bg: color-mix(in srgb, var(--club-sage-dark) 22%, var(--club-surface));
+    --fo-tone-fg: var(--club-text);
+    --fo-tone-wash: color-mix(in srgb, var(--club-sage-dark) 14%, var(--club-surface));
+  }
+
+  [data-tone='4'] {
+    --fo-tone-bg: var(--club-champagne-50);
+    --fo-tone-fg: var(--club-sage-dark);
+    --fo-tone-wash: color-mix(in srgb, var(--club-champagne) 35%, var(--club-surface));
+  }
+}

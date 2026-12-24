@@ -1,5 +1,7 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { apiErrorMessage } from '../shared/api-error';
+import { CounterSettingsService } from '../shared/counter-settings.service';
 import { FrontOfficeSessionService } from '../shared/front-office-session.service';
 import { SalesAreaComponent } from './area/sales-area.component';
 import { SalesDoneComponent } from './done/sales-done.component';
@@ -7,6 +9,7 @@ import { SalesMemberComponent } from './member/sales-member.component';
 import { SalesMenuComponent } from './menu/sales-menu.component';
 import { SalesTablesComponent } from './tables/sales-tables.component';
 import { SalesStore } from './sales.store';
+import { FoThumbComponent } from './thumb/fo-thumb.component';
 
 /**
  * Front Office sales (legacy frmAreaSelection → frmTableSelection → frmMemberSelection → SalesNewMenuUI).
@@ -14,7 +17,7 @@ import { SalesStore } from './sales.store';
  */
 @Component({
   selector: 'app-sales',
-  imports: [SalesAreaComponent, SalesTablesComponent, SalesMemberComponent, SalesMenuComponent, SalesDoneComponent],
+  imports: [DecimalPipe, FoThumbComponent, SalesAreaComponent, SalesTablesComponent, SalesMemberComponent, SalesMenuComponent, SalesDoneComponent],
   providers: [SalesStore],
   templateUrl: './sales.component.html',
   styleUrl: './sales.component.scss',
@@ -24,6 +27,7 @@ export class SalesComponent implements OnInit {
   private readonly session = inject(FrontOfficeSessionService);
 
   readonly areaSelection = this.session.areaSelection;
+  readonly counterId = inject(CounterSettingsService).counterId;
   readonly isLoading = signal(false);
   readonly errorMessage = signal('');
 
@@ -49,7 +53,8 @@ export class SalesComponent implements OnInit {
       case 'member':
         return `${s.areaName} · ${s.tableName}. Choose the chairs and the member.`;
       case 'menu':
-        return `${s.areaName} · ${s.tableName} · ${s.member?.CusName ?? ''}`;
+        // The order step's own member bar shows the area, table and member: no second line here.
+        return '';
       default:
         return 'The order was sent to the kitchen.';
     }

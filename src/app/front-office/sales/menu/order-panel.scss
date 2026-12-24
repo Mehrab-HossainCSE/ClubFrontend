@@ -1,0 +1,349 @@
+// Order panel of the order step (styles split from sales-menu.component.scss to keep each
+// component stylesheet inside the build's size budget).
+@use '../touch';
+@use '../accent';
+
+// ---------- Order panel: a receipt-style cart ----------
+
+.order-grid-wrap {
+  max-height: 22rem;
+  overflow-y: auto;
+  @include touch.scroll-area;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--club-surface);
+}
+
+.order-grid {
+  --bs-table-bg: transparent;
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--club-border);
+    background: var(--club-mint-50);
+    color: var(--club-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  // Rows about 3rem high: easy to pick with a finger. Items are divided by a rule; their options and
+  // addons sit under them with no rule between, so one item and its extras read as one group.
+  tbody td {
+    height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 0;
+    border-top: 1px solid var(--club-border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody tr:first-child td,
+  tbody tr.row-option td,
+  tbody tr.row-addon td {
+    border-top: 0;
+  }
+
+  tbody tr {
+    @include touch.tile;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  @media (hover: hover) {
+    tbody tr:not(.row-empty):hover > td {
+      background: var(--club-bg);
+    }
+  }
+
+  tr.selected > td {
+    background: var(--club-mint-50);
+  }
+
+  tr.selected > td:first-child {
+    box-shadow: inset 0.25rem 0 0 var(--club-sage);
+  }
+
+  tr.row-empty {
+    cursor: default;
+  }
+}
+
+.line-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.row-select {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  .row-item & {
+    font-weight: 600;
+  }
+}
+
+.line-rate {
+  color: var(--club-muted);
+  font-size: 0.75rem;
+}
+
+// Options and addons: indented under their item, with a small marker.
+.row-option td:first-child,
+.row-addon td:first-child {
+  padding-left: 1.5rem;
+}
+
+.row-option td,
+.row-addon td {
+  height: 2.5rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  color: var(--club-muted);
+  font-size: 0.875rem;
+}
+
+.line-marker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--club-mint-50);
+  color: var(--club-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.qty-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--bs-border-radius-pill);
+  background: var(--club-mint-50);
+  color: var(--club-primary);
+  font-weight: 700;
+
+  .row-option &,
+  .row-addon & {
+    background: transparent;
+    color: var(--club-muted);
+    font-weight: 600;
+  }
+
+  .selected & {
+    background: var(--club-champagne);
+    color: var(--club-text);
+  }
+}
+
+.line-amount {
+  font-weight: 600;
+
+  .row-option &,
+  .row-addon & {
+    font-weight: 400;
+  }
+}
+
+.instruction-badge {
+  background: var(--club-mint-50);
+  color: var(--club-primary);
+}
+
+.happy-pill {
+  background: var(--club-champagne);
+  color: var(--club-text);
+}
+
+.priority-pill {
+  background: var(--club-champagne-50);
+  color: var(--club-text);
+}
+
+.empty-cart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 2rem 1rem;
+  color: var(--club-muted);
+  text-align: center;
+
+  svg {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.5rem;
+    color: var(--club-sage);
+    animation: fo-pop 0.3s ease-out both;
+  }
+}
+
+// Line actions: one soft strip under the list, the buttons on the card's own white.
+.line-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--club-mint-50);
+
+  .btn {
+    --bs-btn-bg: color-mix(in srgb, var(--club-surface) 70%, transparent);
+    font-weight: 500;
+  }
+}
+
+.remove-btn,
+.submit-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  svg {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+// The bill: a receipt card (totals, then the buttons) at the foot of the order panel.
+.bill {
+  flex: none;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+// Two columns: sub total | service charge, VAT | SD, then net amount and member total across.
+.totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--club-surface);
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  > div:nth-child(n + 5) {
+    grid-column: 1 / -1;
+  }
+
+  dt {
+    font-weight: 400;
+    color: var(--club-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Net amount: a dashed tear line above, the figure large.
+  .total-net {
+    align-items: baseline;
+    margin-top: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 2px dashed var(--club-border);
+
+    dt {
+      color: var(--club-text);
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    dd {
+      color: var(--club-primary);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+  }
+
+  .total-member {
+    font-size: 0.875rem;
+  }
+}
+
+.order-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+// Submit carries the net amount, so the total is on the button that sends it.
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  // Glass: a top sheen and a bright rim over the champagne, with the same soft shadow.
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--club-champagne) 90%, transparent), color-mix(in srgb, var(--club-champagne-50) 90%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--club-shadow-sm);
+  transition: filter 0.15s, transform 0.15s, box-shadow 0.15s;
+
+  @include touch.hover {
+    filter: brightness(1.08);
+  }
+
+  // Keep Bootstrap's keyboard focus ring (the shadow above would hide it).
+  &:focus-visible {
+    box-shadow: var(--bs-btn-focus-box-shadow);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.submit-amount {
+  padding: 0 0.5rem;
+  border-radius: var(--bs-border-radius-pill);
+  background: var(--club-surface);
+  box-shadow: inset 0 0 0 1px #{accent.$champagne-deep};
+  font-variant-numeric: tabular-nums;
+}
+
+// Wide screens: the order lines take the height left in the order panel.
+@media (min-width: 992px) {
+  .order-grid-wrap {
+    flex: 1 1 auto;
+    min-height: 6rem;
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-grid tbody tr,
+  .empty-cart svg,
+  .submit-btn {
+    animation: none;
+    transition: none;
+  }
+}

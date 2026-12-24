@@ -3,6 +3,8 @@ import { apiErrorMessage } from '../../core/services/api-error';
 import { ConfirmService } from '../../front-office/shared/confirm.service';
 import { UserSetupApiService } from '../shared/user-setup-api.service';
 import { ConferenceLog, ConferenceLogResponse } from '../shared/user-setup.models';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 
@@ -13,6 +15,7 @@ const FORBIDDEN = 'Your account does not have access to this page.';
  */
 @Component({
   selector: 'app-conference-log-clear',
+  imports: [GridDirective, GridPagerComponent],
   templateUrl: './conference-log-clear.component.html',
 })
 export class ConferenceLogClearComponent implements OnInit {

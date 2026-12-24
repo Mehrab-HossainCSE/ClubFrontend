@@ -5,11 +5,13 @@ import { ActivatedRoute } from '@angular/router';
 import { apiErrorMessage } from '../../core/services/api-error';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { NonSaleableInventoryHistory, NonSaleableInventoryOperationData } from '../shared/back-office.models';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 type Operation = 'purchase' | 'damage';
 interface DraftLine { ItemId: number; ItemName: string; CategoryName: string; Quantity: number; CostValue: number; BalanceQty: number; }
 
-@Component({ selector: 'app-non-saleable-inventory-operations', imports: [FormsModule, DecimalPipe, DatePipe], templateUrl: './non-saleable-inventory-operations.component.html' })
+@Component({ selector: 'app-non-saleable-inventory-operations', imports: [FormsModule, DecimalPipe, DatePipe, GridDirective, GridPagerComponent], templateUrl: './non-saleable-inventory-operations.component.html' })
 export class NonSaleableInventoryOperationsComponent implements OnInit {
   private readonly api = inject(BackOfficeApiService);
   private readonly route = inject(ActivatedRoute);

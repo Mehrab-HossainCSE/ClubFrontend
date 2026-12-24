@@ -34,7 +34,7 @@
       @for (line of requisition()?.Lines ?? []; track line.RawMaterialId) {<tr><td class="fw-semibold">{{ line.RawMaterialName }}</td><td>{{ line.UnitName }}</td><td class="text-end">{{ line.AppCost | number:'1.2-4' }}</td><td class="text-end">{{ line.OrderQty | number:'1.0-4' }}</td><td class="text-end">{{ line.AppCost * line.OrderQty | number:'1.2-4' }}</td><td class="text-end"><button class="btn btn-sm btn-outline-danger" type="button" (click)="removeLine(line.RawMaterialId)" [disabled]="busy()">Remove</button></td></tr>}
       @empty {<tr><td colspan="6" class="text-center text-body-secondary py-4">Add raw materials to prepare the requisition.</td></tr>}
     </tbody><tfoot><tr class="fw-semibold"><td colspan="3">Total</td><td class="text-end">{{ totalQty() | number:'1.0-4' }}</td><td class="text-end">{{ totalValue() | number:'1.2-4' }}</td><td></td></tr></tfoot></table></div>
-    <div class="d-flex justify-content-end"><button class="btn btn-primary" type="button" (click)="postRequisition()" [disabled]="busy() || !requisition()?.Lines?.length">Post requisition</button></div>
+    <div class="d-flex justify-content-end mt-3"><button class="btn btn-primary" type="button" (click)="postRequisition()" [disabled]="busy() || !requisition()?.Lines?.length">Post requisition</button></div>
   </section>
 } @else if (operation === 'approval') {
   <section class="club-card p-4 mb-4">
@@ -49,7 +49,7 @@
       @for (line of approvalLines(); track line.RawMaterialId; let i = $index) {<tr><td class="fw-semibold">{{ line.RawMaterialName }}</td><td>{{ line.UnitName }}</td><td class="text-end">{{ line.OrderQty | number:'1.0-4' }}</td><td><input class="form-control text-end" type="number" min="0" [max]="line.OrderQty" step="0.0001" [value]="line.OrderApprovedQty" (input)="updateApproval(i, 'OrderApprovedQty', $any($event.target).value)" /></td><td><input class="form-control text-end" type="number" min="0" step="0.0001" [value]="line.AppCost" (input)="updateApproval(i, 'AppCost', $any($event.target).value)" /></td><td class="text-end">{{ line.OrderApprovedQty * line.AppCost | number:'1.2-4' }}</td></tr>}
       @empty {<tr><td colspan="6" class="text-center text-body-secondary py-4">Select a pending requisition to review its lines.</td></tr>}
     </tbody></table></div>
-    <div class="d-flex justify-content-end"><button class="btn btn-primary" type="button" (click)="approve()" [disabled]="busy() || !approvalLines().length">Approve requisition</button></div>
+    <div class="d-flex justify-content-end mt-3"><button class="btn btn-primary" type="button" (click)="approve()" [disabled]="busy() || !approvalLines().length">Approve requisition</button></div>
   </section>
 } @else if (operation === 'receiving') {
   <section class="club-card p-4 mb-4">
@@ -66,7 +66,7 @@
       @for (line of receiptLines(); track line.RawMaterialId; let i = $index) {<tr><td><span class="fw-semibold">{{ line.RawMaterialName }}</span><small class="d-block text-body-secondary">{{ line.UnitName }}</small></td><td>{{ line.OrderQty | number:'1.0-4' }}</td><td>{{ line.RcvQty | number:'1.0-4' }}</td><td><input class="form-control" type="number" min="0" [max]="line.OrderQty - line.RcvQty" step="0.0001" [value]="line.Qty" (input)="updateReceiptLine(i, 'Qty', $any($event.target).value)" /></td><td><input class="form-control" type="number" min="0" step="0.0001" [value]="line.BonusQty" (input)="updateReceiptLine(i, 'BonusQty', $any($event.target).value)" /></td><td><input class="form-control" type="number" min="0.0001" step="0.0001" [value]="line.Cpu" (input)="updateReceiptLine(i, 'Cpu', $any($event.target).value)" /></td>@if (receiving()?.TracksExpiry) {<td><input class="form-control" type="date" [value]="line.ExpireDate" (input)="updateReceiptLine(i, 'ExpireDate', $any($event.target).value)" /></td>}</tr>}
       @empty {<tr><td colspan="7" class="text-center text-body-secondary py-4">Select an open purchase order to load its remaining quantities.</td></tr>}
     </tbody></table></div>
-    <div class="d-flex justify-content-end"><button class="btn btn-primary" type="button" (click)="postReceiving()" [disabled]="busy() || !receiptLines().length">Post receiving challan</button></div>
+    <div class="d-flex justify-content-end mt-3"><button class="btn btn-primary" type="button" (click)="postReceiving()" [disabled]="busy() || !receiptLines().length">Post receiving challan</button></div>
   </section>
 } @else if (operation === 'return' || operation === 'damage') {
   <section class="club-card p-4 mb-4">
@@ -85,7 +85,7 @@
       @for (line of stockLines(); track line.RawMaterialId + '-' + line.ExpireDate; let i = $index) {<tr><td>{{ line.RawMaterialName }} <small class="text-body-secondary">{{ line.UnitName }}</small></td><td>{{ line.ExpireDate | date:'mediumDate' }}</td><td class="text-end">{{ line.BalanceQty | number:'1.0-4' }}</td><td class="text-end">{{ line.Qty | number:'1.0-4' }}</td><td class="text-end"><button class="btn btn-sm btn-outline-danger" type="button" (click)="removeStockLine(i)">Remove</button></td></tr>}
       @empty {<tr><td colspan="5" class="text-center text-body-secondary py-4">Add available stock lots to this challan.</td></tr>}
     </tbody></table></div>
-    <div class="d-flex justify-content-end"><button class="btn btn-primary" type="button" (click)="postStockOperation()" [disabled]="busy() || !stockLines().length">Post {{ operation === 'return' ? 'return' : 'damage and lost' }} challan</button></div>
+    <div class="d-flex justify-content-end mt-3"><button class="btn btn-primary" type="button" (click)="postStockOperation()" [disabled]="busy() || !stockLines().length">Post {{ operation === 'return' ? 'return' : 'damage and lost' }} challan</button></div>
   </section>
 } @else if (operation === 'challan-return') {
   <section class="club-card p-4">

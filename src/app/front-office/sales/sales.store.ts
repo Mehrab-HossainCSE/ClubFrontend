@@ -18,6 +18,8 @@ export class SalesStore {
   readonly menu = signal<MenuResponse | null>(null);
   /** A message for the next step to show, such as why the flow came back to it. Not saved. */
   readonly notice = signal('');
+  /** The order's member photo (an object URL), shown in the page header and the review. Not saved. */
+  readonly memberPhoto = signal<string | null>(null);
   /** Server clock minus this device's clock, so happy hour follows the server's time. */
   private readonly clockOffset = signal(0);
   /** Ticks every 30 s so prices follow the happy-hour window while the screen is open. */

@@ -9,6 +9,35 @@
   </svg>
 </ng-template>
 
+<!--
+  Small size: a teak dining chair seen from above, slatted back rail at the top, tufted cushion,
+  and its place setting (plate and glass) on the table in front of it. Turned to face the table.
+  A booked chair shows a seated guest and food on the plate.
+-->
+<ng-template #chairTop>
+  <svg class="tv-chair-top" viewBox="0 0 24 24" aria-hidden="true">
+    <circle class="tv-plate" cx="12" cy="35" r="3.6" />
+    <circle class="tv-plate-rim" cx="12" cy="35" r="2.4" />
+    <circle class="tv-food" cx="12" cy="35" r="1.6" />
+    <circle class="tv-glass" cx="18.5" cy="32" r="1.3" />
+    <rect class="tv-top-frame" x="3.5" y="4" width="17" height="18" rx="2" />
+    <rect class="tv-top-rail" x="3" y="1.5" width="18" height="3.5" rx="1.5" />
+    <path class="tv-top-slat" d="M8 2.3v1.9M12 2.3v1.9M16 2.3v1.9" />
+    <rect class="tv-top-seat" x="5" y="6" width="14" height="14.5" rx="3" />
+    <g class="tv-top-tuft">
+      <circle cx="9" cy="10.5" r="0.8" />
+      <circle cx="15" cy="10.5" r="0.8" />
+      <circle cx="9" cy="16.5" r="0.8" />
+      <circle cx="15" cy="16.5" r="0.8" />
+    </g>
+    <rect class="tv-top-shine" x="7" y="7.3" width="10" height="1.6" rx="0.8" />
+    <g class="tv-top-person">
+      <ellipse class="tv-shirt" cx="12" cy="10.5" rx="7.2" ry="3.6" />
+      <circle class="tv-hair" cx="12" cy="12.8" r="3.3" />
+    </g>
+  </svg>
+</ng-template>
+
 <span
   class="tv"
   [class.tv-lg]="size() === 'lg'"
@@ -57,9 +86,10 @@
         [style.--dx]="seat.dx"
         [style.--dy]="seat.dy"
         [style.--i]="i"
+        [style.--rot]="seat.rot"
         aria-hidden="true"
       >
-        <ng-container [ngTemplateOutlet]="chairIcon" />
+        <ng-container [ngTemplateOutlet]="size() === 'lg' ? chairIcon : chairTop" />
       </span>
     }
   }

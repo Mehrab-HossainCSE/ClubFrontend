@@ -1,6 +1,15 @@
+@use '../touch';
+
+@include touch.controls;
+@include touch.back-button;
+
+// Free-table green: the theme's success colour is a muted sage teal that reads grey as a tint,
+// and the user asked for a clear green (2026-12-24). Yellow and red are the theme's.
+$status-green: #2f9e55;
+
 .table-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   align-content: start;
   gap: 1rem;
   // Inner scroll: about three rows of tiles show, the rest scroll inside the card.
@@ -10,9 +19,11 @@
   padding: 0.5rem;
   overflow-y: auto;
   scrollbar-gutter: stable;
+  @include touch.scroll-area;
 }
 
 .table-tile {
+  @include touch.tile;
   // The table drawing scales to this width (container units in table-visual).
   container-type: inline-size;
   display: flex;
@@ -20,40 +31,45 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 1rem 0.5rem;
-  border: 2px solid var(--club-border);
+  padding: 1.25rem 0.75rem 1rem;
+  // Status hue (theme colours): green when every chair is free, yellow when some are booked,
+  // red when all are booked. Frosted tint of the hue, as the area tiles.
+  --hue: #{$status-green};
+  border: 2px solid color-mix(in srgb, var(--hue) 70%, transparent);
   border-radius: var(--bs-border-radius-lg);
-  background: var(--club-surface);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--hue) 16%, transparent), color-mix(in srgb, var(--hue) 36%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 6px color-mix(in srgb, var(--hue) 14%, transparent);
   color: var(--club-text);
   animation: fo-rise 0.35s ease-out both;
   animation-delay: calc(min(var(--i, 0), 12) * 35ms);
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 
-  &:hover,
-  &:focus-visible {
+  @include touch.hover {
     transform: translateY(-0.25rem);
-    box-shadow: var(--club-shadow-lg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0.75rem 1.5rem color-mix(in srgb, var(--hue) 30%, transparent);
   }
 
-  &.table-free:hover {
-    border-color: var(--club-sage);
+  // A press shows at once on a touch screen, where there is no hover.
+  &:active {
+    transform: scale(0.97);
   }
 
-  // Legacy: orange when some chairs are booked, red when none is free.
   &.table-partial {
-    border-color: var(--club-champagne);
-    background: var(--club-champagne-50);
+    --hue: var(--bs-warning);
   }
 
   &.table-full {
-    border-color: var(--bs-danger);
-    background: var(--bs-danger-bg-subtle);
+    --hue: var(--bs-danger);
   }
 }
 
+// "2 of 5 free" in a dark shade of the status hue, so it keeps at least 4.5:1 on the tint.
 .table-meta {
+  color: color-mix(in srgb, var(--hue) 40%, var(--club-text));
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .table-legend {
@@ -72,22 +88,22 @@
   }
 }
 
+// Legend dots in the same status hues as the tiles.
 .legend-dot {
+  --hue: #{$status-green};
   width: 1rem;
   height: 1rem;
   border-radius: 50%;
-  border: 2px solid var(--club-border);
-  background: var(--club-surface);
+  border: 2px solid var(--hue);
+  background: color-mix(in srgb, var(--hue) 30%, var(--club-surface));
 }
 
 .legend-partial {
-  border-color: var(--club-champagne);
-  background: var(--club-champagne-50);
+  --hue: var(--bs-warning);
 }
 
 .legend-full {
-  border-color: var(--bs-danger);
-  background: var(--bs-danger-bg-subtle);
+  --hue: var(--bs-danger);
 }
 
 @media (prefers-reduced-motion: reduce) {

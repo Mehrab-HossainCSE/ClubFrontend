@@ -10,6 +10,7 @@ import { SetupOption } from '../shared/back-office.models';
 import { ItemSetupApiService } from '../shared/item-setup-api.service';
 import { NonSalebleItem } from '../shared/item-setup.models';
 import { requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** NonSalebleInventory.ItemName nvarchar(50). */
@@ -35,7 +36,7 @@ function cost(control: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-non-saleble-item',
-  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './non-saleble-item.component.html',
 })
 export class NonSalebleItemComponent implements OnInit {

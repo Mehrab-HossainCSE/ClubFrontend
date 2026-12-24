@@ -17,6 +17,14 @@
     @if (hasError()) {
       <div id="member-pin-error" class="invalid-feedback">{{ serverError() || 'Enter the member PIN.' }}</div>
     }
+    <div class="keypad mt-3" role="group" aria-label="PIN keypad">
+      @for (digit of digits; track digit) {
+        <button type="button" class="btn btn-outline-secondary" (click)="press(digit)">{{ digit }}</button>
+      }
+      <button type="button" class="btn btn-outline-secondary" aria-label="Clear" (click)="clear()">C</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="press('0')">0</button>
+      <button type="button" class="btn btn-outline-secondary" aria-label="Delete last digit" (click)="backspace()">⌫</button>
+    </div>
     <div class="form-check mt-3">
       <input id="invoice-print" type="checkbox" class="form-check-input" formControlName="printInvoice" />
       <label for="invoice-print" class="form-check-label">Invoice Print</label>

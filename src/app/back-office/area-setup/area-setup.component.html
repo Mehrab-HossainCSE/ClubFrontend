@@ -61,7 +61,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (a of grid.rows(); track a.Id) {
+            @for (a of grid.pageRows(); track a.Id) {
               <tr [class.table-active]="editing()?.Id === a.Id">
                 <td class="text-muted-club" data-label="ID">{{ a.Id }}</td>
                 <td class="fw-semibold" data-label="Area name">{{ a.Name }}</td>
@@ -77,6 +77,7 @@
           </tbody>
         </table>
       </div>
+      <app-grid-pager label="Areas" />
     }
   </section>
 </div>

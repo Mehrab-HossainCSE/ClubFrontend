@@ -9,12 +9,16 @@ export interface ChairView {
   state: ChairState;
 }
 
-/** Where one chair sits: its centre and the outward direction it slides on hover, in layout units. */
+/**
+ * Where one chair sits: its centre and the outward direction it slides on hover, in layout units;
+ * rot turns the small top-down chair so its back faces away from the table (degrees).
+ */
 interface Seat {
   x: number;
   y: number;
   dx: number;
   dy: number;
+  rot: number;
 }
 
 /**
@@ -24,7 +28,7 @@ interface Seat {
  */
 const LAYOUT = {
   lg: { w: 5, h: 5.5, tableGap: 1.25, chairGap: 1.25, endPad: 0.75, minSide: 8.5, margin: 1.5 },
-  sm: { w: 1.5, h: 1.5, tableGap: 0.35, chairGap: 0.3, endPad: 0.2, minSide: 3.6, margin: 0.6 },
+  sm: { w: 1.75, h: 1.75, tableGap: 0.2, chairGap: 0.3, endPad: 0.3, minSide: 4, margin: 0.6 },
 } as const;
 
 type Layout = (typeof LAYOUT)['lg' | 'sm'];
@@ -83,10 +87,10 @@ export class TableVisualComponent {
     const outY = tableH / 2 + l.tableGap + l.h / 2;
     const outX = tableW / 2 + l.tableGap + l.w / 2;
     const seats: Seat[] = [
-      ...along(top, tableW, l.w).map((x) => ({ x, y: -outY, dx: 0, dy: -1 })),
-      ...along(right, tableH, l.h).map((y) => ({ x: outX, y, dx: 1, dy: 0 })),
-      ...along(bottom, tableW, l.w).reverse().map((x) => ({ x, y: outY, dx: 0, dy: 1 })),
-      ...along(left, tableH, l.h).reverse().map((y) => ({ x: -outX, y, dx: -1, dy: 0 })),
+      ...along(top, tableW, l.w).map((x) => ({ x, y: -outY, dx: 0, dy: -1, rot: 0 })),
+      ...along(right, tableH, l.h).map((y) => ({ x: outX, y, dx: 1, dy: 0, rot: 90 })),
+      ...along(bottom, tableW, l.w).reverse().map((x) => ({ x, y: outY, dx: 0, dy: 1, rot: 180 })),
+      ...along(left, tableH, l.h).reverse().map((y) => ({ x: -outX, y, dx: -1, dy: 0, rot: 270 })),
     ];
 
     return {

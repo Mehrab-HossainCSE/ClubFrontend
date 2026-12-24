@@ -7,6 +7,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { Bank } from '../shared/back-office.models';
 import { nameTaken, optionalPercent, percentMessage, percentValue, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** BANKLIST column sizes. */
@@ -21,7 +22,7 @@ type Field = 'Name' | 'CommissionCode' | 'BankCommission';
  */
 @Component({
   selector: 'app-bank-management',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './bank-management.component.html',
 })
 export class BankManagementComponent implements OnInit {

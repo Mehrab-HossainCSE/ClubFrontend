@@ -1,3 +1,14 @@
+@use '../touch';
+
+@include touch.controls;
+@include touch.back-button;
+
+// Member matches: rows tall enough to tap.
+.list-group-item {
+  padding: 0.75rem 1rem;
+  touch-action: manipulation;
+}
+
 .chair-stage {
   // The table drawing scales to this width (container units in table-visual).
   container-type: inline-size;

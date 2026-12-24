@@ -9,6 +9,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { Waiter } from '../shared/back-office.models';
 import { requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** WaiterSetup column sizes. */
@@ -29,7 +30,7 @@ type Field = 'LogInName' | 'Name' | 'Address' | 'Phone' | 'Password' | 'ConfirmP
  */
 @Component({
   selector: 'app-waiter-setup',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './waiter-setup.component.html',
 })
 export class WaiterSetupComponent implements OnInit {

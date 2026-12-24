@@ -10,6 +10,7 @@ import { requiredText } from '../shared/setup-validators';
 import { USER_PASSWORD_MAX, userPassword, userPasswordMessage } from '../shared/user-password';
 import { UserSetupApiService } from '../shared/user-setup-api.service';
 import { SetupUser } from '../shared/user-setup.models';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** A new user id is 1-4 letters or digits (legacy also writes it into Userid2 nvarchar(4)). */
@@ -26,7 +27,7 @@ type Field = 'UserId' | 'UserName' | 'Designation' | 'Password' | 'ConfirmPasswo
  */
 @Component({
   selector: 'app-user-setup',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './user-setup.component.html',
 })
 export class UserSetupComponent implements OnInit {

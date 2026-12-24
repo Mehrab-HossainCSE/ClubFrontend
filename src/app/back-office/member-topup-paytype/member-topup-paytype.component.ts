@@ -7,10 +7,11 @@ import { MemberTopup, SetupOption } from '../shared/back-office.models';
 import { FormDrawerComponent } from '../shared/form-drawer/form-drawer.component';
 import { GridDirective } from '../shared/grid/grid.directive';
 import { GridSortComponent } from '../shared/grid/grid-sort.component';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 @Component({
   selector: 'app-member-topup-paytype',
-  imports: [ReactiveFormsModule, DatePipe, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, DatePipe, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './member-topup-paytype.component.html',
 })
 export class MemberTopupPayTypeComponent implements OnInit {

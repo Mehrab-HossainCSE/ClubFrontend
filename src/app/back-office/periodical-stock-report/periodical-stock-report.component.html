@@ -122,35 +122,39 @@
     @if (rowCount() === 0) {
       <p class="report-empty mb-0">No data found for this period.</p>
     } @else {
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col">SL</th>
-            <th scope="col">Raw material</th>
-            <th scope="col">Unit</th>
-            <th scope="col">Opening</th>
-            <th scope="col">Received</th>
-            <th scope="col">{{ labels().issued }}</th>
-            <th scope="col">{{ labels().issueReturned }}</th>
-            @if (labels().showDamage) {
-              <th scope="col">Damage &amp; lost</th>
-            }
-            <th scope="col">{{ labels().returned }}</th>
-            <th scope="col">Count gain</th>
-            <th scope="col">Count loss</th>
-            <th scope="col">Closing</th>
-            <th scope="col">CPU</th>
-            <th scope="col">Closing value</th>
-          </tr>
-        </thead>
-        @for (group of groups(); track group.name) {
-          <tbody>
-            <tr class="group-row">
-              <td [attr.colspan]="columnCount()">{{ group.name }}</td>
+      <div [appGrid]="reportRows()" [resetPageOn]="[data]" [startPageSize]="50" #grid="appGrid">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col">SL</th>
+              <th scope="col">Raw material</th>
+              <th scope="col">Unit</th>
+              <th scope="col">Opening</th>
+              <th scope="col">Received</th>
+              <th scope="col">{{ labels().issued }}</th>
+              <th scope="col">{{ labels().issueReturned }}</th>
+              @if (labels().showDamage) {
+                <th scope="col">Damage &amp; lost</th>
+              }
+              <th scope="col">{{ labels().returned }}</th>
+              <th scope="col">Count gain</th>
+              <th scope="col">Count loss</th>
+              <th scope="col">Closing</th>
+              <th scope="col">CPU</th>
+              <th scope="col">Closing value</th>
             </tr>
-            @for (row of group.rows; track row.RawMeterialId) {
+          </thead>
+          <tbody>
+            @for (entry of grid.pageRows(); track $index) {
+              @let group = entry.group;
+              @let row = entry.row;
+              @if ($first || entry.number === 1) {
+                <tr class="group-row">
+                  <td [attr.colspan]="columnCount()">{{ group.name }}{{ entry.number > 1 ? ' (continued)' : '' }}</td>
+                </tr>
+              }
               <tr>
-                <td class="num">{{ $index + 1 }}</td>
+                <td class="num">{{ entry.number }}</td>
                 <td>{{ row.Name }}</td>
                 <td>{{ row.UnitName }}</td>
                 <td class="num" [class.negative]="row.Opening < 0">{{ row.Opening | number: '1.2-3' }}</td>
@@ -167,20 +171,23 @@
                 <td class="num">{{ row.CPU | number: '1.2-2' }}</td>
                 <td class="num">{{ closingValue(row) | number: '1.2-2' }}</td>
               </tr>
+              @if (entry.isLast) {
+                <tr class="total-row">
+                  <td [attr.colspan]="columnCount() - 1">Total {{ group.name }}</td>
+                  <td class="num">{{ group.value | number: '1.2-2' }}</td>
+                </tr>
+              }
             }
-            <tr class="total-row">
-              <td [attr.colspan]="columnCount() - 1">Total {{ group.name }}</td>
-              <td class="num">{{ group.value | number: '1.2-2' }}</td>
-            </tr>
           </tbody>
-        }
-        <tfoot>
-          <tr class="grand-row">
-            <td [attr.colspan]="columnCount() - 1">Grand total ({{ rowCount() }} items)</td>
-            <td class="num">{{ totalValue() | number: '1.2-2' }}</td>
-          </tr>
-        </tfoot>
-      </table>
+          <tfoot>
+            <tr class="grand-row">
+              <td [attr.colspan]="columnCount() - 1">Grand total ({{ rowCount() }} items)</td>
+              <td class="num">{{ totalValue() | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <app-grid-pager label="Periodical Stock Report" />
+      </div>
     }
   </app-report-sheet>
 }

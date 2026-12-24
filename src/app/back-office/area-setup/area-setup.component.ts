@@ -8,6 +8,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { GlobalSetupApiService } from '../shared/global-setup-api.service';
 import { AreaSetup } from '../shared/global-setup.models';
 import { nameTaken, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Area.Name nvarchar(100), Area.PrinterName nvarchar(500). */
@@ -21,7 +22,7 @@ const PRINTER_MAX = 500;
  */
 @Component({
   selector: 'app-area-setup',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './area-setup.component.html',
 })
 export class AreaSetupComponent implements OnInit {

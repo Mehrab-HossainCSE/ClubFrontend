@@ -185,52 +185,55 @@
           @if (shown().length === 0) {
             <p class="text-muted-club mb-0">No rows to show.</p>
           } @else {
-            <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Sheet rows">
-              <table class="table table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th scope="col">Row</th>
-                    <th scope="col">Shop</th>
-                    <th scope="col">Raw material</th>
-                    <th scope="col" class="text-end">CPU</th>
-                    <th scope="col" class="text-end">BAL_QTY</th>
-                    <th scope="col" class="text-end">Stock qty</th>
-                    @if (inf.TracksExpiry) {
-                      <th scope="col">Expire date</th>
-                    }
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (r of shown(); track r.RowNumber) {
-                    <tr [class.table-danger]="!!r.Problem">
-                      <td class="text-muted-club">{{ r.RowNumber }}</td>
-                      <td class="text-nowrap">{{ r.ShopName || r.ShopId || '—' }}</td>
-                      <td>
-                        <div class="fw-semibold">{{ r.RawMaterialName || r.RawMaterialId || '—' }}</div>
-                        @if (r.Problem) {
-                          <div class="small text-danger">{{ r.Problem }}</div>
-                        }
-                      </td>
-                      <td class="text-end text-nowrap">{{ r.Cpu == null ? '—' : (r.Cpu | number: '1.2-4') }}</td>
-                      <td class="text-end text-nowrap">
-                        {{ r.Qty == null ? '—' : (r.Qty | number: '1.0-4') }}
-                        @if (r.UnitName) {
-                          <span class="text-muted-club">{{ r.UnitName }}</span>
-                        }
-                      </td>
-                      <td class="text-end text-nowrap">
-                        {{ r.StockQty | number: '1.0-4' }}
-                        @if (r.RecipeUnitName) {
-                          <span class="text-muted-club">{{ r.RecipeUnitName }}</span>
-                        }
-                      </td>
+            <div [appGrid]="shown()" [resetPageOn]="[filter()]" #grid="appGrid">
+              <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Sheet rows">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Row</th>
+                      <th scope="col">Shop</th>
+                      <th scope="col">Raw material</th>
+                      <th scope="col" class="text-end">CPU</th>
+                      <th scope="col" class="text-end">BAL_QTY</th>
+                      <th scope="col" class="text-end">Stock qty</th>
                       @if (inf.TracksExpiry) {
-                        <td class="text-nowrap">{{ r.ExpireDate || '—' }}</td>
+                        <th scope="col">Expire date</th>
                       }
                     </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    @for (r of grid.pageRows(); track r.RowNumber) {
+                      <tr [class.table-danger]="!!r.Problem">
+                        <td class="text-muted-club">{{ r.RowNumber }}</td>
+                        <td class="text-nowrap">{{ r.ShopName || r.ShopId || '—' }}</td>
+                        <td>
+                          <div class="fw-semibold">{{ r.RawMaterialName || r.RawMaterialId || '—' }}</div>
+                          @if (r.Problem) {
+                            <div class="small text-danger">{{ r.Problem }}</div>
+                          }
+                        </td>
+                        <td class="text-end text-nowrap">{{ r.Cpu == null ? '—' : (r.Cpu | number: '1.2-4') }}</td>
+                        <td class="text-end text-nowrap">
+                          {{ r.Qty == null ? '—' : (r.Qty | number: '1.0-4') }}
+                          @if (r.UnitName) {
+                            <span class="text-muted-club">{{ r.UnitName }}</span>
+                          }
+                        </td>
+                        <td class="text-end text-nowrap">
+                          {{ r.StockQty | number: '1.0-4' }}
+                          @if (r.RecipeUnitName) {
+                            <span class="text-muted-club">{{ r.RecipeUnitName }}</span>
+                          }
+                        </td>
+                        @if (inf.TracksExpiry) {
+                          <td class="text-nowrap">{{ r.ExpireDate || '—' }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <app-grid-pager label="Sheet rows" />
             </div>
           }
         }

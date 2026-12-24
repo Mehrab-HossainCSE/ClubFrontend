@@ -76,6 +76,8 @@ body {
 // ---------- Back Office pages and grids ----------
 // Use .table-scroll on the .table-responsive wrapper: role="region" tabindex="0" aria-label="…".
 @import "styles/back-office-grid";
+@import "styles/back-office-layout";
+@import "styles/customer-display";
 
 // ---------- Motion (Front Office) ----------
 // Shared entrance animations. Components turn them off under prefers-reduced-motion.

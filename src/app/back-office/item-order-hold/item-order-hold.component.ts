@@ -5,6 +5,7 @@ import { GridDirective } from '../shared/grid/grid.directive';
 import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { KitchenApiService } from '../shared/kitchen-api.service';
 import { ItemHold } from '../shared/kitchen.models';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** The API takes at most this many changes in one save. */
@@ -18,7 +19,7 @@ type Filter = 'all' | 'active' | 'hold';
  */
 @Component({
   selector: 'app-item-order-hold',
-  imports: [GridDirective, GridSortComponent],
+  imports: [GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './item-order-hold.component.html',
 })
 export class ItemOrderHoldComponent implements OnInit {

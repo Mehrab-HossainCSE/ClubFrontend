@@ -1,3 +1,7 @@
+@use '../touch';
+
+@include touch.controls;
+
 .done-card {
   max-width: 36rem;
   margin: 0 auto;
@@ -12,8 +16,9 @@
   height: 3.5rem;
   margin-bottom: 1rem;
   border-radius: 50%;
-  background: var(--club-primary);
-  color: var(--club-surface);
+  border: 2px solid var(--club-sage);
+  background: color-mix(in srgb, var(--club-sage) 22%, var(--club-surface));
+  color: var(--club-primary-dark);
   font-size: 1.75rem;
   animation: fo-pop 0.4s 0.1s ease-out both;
 }

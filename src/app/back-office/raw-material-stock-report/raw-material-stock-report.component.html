@@ -97,76 +97,87 @@
     @if (groups().length === 0) {
       <p class="report-empty mb-0">No stock matches these filters.</p>
     } @else if (reportType() === 'Summary') {
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col">SL</th>
-            <th scope="col">Raw material</th>
-            <th scope="col">Unit</th>
-            <th scope="col">Balance qty</th>
-            <th scope="col">CPU</th>
-            <th scope="col">Balance value</th>
-          </tr>
-        </thead>
-        @for (group of groups(); track group.key) {
-          <tbody>
-            <tr class="group-row">
-              <td colspan="6">{{ group.name }}</td>
+      <div [appGrid]="reportRows()" [resetPageOn]="[data]" [startPageSize]="50" #summaryGrid="appGrid">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col">SL</th>
+              <th scope="col">Raw material</th>
+              <th scope="col">Unit</th>
+              <th scope="col">Balance qty</th>
+              <th scope="col">CPU</th>
+              <th scope="col">Balance value</th>
             </tr>
-            @for (row of group.rows; track $index) {
+          </thead>
+          <tbody>
+            @for (entry of summaryGrid.pageRows(); track $index) {
+              @let group = entry.group;
+              @let row = entry.row;
+              @if ($first || entry.number === 1) {
+                <tr class="group-row">
+                  <td colspan="6">{{ group.name }}{{ entry.number > 1 ? ' (continued)' : '' }}</td>
+                </tr>
+              }
               <tr>
-                <td class="num">{{ $index + 1 }}</td>
+                <td class="num">{{ entry.number }}</td>
                 <td>{{ row.Name }}</td>
                 <td>{{ row.UnitName }}</td>
                 <td class="num" [class.negative]="row.BalQty < 0">{{ row.BalQty | number: '1.2-3' }}</td>
                 <td class="num">{{ row.CPU | number: '1.2-2' }}</td>
                 <td class="num" [class.negative]="row.BalanceValue < 0">{{ row.BalanceValue | number: '1.2-2' }}</td>
               </tr>
+              @if (entry.isLast) {
+                <tr class="total-row">
+                  <td colspan="5">Total {{ group.name }} ({{ group.rows.length }} items)</td>
+                  <td class="num">{{ group.totalValue | number: '1.2-2' }}</td>
+                </tr>
+              }
             }
-            <tr class="total-row">
-              <td colspan="5">Total {{ group.name }} ({{ group.rows.length }} items)</td>
-              <td class="num">{{ group.totalValue | number: '1.2-2' }}</td>
-            </tr>
           </tbody>
-        }
-        @if (groups().length > 1) {
-          <tfoot>
-            <tr class="grand-row">
-              <td colspan="5">Grand total</td>
-              <td class="num">{{ grandTotalValue() | number: '1.2-2' }}</td>
-            </tr>
-          </tfoot>
-        }
-      </table>
+          @if (groups().length > 1) {
+            <tfoot>
+              <tr class="grand-row">
+                <td colspan="5">Grand total</td>
+                <td class="num">{{ grandTotalValue() | number: '1.2-2' }}</td>
+              </tr>
+            </tfoot>
+          }
+        </table>
+        <app-grid-pager label="Raw Material Stock Report" />
+      </div>
     } @else {
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th scope="col">SL</th>
-            <th scope="col">Raw material</th>
-            <th scope="col">Unit</th>
-            <th scope="col">Expiry</th>
-            <th scope="col">Received</th>
-            <th scope="col">Bonus</th>
-            <th scope="col">Issued / sold</th>
-            <th scope="col">Issue / sale return</th>
-            <th scope="col">Supplier return</th>
-            <th scope="col">Damage &amp; lost</th>
-            <th scope="col">Write-off</th>
-            <th scope="col">Write-on</th>
-            <th scope="col">Balance qty</th>
-            <th scope="col">CPU</th>
-            <th scope="col">Balance value</th>
-          </tr>
-        </thead>
-        @for (group of groups(); track group.key) {
-          <tbody>
-            <tr class="group-row">
-              <td colspan="15">{{ group.name }}</td>
+      <div [appGrid]="reportRows()" [resetPageOn]="[data]" [startPageSize]="50" #detailGrid="appGrid">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col">SL</th>
+              <th scope="col">Raw material</th>
+              <th scope="col">Unit</th>
+              <th scope="col">Expiry</th>
+              <th scope="col">Received</th>
+              <th scope="col">Bonus</th>
+              <th scope="col">Issued / sold</th>
+              <th scope="col">Issue / sale return</th>
+              <th scope="col">Supplier return</th>
+              <th scope="col">Damage &amp; lost</th>
+              <th scope="col">Write-off</th>
+              <th scope="col">Write-on</th>
+              <th scope="col">Balance qty</th>
+              <th scope="col">CPU</th>
+              <th scope="col">Balance value</th>
             </tr>
-            @for (row of group.rows; track $index) {
+          </thead>
+          <tbody>
+            @for (entry of detailGrid.pageRows(); track $index) {
+              @let group = entry.group;
+              @let row = entry.row;
+              @if ($first || entry.number === 1) {
+                <tr class="group-row">
+                  <td colspan="15">{{ group.name }}{{ entry.number > 1 ? ' (continued)' : '' }}</td>
+                </tr>
+              }
               <tr>
-                <td class="num">{{ $index + 1 }}</td>
+                <td class="num">{{ entry.number }}</td>
                 <td>{{ row.Name }}</td>
                 <td>{{ row.UnitName }}</td>
                 <td class="text-nowrap">{{ expiry(row.ExpireDate) }}</td>
@@ -182,22 +193,25 @@
                 <td class="num">{{ row.CPU | number: '1.2-2' }}</td>
                 <td class="num" [class.negative]="row.BalanceValue < 0">{{ row.BalanceValue | number: '1.2-2' }}</td>
               </tr>
+              @if (entry.isLast) {
+                <tr class="total-row">
+                  <td colspan="14">Total {{ group.name }} ({{ group.rows.length }} items)</td>
+                  <td class="num">{{ group.totalValue | number: '1.2-2' }}</td>
+                </tr>
+              }
             }
-            <tr class="total-row">
-              <td colspan="14">Total {{ group.name }} ({{ group.rows.length }} items)</td>
-              <td class="num">{{ group.totalValue | number: '1.2-2' }}</td>
-            </tr>
           </tbody>
-        }
-        @if (groups().length > 1) {
-          <tfoot>
-            <tr class="grand-row">
-              <td colspan="14">Grand total</td>
-              <td class="num">{{ grandTotalValue() | number: '1.2-2' }}</td>
-            </tr>
-          </tfoot>
-        }
-      </table>
+          @if (groups().length > 1) {
+            <tfoot>
+              <tr class="grand-row">
+                <td colspan="14">Grand total</td>
+                <td class="num">{{ grandTotalValue() | number: '1.2-2' }}</td>
+              </tr>
+            </tfoot>
+          }
+        </table>
+        <app-grid-pager label="Raw Material Stock Report" />
+      </div>
     }
   </app-report-sheet>
 }

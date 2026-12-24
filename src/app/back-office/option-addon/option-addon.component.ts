@@ -10,6 +10,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { OptionAddon, OptionAddonKind, SetupOption } from '../shared/back-office.models';
 import { requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Same limits as the API (OptionAddonRules). */
@@ -70,7 +71,7 @@ function optionalNumber(value: string): number | null {
  */
 @Component({
   selector: 'app-option-addon',
-  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './option-addon.component.html',
 })
 export class OptionAddonComponent implements OnInit {

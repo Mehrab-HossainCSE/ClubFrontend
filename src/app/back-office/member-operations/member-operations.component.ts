@@ -10,16 +10,30 @@ import { AppConfig } from '../../core/services/app-config';
   standalone: true,
   imports: [FormsModule, DatePipe, DecimalPipe],
   template: `
-    <header class="mb-4"><h1 class="h3 mb-1">{{ title }}</h1><p class="text-muted mb-0">{{ description }}</p></header>
+    <div class="mb-4"><h1 class="h3 mb-0">{{ title }}</h1></div>
     @if (operation === 'reprint') {
-      <section class="club-card p-4" style="max-width:900px">
-        <div class="row g-3">
-          <div class="col-md-3"><label class="form-label">Transaction</label><select class="form-select" [(ngModel)]="kind"><option value="topup">Topup</option><option value="refund">Refund</option></select></div>
-          <div class="col-md-3"><label class="form-label">Member card / membership no.</label><input class="form-control" [(ngModel)]="card" maxlength="50" /></div>
-          <div class="col-md-2"><label class="form-label">From</label><input class="form-control" type="date" [(ngModel)]="from" /></div>
-          <div class="col-md-2"><label class="form-label">To</label><input class="form-control" type="date" [(ngModel)]="to" /></div>
-          <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" (click)="search()">Find</button></div>
-        </div>
+      <section class="club-card p-4">
+        <form class="row g-3 align-items-end" (ngSubmit)="search()" novalidate>
+          <div class="col-sm-6 col-xl-2">
+            <label for="reprint-kind" class="form-label">Transaction</label>
+            <select id="reprint-kind" name="kind" class="form-select" [(ngModel)]="kind"><option value="topup">Topup</option><option value="refund">Refund</option></select>
+          </div>
+          <div class="col-sm-6 col-xl-4">
+            <label for="reprint-card" class="form-label">Member card / membership no.</label>
+            <input id="reprint-card" name="card" class="form-control" [(ngModel)]="card" maxlength="50" autocomplete="off" />
+          </div>
+          <div class="col-sm-6 col-xl">
+            <label for="reprint-from" class="form-label">Date from</label>
+            <input id="reprint-from" name="from" class="form-control" type="date" [(ngModel)]="from" />
+          </div>
+          <div class="col-sm-6 col-xl">
+            <label for="reprint-to" class="form-label">Date to</label>
+            <input id="reprint-to" name="to" class="form-control" type="date" [(ngModel)]="to" />
+          </div>
+          <div class="col-12 col-xl-auto">
+            <button type="submit" class="btn btn-primary px-4 w-100">Find</button>
+          </div>
+        </form>
         @if (error) { <div class="alert alert-danger mt-3 mb-0">{{ error }}</div> }
         @if (searched) { <div class="alert alert-info mt-3 mb-0">{{ resultMessage }}</div> }
       </section>
@@ -68,7 +82,6 @@ export class MemberOperationsComponent {
   private readonly http = inject(HttpClient);
   operation = String(inject(ActivatedRoute).snapshot.data['operation'] ?? 'reprint');
   title = ({ reprint: 'Topup/Refund Reprint', setup: 'Member Contribution Setup', apply: 'Apply Contribution', posting: 'Quick Book Posting & Day Closing', refund: 'Member Refund', closing: 'Day Closing', markup: 'Invoice Markup' } as Record<string, string>)[this.operation] ?? 'Member Operations';
-  description = this.operation === 'reprint' ? 'Filter a member transaction by type and date.' : 'Member finance operations';
   kind = 'topup'; card = ''; from = ''; to = ''; query = ''; month = new Date().getMonth() + 1; year = new Date().getFullYear();
   postingDate = new Date().toISOString().slice(0, 10); system = 'QuickBooks'; error = ''; notice = ''; resultMessage = ''; searched = false;
   amount = 0; pin = ''; notes = '';

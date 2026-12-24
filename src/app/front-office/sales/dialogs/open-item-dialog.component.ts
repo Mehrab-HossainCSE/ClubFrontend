@@ -11,6 +11,7 @@ type Field = 'name' | 'price' | 'cpu' | 'serviceChargePercent' | 'department';
   selector: 'app-open-item-dialog',
   imports: [FoDialogComponent, ReactiveFormsModule],
   templateUrl: './open-item-dialog.component.html',
+  styleUrl: './dialogs.scss',
 })
 export class OpenItemDialogComponent {
   private readonly fb = inject(FormBuilder);

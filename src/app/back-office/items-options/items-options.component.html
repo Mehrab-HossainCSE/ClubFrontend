@@ -224,45 +224,48 @@
           @if (shownOptions().length === 0) {
             <p class="text-muted-club mb-0">No options found.</p>
           } @else {
-            <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Options">
-              <table class="table table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th scope="col" class="text-center">
-                      <input
-                        type="checkbox"
-                        class="form-check-input"
-                        aria-label="Tick every option shown"
-                        [checked]="allShownSelected()"
-                        [disabled]="isSaving() || isDeleting()"
-                        (change)="toggleShown($any($event.target).checked)"
-                      />
-                    </th>
-                    <th scope="col">Option ID</th>
-                    <th scope="col">Option</th>
-                    <th scope="col">Kitchen</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (o of shownOptions(); track o.Id) {
-                    <tr [class.table-active]="selected().has(o.Id)">
-                      <td class="text-center">
+            <div [appGrid]="shownOptions()" [resetPageOn]="[search(), showSelectedOnly()]" #grid="appGrid">
+              <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Options">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="text-center">
                         <input
                           type="checkbox"
                           class="form-check-input"
-                          [id]="'io-opt-' + o.Id"
-                          [checked]="selected().has(o.Id)"
+                          aria-label="Tick every option found, on all pages"
+                          [checked]="allShownSelected()"
                           [disabled]="isSaving() || isDeleting()"
-                          (change)="toggle(o.Id, $event)"
+                          (change)="toggleShown($any($event.target).checked)"
                         />
-                      </td>
-                      <td class="text-muted-club">{{ o.Id }}</td>
-                      <td><label class="fw-semibold mb-0" [for]="'io-opt-' + o.Id">{{ o.Name }}</label></td>
-                      <td>{{ o.KitchenName || '—' }}</td>
+                      </th>
+                      <th scope="col">Option ID</th>
+                      <th scope="col">Option</th>
+                      <th scope="col">Kitchen</th>
                     </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    @for (o of grid.pageRows(); track o.Id) {
+                      <tr [class.table-active]="selected().has(o.Id)">
+                        <td class="text-center">
+                          <input
+                            type="checkbox"
+                            class="form-check-input"
+                            [id]="'io-opt-' + o.Id"
+                            [checked]="selected().has(o.Id)"
+                            [disabled]="isSaving() || isDeleting()"
+                            (change)="toggle(o.Id, $event)"
+                          />
+                        </td>
+                        <td class="text-muted-club">{{ o.Id }}</td>
+                        <td><label class="fw-semibold mb-0" [for]="'io-opt-' + o.Id">{{ o.Name }}</label></td>
+                        <td>{{ o.KitchenName || '—' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <app-grid-pager label="Options" />
             </div>
           }
         }

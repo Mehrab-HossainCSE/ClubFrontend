@@ -1,3 +1,27 @@
+@use 'touch';
+@use 'member-bar';
+
+@include touch.controls;
+@include member-bar.styles;
+
+// Title, then the member bar (order step), then the steps; they wrap onto lines on narrow screens.
+.sales-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 0.75rem;
+
+  .order-header {
+    flex: 1 1 36rem;
+    min-width: 0;
+  }
+}
+
+.sales-steps-nav {
+  margin-left: auto;
+}
+
 .sales-steps {
   display: flex;
   flex-wrap: wrap;
@@ -20,8 +44,9 @@
   }
 
   li.current {
-    border-color: var(--club-primary);
-    color: var(--club-primary);
+    border-color: var(--club-sage);
+    background: var(--club-mint-50);
+    color: var(--club-primary-dark);
     font-weight: 600;
   }
 
@@ -42,8 +67,8 @@
   font-weight: 600;
 
   .current & {
-    background: var(--club-primary);
-    color: var(--club-surface);
+    background: var(--club-champagne);
+    color: var(--club-text);
   }
 
   .done & {

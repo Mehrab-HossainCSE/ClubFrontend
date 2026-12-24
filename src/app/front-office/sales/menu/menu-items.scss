@@ -1,0 +1,143 @@
+// Item cards and the colour tones of the order step (split from sales-menu.component.scss to keep each
+// component stylesheet inside the build's size budget).
+@use '../touch';
+@use '../tones';
+@use '../accent';
+
+@include tones.styles;
+
+// ---------- Items: a card with a tinted picture area, then name, price and an add badge ----------
+
+.item-grid {
+  display: grid;
+  // Each row as tall as its cards. With auto rows, cards that clip their content (overflow: hidden)
+  // may shrink to 0, so the fixed-height scroll area squeezed every row instead of scrolling.
+  grid-auto-rows: max-content;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+
+  > p {
+    grid-column: 1 / -1;
+  }
+}
+
+.item-tile {
+  @include touch.tile;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--club-surface);
+  color: var(--club-text);
+  text-align: left;
+  animation: fo-rise 0.3s ease-out both;
+  animation-delay: calc(min(var(--i, 0), 20) * 20ms);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+
+  @include touch.hover {
+    transform: translateY(-0.25rem);
+    border-color: var(--club-sage);
+    box-shadow: var(--club-shadow-sm);
+
+    .item-art app-fo-thumb {
+      transform: scale(1.04);
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+// The photo fills the top of the card, as in the reference. Without a photo, its initials sit on the tone.
+.item-art {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--fo-tone-wash, var(--club-mint-50));
+
+  app-fo-thumb {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.2s;
+  }
+}
+
+.item-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem 0.75rem;
+}
+
+// One line: a long name ends in an ellipsis.
+.item-name {
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The price sits centred under the name.
+.item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.item-price {
+  color: var(--club-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-was {
+  margin-left: 0.25rem;
+  color: var(--club-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.item-flag {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--club-border);
+  border-radius: var(--bs-border-radius-pill);
+  background: var(--club-surface);
+  color: var(--club-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+// Wide screens: the item grid scrolls inside its panel.
+@media (min-width: 992px) {
+  .item-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-content: start;
+    margin: 0 -0.25rem;
+    padding: 0.25rem;
+    overflow-y: auto;
+    @include touch.scroll-area;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-tile,
+  .item-art app-fo-thumb {
+    animation: none;
+    transition: none;
+  }
+}

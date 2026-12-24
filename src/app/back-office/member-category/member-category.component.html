@@ -8,6 +8,7 @@
     class="club-card bo-grid-card"
     aria-labelledby="member-category-list-heading"
     [appGrid]="visibleCategories()"
+    [resetPageOn]="[search()]"
     #grid="appGrid"
   >
     <div class="bo-grid-bar">
@@ -58,7 +59,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (category of grid.rows(); track category.Id) {
+            @for (category of grid.pageRows(); track category.Id) {
               <tr [class.table-active]="editing()?.Id === category.Id">
                 <td class="text-muted-club" data-label="ID">{{ category.Id }}</td>
                 <td class="fw-semibold" data-label="Name">{{ category.Name || '—' }}</td>
@@ -74,6 +75,7 @@
           </tbody>
         </table>
       </div>
+      <app-grid-pager label="Member Categories" />
     }
   </section>
 </div>

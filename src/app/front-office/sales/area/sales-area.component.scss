@@ -1,76 +1,160 @@
+@use '../touch';
+
+@include touch.controls;
+
 .area-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
   gap: 1rem;
 }
 
 .area-tile {
+  @include touch.tile;
+  // One hue per area (set per data-area below); the tint, edge and icon colours are mixed from it.
+  --hue: var(--club-sage);
+  --area-ink: color-mix(in srgb, var(--hue) 78%, var(--club-text));
+  --area-soft: color-mix(in srgb, var(--hue) 38%, #fff);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
-  padding: 1.5rem 1rem;
-  border: 1px solid var(--club-border);
+  padding: 1.5rem 1.25rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--hue) 35%, transparent);
   border-radius: var(--bs-border-radius-lg);
-  background: var(--club-surface);
+  // Frosted glass: a soft top sheen over a translucent tint of the area's hue.
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--hue) 8%, transparent), color-mix(in srgb, var(--hue) 24%, transparent));
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  backdrop-filter: blur(12px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 6px color-mix(in srgb, var(--hue) 14%, transparent);
   color: var(--club-text);
   font-weight: 600;
   animation: fo-rise 0.35s ease-out both;
   animation-delay: calc(min(var(--i, 0), 12) * 40ms);
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 
-  &:hover,
-  &:focus-visible {
+  @include touch.hover {
     transform: translateY(-0.25rem);
-    border-color: var(--club-sage);
-    box-shadow: var(--club-shadow-lg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0.75rem 1.5rem color-mix(in srgb, var(--hue) 30%, transparent);
   }
+
+  // A press shows at once on a touch screen, where there is no hover.
+  &:active {
+    transform: scale(0.97);
+  }
+
 }
 
-// A small round table with four chairs.
-.area-icon {
-  position: relative;
-  width: 4rem;
-  height: 4rem;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 0.25rem;
-    background: var(--club-champagne);
-  }
+// Service type: a tinted glass capsule per type with a dot of its hue; the chosen one fills deeper and glows.
+// Text is the hue darkened well toward the text colour, so it keeps at least 4.5:1 on every tint.
+.service-btn {
+  --hue: var(--club-sage);
+  --service-ink: color-mix(in srgb, var(--hue) 45%, var(--club-text));
+  --bs-btn-color: var(--service-ink);
+  --bs-btn-bg: color-mix(in srgb, var(--hue) 10%, transparent);
+  --bs-btn-border-color: color-mix(in srgb, var(--hue) 45%, transparent);
+  --bs-btn-hover-color: var(--service-ink);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--hue) 18%, transparent);
+  --bs-btn-hover-border-color: var(--hue);
+  // Chosen: a solid fill of the hue, deepened so white text keeps at least 4.5:1 on every hue.
+  --service-fill: color-mix(in srgb, var(--hue) 58%, var(--club-text));
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--service-fill);
+  --bs-btn-active-border-color: var(--service-fill);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 
   &::before {
-    top: 0;
-    left: 1.5rem;
-    box-shadow: 0 3rem 0 var(--club-champagne);
-  }
-
-  &::after {
-    top: 1.5rem;
-    left: 0;
-    box-shadow: 3rem 0 0 var(--club-champagne);
+    content: '';
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--hue);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--hue) 22%, transparent);
   }
 }
 
-.area-icon-table {
-  position: absolute;
-  inset: 1rem;
-  border-radius: 50%;
-  background: var(--club-sage);
-  transition: transform 0.3s;
+.btn-check:checked + .service-btn {
+  font-weight: 700;
+  // A fainter sheen, so the top of the white text stays on the deep fill.
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px color-mix(in srgb, var(--hue) 45%, transparent);
+  transform: translateY(-1px);
 
-  .area-tile:hover & {
-    transform: rotate(45deg) scale(1.08);
+  &::before {
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
   }
+}
+
+// The eight hues shared by the area tiles and service type buttons (set per data-hue).
+$hues: (
+  'teal': #2a9d8f,
+  'coral': #e76f51,
+  'indigo': #5c7cfa,
+  'amber': #e9a23b,
+  'plum': #9c5bb5,
+  'leaf': #6a994e,
+  'rose': #e05780,
+  'sky': #3a9bd9,
+);
+
+@each $name, $hue in $hues {
+  [data-hue='#{$name}'] {
+    --hue: #{$hue};
+  }
+}
+
+// A dining table with a vase of flowers and a chair on each side, seen from the side.
+.area-icon {
+  width: 6.5rem;
+  height: 4.875rem;
+  overflow: visible;
+
+  .ink {
+    fill: var(--area-ink);
+  }
+
+  .soft {
+    fill: var(--area-soft);
+  }
+
+  .shade {
+    fill: var(--area-ink);
+    opacity: 0.16;
+  }
+}
+
+// The chairs slide out a little, as if pulled back for a guest.
+.chair {
+  transition: transform 0.25s ease-out;
+
+  .area-tile:focus-visible &,
+  .area-tile:active & {
+    transform: translateX(var(--pull));
+  }
+
+  @media (hover: hover) {
+    .area-tile:hover & {
+      transform: translateX(var(--pull));
+    }
+  }
+}
+
+.chair-left {
+  --pull: -3px;
+}
+
+.chair-right {
+  --pull: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .area-tile,
-  .area-icon-table {
+  .chair {
     animation: none;
     transition: none;
   }

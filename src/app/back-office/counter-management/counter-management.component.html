@@ -60,7 +60,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (c of grid.rows(); track c.CounterId) {
+            @for (c of grid.pageRows(); track c.CounterId) {
               <tr [class.table-active]="editingId() === c.CounterId">
                 <td class="fw-semibold" data-label="Counter ID">{{ c.CounterId }}</td>
                 <td class="font-monospace" data-label="MAC address">{{ c.MacAddress }}</td>
@@ -80,6 +80,7 @@
           </tbody>
         </table>
       </div>
+      <app-grid-pager label="Counters" />
     }
   </section>
 </div>

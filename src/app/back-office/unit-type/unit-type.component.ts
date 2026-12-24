@@ -9,6 +9,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { requiredText } from '../shared/setup-validators';
 import { UnitType } from '../shared/back-office.models';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** UnitType.UnitName is nvarchar(50). */
@@ -20,7 +21,7 @@ const NAME_MAX = 50;
  */
 @Component({
   selector: 'app-unit-type',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './unit-type.component.html',
 })
 export class UnitTypeComponent implements OnInit {

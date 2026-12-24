@@ -1,0 +1,117 @@
+// Sales colours: light fills only (the user chose champagne for the main buttons and light sage for
+// what is selected). Text stays dark so every pair keeps at least 4.5:1 contrast.
+
+// Light sage fill (selected category, current step, icons); text on it: --club-primary-dark.
+$sage-tint: color-mix(in srgb, var(--club-sage) 22%, var(--club-surface));
+// Champagne one step deeper, for borders and the pressed state of champagne buttons.
+$champagne-deep: color-mix(in srgb, var(--club-champagne) 85%, var(--club-text));
+$champagne-hover: color-mix(in srgb, var(--club-champagne) 92%, var(--club-text));
+// Liquid-glass fills: the same colours, slightly see-through so the page and the blur show through.
+$glass-champagne: color-mix(in srgb, var(--club-champagne) 82%, transparent);
+$glass-champagne-hover: color-mix(in srgb, #{$champagne-hover} 88%, transparent);
+$glass-surface: color-mix(in srgb, var(--club-surface) 62%, transparent);
+$glass-sage-hover: color-mix(in srgb, #{$sage-tint} 88%, transparent);
+
+// Liquid glass, iPhone style: a capsule with a translucent fill, a soft top sheen, a bright inner
+// rim, a blur behind it and a soft shadow. Fills stay light, so the dark text keeps its contrast.
+@mixin glass {
+  border-radius: 999px;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(30, 43, 37, 0.12);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  backdrop-filter: blur(12px) saturate(170%);
+}
+
+// Main buttons in champagne with dark text; outline buttons fill with light sage when hovered or chosen.
+// Every button gets the glass finish; secondary and danger outlines hover with light tints, not dark fills.
+@mixin buttons {
+  .btn {
+    @include glass;
+  }
+
+  .btn-primary {
+    --bs-btn-color: var(--club-text);
+    --bs-btn-bg: #{$glass-champagne};
+    --bs-btn-border-color: #{$champagne-deep};
+    --bs-btn-hover-color: var(--club-text);
+    --bs-btn-hover-bg: #{$glass-champagne-hover};
+    --bs-btn-hover-border-color: #{$champagne-deep};
+    --bs-btn-active-color: var(--club-text);
+    --bs-btn-active-bg: #{$champagne-deep};
+    --bs-btn-active-border-color: #{$champagne-deep};
+    --bs-btn-disabled-color: var(--club-text);
+    --bs-btn-disabled-bg: #{$glass-champagne};
+    --bs-btn-disabled-border-color: #{$champagne-deep};
+    // Busy ("Checking…", "Sending…") stays fully readable; the spinner shows it is working.
+    --bs-btn-disabled-opacity: 1;
+    font-weight: 600;
+
+    // A green ring barely shows on champagne: a solid outline, as the chair buttons have.
+    &:focus-visible {
+      outline: 3px solid var(--club-primary-dark);
+      outline-offset: 2px;
+    }
+  }
+
+  .btn-outline-primary {
+    --bs-btn-bg: #{$glass-surface};
+    --bs-btn-border-color: var(--club-sage);
+    --bs-btn-hover-color: var(--club-primary-dark);
+    --bs-btn-hover-bg: #{$glass-sage-hover};
+    --bs-btn-hover-border-color: var(--club-sage);
+    --bs-btn-active-color: var(--club-primary-dark);
+    --bs-btn-active-bg: #{$sage-tint};
+    --bs-btn-active-border-color: var(--club-sage);
+  }
+
+  .btn-outline-secondary {
+    --bs-btn-bg: #{$glass-surface};
+    --bs-btn-color: var(--club-text);
+    --bs-btn-hover-color: var(--club-text);
+    --bs-btn-hover-bg: #{$glass-surface};
+    --bs-btn-hover-border-color: var(--club-muted);
+    --bs-btn-active-color: var(--club-text);
+    --bs-btn-active-bg: color-mix(in srgb, var(--club-border) 80%, var(--club-surface));
+    --bs-btn-active-border-color: var(--club-muted);
+  }
+
+  .btn-outline-danger {
+    --bs-btn-bg: #{$glass-surface};
+    --bs-btn-color: #8a1c26;
+    --bs-btn-border-color: #c9545d;
+    --bs-btn-hover-color: #8a1c26;
+    --bs-btn-hover-bg: color-mix(in srgb, #dc3545 12%, var(--club-surface));
+    --bs-btn-hover-border-color: #c9545d;
+    --bs-btn-active-color: #8a1c26;
+    --bs-btn-active-bg: color-mix(in srgb, #dc3545 20%, var(--club-surface));
+    --bs-btn-active-border-color: #c9545d;
+  }
+}
+
+// Back: a clear blue capsule with an arrow, so it stands out from the grey secondary buttons.
+// Dark blue text on the light blue tint keeps well over 4.5:1. Included only by the steps that
+// have a Back button (touch.back-button), to keep the other stylesheets under the size limit.
+@mixin back-button {
+  .btn-back {
+    --bs-btn-color: #1d4f73;
+    --bs-btn-bg: color-mix(in srgb, #3a9bd9 18%, #{$glass-surface});
+    --bs-btn-border-color: #3a9bd9;
+    --bs-btn-hover-color: #163d59;
+    --bs-btn-hover-bg: color-mix(in srgb, #3a9bd9 30%, var(--club-surface));
+    --bs-btn-hover-border-color: #2a7fb8;
+    --bs-btn-active-color: #163d59;
+    --bs-btn-active-bg: color-mix(in srgb, #3a9bd9 40%, var(--club-surface));
+    --bs-btn-active-border-color: #2a7fb8;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: 600;
+
+    &::before {
+      // Decorative: empty alt text, so a screen reader reads only "Back".
+      content: '\2190' / '';
+      font-size: 1.1em;
+      line-height: 1;
+    }
+  }
+}

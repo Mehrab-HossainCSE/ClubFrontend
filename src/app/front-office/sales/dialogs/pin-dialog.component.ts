@@ -7,6 +7,7 @@ import { FoDialogComponent } from '../../shared/fo-dialog.component';
   selector: 'app-pin-dialog',
   imports: [FoDialogComponent, ReactiveFormsModule],
   templateUrl: './pin-dialog.component.html',
+  styleUrl: './dialogs.scss',
 })
 export class PinDialogComponent {
   private readonly fb = inject(FormBuilder);
@@ -32,6 +33,27 @@ export class PinDialogComponent {
         this.submitted.set(!!this.serverError());
       }
     });
+  }
+
+  /** On-screen keypad for touch screens; it types into the same PIN field as the keyboard. */
+  readonly digits = ['7', '8', '9', '4', '5', '6', '1', '2', '3'];
+
+  press(digit: string): void {
+    this.setPin(this.form.controls.pin.value + digit);
+  }
+
+  backspace(): void {
+    this.setPin(this.form.controls.pin.value.slice(0, -1));
+  }
+
+  clear(): void {
+    this.setPin('');
+  }
+
+  private setPin(value: string): void {
+    const control = this.form.controls.pin;
+    control.setValue(value.slice(0, 50));
+    control.markAsDirty();
   }
 
   hasError(): boolean {

@@ -1,11 +1,162 @@
-<main class="cd-screen">
-  <div class="cd-logo">
-    <img src="images/club-logo.png" alt="{{ clubName }} logo" width="140" height="140" />
+<div class="cd" [class.cd-idle]="isIdle()">
+  @if (orders().length === 0) {
+    <!-- No orders (or not loaded yet): the club's welcome screen. -->
+    <main class="cd-welcome">
+      <div class="cd-welcome-logo">
+        <img src="images/club-logo.png" alt="{{ clubName }} logo" width="160" height="160" />
+      </div>
+      <p class="cd-welcome-lead">Welcome to</p>
+      <h1 class="cd-welcome-club">{{ clubName }}</h1>
+      <div class="cd-welcome-clock">
+        <div class="cd-welcome-time">{{ now() | date: 'h:mm a' }}</div>
+        <div class="cd-welcome-date">{{ now() | date: 'EEEE, d MMMM y' }}</div>
+      </div>
+      <p class="cd-welcome-note" role="status">
+        @if (isLoading()) {
+          Loading orders…
+        } @else if (offline()) {
+          {{ offlineText() }} Trying again every 20 seconds.
+        } @else {
+          Your order will appear here as soon as it's placed.
+        }
+      </p>
+    </main>
+  } @else {
+    <div class="cd-board">
+      <section class="cd-main" aria-label="Orders">
+        <header class="cd-head">
+          <div class="cd-brand">
+            <span class="cd-brand-logo"><img src="images/club-logo.png" alt="" width="64" height="64" /></span>
+            <div>
+              <h1 class="cd-brand-club">{{ clubName }}</h1>
+              <p class="cd-brand-sub">Order status</p>
+            </div>
+          </div>
+          <div class="cd-clock" aria-hidden="true">
+            <div class="cd-clock-time">{{ now() | date: 'h:mm' }}<span>{{ now() | date: 'a' }}</span></div>
+            <div class="cd-clock-date">{{ now() | date: 'EEEE, d MMMM' }}</div>
+          </div>
+        </header>
+
+        <div class="cd-list" role="table" aria-label="Today's orders">
+          <div class="cd-list-head" role="row">
+            <span role="columnheader">Order</span>
+            <span role="columnheader">Member</span>
+            <span role="columnheader">Table</span>
+            <span role="columnheader">Area</span>
+            <span role="columnheader">Ordered</span>
+            <span role="columnheader">Status</span>
+          </div>
+
+          <div class="cd-list-body" #listBody role="rowgroup">
+            <div class="cd-row-probe" aria-hidden="true"></div>
+            @for (order of pageRows(); track order.Kot) {
+              <div class="cd-row" [class]="statusClass(order.Status)" [class.is-fresh]="isFresh(order)" role="row">
+                <span class="cd-cell cd-kot" role="cell"><span class="cd-sr">Order </span>{{ order.KotNumber }}</span>
+                <span class="cd-cell cd-member" role="cell">
+                  <span class="cd-member-name">{{ order.MemberName || '—' }}</span>
+                  @if (order.MembershipNo) {
+                    <span class="cd-member-no">{{ order.MembershipNo }}</span>
+                  }
+                </span>
+                <span class="cd-cell cd-table" role="cell">{{ order.TableNo || '—' }}</span>
+                <span class="cd-cell cd-area" role="cell" data-label="Area">{{ order.Area || '—' }}</span>
+                <span class="cd-cell cd-time" role="cell">{{ order.OrderTime ? (order.OrderTime | date: 'h:mm a') : '—' }}</span>
+                <span class="cd-cell" role="cell">
+                  <span class="cd-pill"><span class="cd-dot" aria-hidden="true"></span>{{ order.StatusText }}</span>
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <footer class="cd-foot">
+          <ul class="cd-legend" aria-label="Orders by status">
+            @for (item of legend(); track item.status) {
+              <li [class]="statusClass(item.status)">
+                <span class="cd-dot" aria-hidden="true"></span>{{ item.text }} <strong>{{ item.count }}</strong>
+              </li>
+            }
+          </ul>
+
+          @if (pageCount() > 1) {
+            <div class="cd-pages" aria-live="polite">
+              <span>Page {{ page() + 1 }} of {{ pageCount() }}</span>
+              <span class="cd-page-track" aria-hidden="true">
+                @for (p of pages(); track p) {
+                  <span class="cd-page-seg" [class.is-done]="p < page()" [class.is-current]="p === page()">
+                    @if (p === page()) {
+                      @for (key of [page()]; track key) {
+                        <span class="cd-page-fill"></span>
+                      }
+                    }
+                  </span>
+                }
+              </span>
+            </div>
+          }
+
+          <div class="cd-sync" [class.is-offline]="offline()" role="status">
+            @if (offline()) {
+              {{ offlineText() }} Showing orders from {{ lastGoodAt() | date: 'h:mm a' }}.
+            } @else {
+              Updated {{ lastGoodAt() | date: 'h:mm:ss a' }}
+            }
+          </div>
+        </footer>
+      </section>
+
+      <aside class="cd-ready" aria-labelledby="cd-ready-title">
+        <h2 class="cd-ready-title" id="cd-ready-title">Ready to serve</h2>
+        <p class="cd-ready-sub">Please collect or wait for your server</p>
+
+        <div class="cd-ready-body" #readyBody aria-live="polite">
+          <div class="cd-tile-probe" aria-hidden="true"></div>
+          @for (order of readyTiles(); track order.Kot) {
+            <div class="cd-tile" [class.is-fresh]="isFresh(order)">
+              <span class="cd-tile-no"><span class="cd-sr">Order </span>{{ order.KotNumber }}</span>
+              <span class="cd-tile-where">
+                <!-- TblNo already reads like "Table 1", as legacy shows it. -->
+                {{ order.TableNo || order.Area }}
+              </span>
+            </div>
+          } @empty {
+            <p class="cd-ready-empty">Orders appear here the moment they're ready.</p>
+          }
+          @if (readyHidden() > 0) {
+            <div class="cd-tile cd-tile-more">+{{ readyHidden() }} more</div>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+
+  <!-- Staff controls: shown while the pointer moves or a control has focus. -->
+  <div class="cd-controls" role="toolbar" aria-label="Display controls">
+    <button type="button" class="cd-control" (click)="refreshNow()" title="Refresh now (R)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
+      Refresh
+    </button>
+    <button type="button" class="cd-control" (click)="toggleFullscreen()" title="Full screen (F)">
+      @if (isFullscreen()) {
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+        Exit full screen
+      } @else {
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        Full screen
+      }
+    </button>
+    <button type="button" class="cd-control" (click)="askClose()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></svg>
+      Sign out
+    </button>
   </div>
-  <p class="cd-welcome">Welcome to</p>
-  <h1 class="cd-club">{{ clubName }}</h1>
-  <div class="cd-clock">
-    <div class="cd-time">{{ now() | date: 'h:mm a' }}</div>
-    <div class="cd-date">{{ now() | date: 'EEEE, d MMMM y' }}</div>
-  </div>
-</main>
+
+  <app-fo-dialog title="Close the customer display" size="sm" [open]="confirmClose()" (closed)="confirmClose.set(false)">
+    <p class="mb-0">Do you want to close the display? You'll need to sign in again to reopen it.</p>
+    <div dialogFooter>
+      <button type="button" class="btn btn-outline-secondary" (click)="confirmClose.set(false)">Keep showing</button>
+      <button type="button" class="btn btn-primary" (click)="close()">Sign out</button>
+    </div>
+  </app-fo-dialog>
+</div>

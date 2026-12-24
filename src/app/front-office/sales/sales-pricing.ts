@@ -218,3 +218,40 @@ export function initials(name: string): string {
   }
   return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[1][0]).toUpperCase();
 }
+
+/** One of five colour tones (0–4) for a name, always the same for the same name. Display only. */
+export function nameTone(name: string): number {
+  let hash = 0;
+  for (const ch of name.trim().toLowerCase()) {
+    hash = (hash * 31 + ch.charCodeAt(0)) % 1_000_003;
+  }
+  return hash % 5;
+}
+
+/** The four solid colours a menu category button can take (see sales-menu.component.scss). */
+export type CategoryColour = 'purple' | 'yellow' | 'blue' | 'maroon';
+
+const CATEGORY_COLOUR_ORDER: readonly CategoryColour[] = ['purple', 'yellow', 'blue', 'maroon'];
+
+/**
+ * Fixed colour for the menu categories below, keyed by lower-cased name. Display only.
+ * A category not listed here gets a colour from its name. Edit this table to change a category's colour.
+ */
+const CATEGORY_COLOURS: Readonly<Record<string, CategoryColour>> = {
+  'bakery': 'purple',
+  'brewnique': 'yellow',
+  'buffet menu': 'blue',
+  'bumper tambola': 'maroon',
+  'carb & veg': 'purple',
+  'chinese': 'blue',
+  'club night bbq menu': 'maroon',
+  'continental food': 'purple',
+  'drinks': 'yellow',
+  'fest': 'blue',
+  'fish & meat': 'maroon',
+};
+
+/** The solid colour of a menu category: its fixed colour when listed, otherwise one picked from its name. */
+export function categoryColour(name: string): CategoryColour {
+  return CATEGORY_COLOURS[name.trim().toLowerCase()] ?? CATEGORY_COLOUR_ORDER[nameTone(name) % CATEGORY_COLOUR_ORDER.length];
+}

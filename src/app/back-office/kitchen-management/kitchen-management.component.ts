@@ -8,6 +8,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { requiredText } from '../shared/setup-validators';
 import { Kitchen } from '../shared/back-office.models';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Department.DepartmentName is nvarchar(80); the API caps the printer name at 255. */
@@ -21,7 +22,7 @@ const PRINTER_MAX = 255;
  */
 @Component({
   selector: 'app-kitchen-management',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './kitchen-management.component.html',
 })
 export class KitchenManagementComponent implements OnInit {

@@ -8,6 +8,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { SetupOption, Supplier } from '../shared/back-office.models';
 import { requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Supplier column sizes; QBVendors.VendorName is nvarchar(max), capped at QuickBooks Online's 100. */
@@ -32,7 +33,7 @@ function today(): string {
  */
 @Component({
   selector: 'app-supplier-management',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './supplier-management.component.html',
 })
 export class SupplierManagementComponent implements OnInit {

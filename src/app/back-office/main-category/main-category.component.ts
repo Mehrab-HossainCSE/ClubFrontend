@@ -8,6 +8,7 @@ import { CategorySetupApiService } from '../shared/category-setup-api.service';
 import { MainCategory } from '../shared/category-setup.models';
 import { IMAGE_ACCEPT, THUMB_HEIGHT, THUMB_WIDTH, makeThumbnail } from '../shared/setup-image';
 import { nameTaken, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** MainCategory.MainCategory_Name is nvarchar(100). */
@@ -20,7 +21,7 @@ const NAME_MAX = 100;
  */
 @Component({
   selector: 'app-main-category',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './main-category.component.html',
 })
 export class MainCategoryComponent implements OnInit, OnDestroy {

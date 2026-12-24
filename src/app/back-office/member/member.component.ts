@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { apiErrorMessage } from '../../core/services/api-error';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
@@ -6,10 +6,11 @@ import { Member, SetupOption } from '../shared/back-office.models';
 import { FormDrawerComponent } from '../shared/form-drawer/form-drawer.component';
 import { GridDirective } from '../shared/grid/grid.directive';
 import { GridSortComponent } from '../shared/grid/grid-sort.component';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 @Component({
   selector: 'app-member',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './member.component.html',
 })
 export class MemberComponent implements OnInit {
@@ -57,12 +58,12 @@ export class MemberComponent implements OnInit {
     });
   }
 
-  visibleMembers(): Member[] {
+  readonly visibleMembers = computed<Member[]>(() => {
     const term = this.search().trim().toLowerCase();
     return term ? this.members().filter((m) =>
       [m.CusName, m.Phone, m.CardNo, m.MembershipNo, m.CusCategory].some((value) => value?.toLowerCase().includes(term))
     ) : this.members();
-  }
+  });
 
   edit(member: Member): void {
     this.editing.set(member);

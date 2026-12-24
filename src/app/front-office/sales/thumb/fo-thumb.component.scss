@@ -19,14 +19,29 @@
 }
 
 .fo-thumb-md {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+
+.fo-thumb-lg {
   width: 4.5rem;
   height: 4.5rem;
   font-size: 1.25rem;
 }
 
+// Fills the box its parent gives it (the item card's photo area), square corners, no border.
+.fo-thumb-xl {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  font-size: 2rem;
+}
+
 .fo-thumb-initials {
-  background: var(--club-champagne);
-  color: var(--club-text);
+  // A parent card can set its colour tone (sales/_tones.scss); champagne otherwise.
+  background: var(--fo-tone-bg, var(--club-champagne));
+  color: var(--fo-tone-fg, var(--club-text));
   font-weight: 600;
   letter-spacing: 0.02em;
 }

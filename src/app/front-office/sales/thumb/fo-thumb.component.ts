@@ -10,7 +10,8 @@ import { initials } from '../sales-pricing';
 export class FoThumbComponent {
   readonly url = input<string | null | undefined>(null);
   readonly name = input.required<string>();
-  readonly size = input<'sm' | 'md'>('md');
+  /** sm 2rem (categories), md 3rem (member bar), lg 4.5rem, xl fills its parent (item card photo). */
+  readonly size = input<'sm' | 'md' | 'lg' | 'xl'>('lg');
 
   readonly letters = computed(() => initials(this.name()));
 }

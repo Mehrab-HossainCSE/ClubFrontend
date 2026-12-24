@@ -11,6 +11,7 @@ import { BackOfficeResult } from '../shared/back-office.models';
 import { GlobalSetupApiService } from '../shared/global-setup-api.service';
 import { TextSetupRow } from '../shared/global-setup.models';
 import { requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** CookInstruction.Instruction and VoidReason.Reason are nvarchar(max); the API caps them at 500. */
@@ -63,7 +64,7 @@ const PAGES: Record<TextSetupKind, TextPage> = {
  */
 @Component({
   selector: 'app-text-setup',
-  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './text-setup.component.html',
 })
 export class TextSetupComponent implements OnInit {

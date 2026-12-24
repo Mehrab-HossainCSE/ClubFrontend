@@ -9,6 +9,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { Item, ItemCategoryOption, SetupOption } from '../shared/back-office.models';
 import { requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Items.Item_name varchar(200), Item_name_invoice nvarchar(200). */
@@ -87,7 +88,7 @@ function optionalNumber(value: string): number | null {
  */
 @Component({
   selector: 'app-item',
-  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './item.component.html',
 })
 export class ItemComponent implements OnInit {

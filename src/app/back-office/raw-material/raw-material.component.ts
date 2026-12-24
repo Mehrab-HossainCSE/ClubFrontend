@@ -9,6 +9,7 @@ import { GridSortComponent } from '../shared/grid/grid-sort.component';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
 import { RawMaterial, SetupOption } from '../shared/back-office.models';
 import { nameTaken, requiredText } from '../shared/setup-validators';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** RawMeterial.Name is nvarchar(80). */
@@ -59,7 +60,7 @@ function recipeCpu(cpu: string, rate: string): number {
  */
 @Component({
   selector: 'app-raw-material',
-  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, FormDrawerComponent, GridDirective, GridSortComponent, GridPagerComponent],
   templateUrl: './raw-material.component.html',
 })
 export class RawMaterialComponent implements OnInit {

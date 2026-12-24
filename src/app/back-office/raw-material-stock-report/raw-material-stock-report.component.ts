@@ -15,6 +15,9 @@ import {
   WAREHOUSE_ID,
 } from '../shared/report.models';
 import { StockReportApiService } from '../shared/stock-report-api.service';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
+import { groupedRows } from '../shared/grid/grouped-rows';
 
 const FORBIDDEN = 'Your account does not have access to this report.';
 
@@ -34,7 +37,7 @@ interface LocationGroup {
  */
 @Component({
   selector: 'app-raw-material-stock-report',
-  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent, GridDirective, GridPagerComponent],
   templateUrl: './raw-material-stock-report.component.html',
   styleUrl: './raw-material-stock-report.component.scss',
 })
@@ -93,6 +96,9 @@ export class RawMaterialStockReportComponent implements OnInit {
     }
     return [...byKey.values()];
   });
+
+  /** The rows of every group in one list, for the pages. */
+  readonly reportRows = computed(() => groupedRows(this.groups(), (group) => group.rows));
 
   readonly grandTotalValue = computed(() => this.groups().reduce((sum, g) => sum + g.totalValue, 0));
 

@@ -3,6 +3,8 @@ import { apiErrorMessage } from '../../core/services/api-error';
 import { ConfirmService } from '../../front-office/shared/confirm.service';
 import { ItemSetupApiService } from '../shared/item-setup-api.service';
 import { ItemExcelSheet, ItemExcelSheetKey } from '../shared/item-setup.models';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
 const FORBIDDEN = 'Your account does not have access to this page.';
 /** Same limit as the API (ItemExcelRules.MaxFileBytes). */
@@ -18,6 +20,7 @@ type RowFilter = 'all' | 'problems';
  */
 @Component({
   selector: 'app-item-excel-upload',
+  imports: [GridDirective, GridPagerComponent],
   templateUrl: './item-excel-upload.component.html',
 })
 export class ItemExcelUploadComponent {

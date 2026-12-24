@@ -23,49 +23,52 @@
       @if (d.Logs.length === 0) {
         <p class="text-muted-club mb-0">No one is signed in.</p>
       } @else {
-        <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Signed-in users">
-          <table class="table table-hover align-middle bo-stack">
-            <thead>
-              <tr>
-                <th scope="col">User ID</th>
-                <th scope="col">Name</th>
-                <th scope="col">Counter</th>
-                <th scope="col" class="text-end">Sign-ins</th>
-                <th scope="col" class="text-end">Open order lines</th>
-                <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (log of d.Logs; track log.UserId) {
+        <div class="bo-grid-fill" [appGrid]="d.Logs" #grid="appGrid">
+          <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Signed-in users">
+            <table class="table table-hover align-middle bo-stack">
+              <thead>
                 <tr>
-                  <td class="fw-semibold" data-label="User ID">{{ log.UserId }}</td>
-                  <td data-label="Name">{{ log.UserName || '—' }}</td>
-                  <td data-label="Counter">{{ log.Counters.length ? log.Counters.join(', ') : '—' }}</td>
-                  <td class="text-end" data-label="Sign-ins">{{ log.Sessions }}</td>
-                  <td class="text-end" data-label="Open order lines">{{ log.OpenOrderLines }}</td>
-                  <td class="col-actions">
-                    @if (log.IsCurrentUser) {
-                      <span class="small text-muted-club">You — use Remove All</span>
-                    } @else {
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-outline-danger"
-                        [disabled]="busy()"
-                        [attr.aria-busy]="removing() === log.UserId"
-                        [attr.aria-label]="'Remove sign-in of ' + log.UserId"
-                        (click)="remove(log)"
-                      >
-                        @if (removing() === log.UserId) {
-                          <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-                        }
-                        Remove
-                      </button>
-                    }
-                  </td>
+                  <th scope="col">User ID</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Counter</th>
+                  <th scope="col" class="text-end">Sign-ins</th>
+                  <th scope="col" class="text-end">Open order lines</th>
+                  <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (log of grid.pageRows(); track log.UserId) {
+                  <tr>
+                    <td class="fw-semibold" data-label="User ID">{{ log.UserId }}</td>
+                    <td data-label="Name">{{ log.UserName || '—' }}</td>
+                    <td data-label="Counter">{{ log.Counters.length ? log.Counters.join(', ') : '—' }}</td>
+                    <td class="text-end" data-label="Sign-ins">{{ log.Sessions }}</td>
+                    <td class="text-end" data-label="Open order lines">{{ log.OpenOrderLines }}</td>
+                    <td class="col-actions">
+                      @if (log.IsCurrentUser) {
+                        <span class="small text-muted-club">You — use Remove All</span>
+                      } @else {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-danger"
+                          [disabled]="busy()"
+                          [attr.aria-busy]="removing() === log.UserId"
+                          [attr.aria-label]="'Remove sign-in of ' + log.UserId"
+                          (click)="remove(log)"
+                        >
+                          @if (removing() === log.UserId) {
+                            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                          }
+                          Remove
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <app-grid-pager label="Signed-in users" />
         </div>
       }
 

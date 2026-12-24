@@ -79,51 +79,54 @@
     @if (list.length === 0) {
       <p class="text-muted-club mb-0" role="status">No unpaid invoices found.</p>
     } @else {
-      <div class="table-responsive table-scroll mb-3" role="region" tabindex="0" aria-label="Unpaid invoices">
-        <table class="table table-hover align-middle">
-          <thead>
-            <tr>
-              <th scope="col">
-                <input
-                  type="checkbox"
-                  class="form-check-input"
-                  id="merged-invoice-all"
-                  aria-label="Select all invoices"
-                  [checked]="isAllSelected()"
-                  [indeterminate]="selected().size > 0 && !isAllSelected()"
-                  (change)="toggleAll()"
-                />
-              </th>
-              <th scope="col">Invoice</th>
-              <th scope="col">Date</th>
-              <th scope="col">Member</th>
-              <th scope="col">Area</th>
-              <th scope="col" class="text-end">Net amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (invoice of list; track invoice.Invoice) {
+      <div class="mb-3" [appGrid]="list" [resetPageOn]="[list]" #grid="appGrid">
+        <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Unpaid invoices">
+          <table class="table table-hover align-middle">
+            <thead>
               <tr>
-                <td>
+                <th scope="col">
                   <input
                     type="checkbox"
                     class="form-check-input"
-                    [id]="'merged-invoice-' + invoice.Invoice"
-                    [checked]="selected().has(invoice.Invoice)"
-                    (change)="toggle(invoice.Invoice)"
+                    id="merged-invoice-all"
+                    aria-label="Select all invoices"
+                    [checked]="isAllSelected()"
+                    [indeterminate]="selected().size > 0 && !isAllSelected()"
+                    (change)="toggleAll()"
                   />
-                </td>
-                <td>
-                  <label [for]="'merged-invoice-' + invoice.Invoice">{{ invoice.Invoice }}</label>
-                </td>
-                <td class="text-nowrap">{{ invoice.SaleDT | date: 'dd MMM yyyy, h:mm a' }}</td>
-                <td>{{ invoice.CusName }}{{ invoice.MembershipNo ? ' (' + invoice.MembershipNo + ')' : '' }}</td>
-                <td>{{ invoice.Area }}</td>
-                <td class="text-end">{{ invoice.NetAmount | number: '1.2-2' }}</td>
+                </th>
+                <th scope="col">Invoice</th>
+                <th scope="col">Date</th>
+                <th scope="col">Member</th>
+                <th scope="col">Area</th>
+                <th scope="col" class="text-end">Net amount</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (invoice of grid.pageRows(); track invoice.Invoice) {
+                <tr>
+                  <td>
+                    <input
+                      type="checkbox"
+                      class="form-check-input"
+                      [id]="'merged-invoice-' + invoice.Invoice"
+                      [checked]="selected().has(invoice.Invoice)"
+                      (change)="toggle(invoice.Invoice)"
+                    />
+                  </td>
+                  <td>
+                    <label [for]="'merged-invoice-' + invoice.Invoice">{{ invoice.Invoice }}</label>
+                  </td>
+                  <td class="text-nowrap">{{ invoice.SaleDT | date: 'dd MMM yyyy, h:mm a' }}</td>
+                  <td>{{ invoice.CusName }}{{ invoice.MembershipNo ? ' (' + invoice.MembershipNo + ')' : '' }}</td>
+                  <td>{{ invoice.Area }}</td>
+                  <td class="text-end">{{ invoice.NetAmount | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-grid-pager label="Unpaid invoices" />
       </div>
       <div class="d-flex flex-wrap align-items-center gap-3">
         <button type="button" class="btn btn-primary" [disabled]="view.isGenerating()" [attr.aria-busy]="view.isGenerating()" (click)="showReport()">

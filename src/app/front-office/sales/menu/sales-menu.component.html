@@ -1,45 +1,6 @@
 @let s = state();
 @let totals = store.totals();
 
-<!-- Order header (table, member, balance, today's spend / daily limit, waiter) -->
-<section class="club-card py-2 px-3 mb-3 order-header" aria-label="Order details">
-  <div class="order-member">
-    <app-fo-thumb [url]="memberPhoto()" [name]="s.member?.CusName ?? '?'" />
-    <div>
-      <div class="fw-semibold">{{ s.member?.CusName }}</div>
-      <div class="small text-muted-club">{{ s.member?.CardNo }} / {{ s.member?.MembershipNo }} · {{ s.member?.CusCategory }}</div>
-    </div>
-  </div>
-  <dl class="order-figures">
-    <div>
-      <dt>Table</dt>
-      <dd>{{ s.tableName }} · {{ s.chairNames.length }} {{ s.chairNames.length === 1 ? 'chair' : 'chairs' }}</dd>
-    </div>
-    <div>
-      <dt>Balance</dt>
-      <dd>{{ s.member?.Balance ?? 0 | number: '1.0-0' }}</dd>
-    </div>
-    <div>
-      <dt>Today / daily limit</dt>
-      <dd>
-        {{ s.member?.TodaysSale ?? 0 | number: '1.2-2' }} /
-        {{ (s.member?.CreditLimit ?? 0) > 0 ? (s.member?.CreditLimit | number: '1.0-0') : 'No limit' }}
-      </dd>
-    </div>
-    <div>
-      <dt>Waiter</dt>
-      <dd>{{ waiterName() }}</dd>
-    </div>
-    <div>
-      <dt>Counter</dt>
-      <dd>{{ counterId() || '—' }}</dd>
-    </div>
-  </dl>
-  @if (store.happyHour()) {
-    <span class="happy-badge">Happy hour</span>
-  }
-</section>
-
 @if (isLoading()) {
   <div class="club-card p-4 d-flex align-items-center gap-2" role="status">
     <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
@@ -54,46 +15,63 @@
   <div class="row g-3 menu-layout">
     <!-- Menu -->
     <div class="col-lg-6 col-xxl-7">
-      <section class="club-card p-3 h-100 d-flex flex-column" aria-labelledby="menu-heading">
-        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-          <h2 id="menu-heading" class="h5 mb-0">Menu</h2>
-          <button type="button" class="btn btn-outline-primary" (click)="openOpenItem()">Open item</button>
+      <section class="club-card panel p-3 h-100 d-flex flex-column" aria-labelledby="menu-heading">
+        <div class="panel-head">
+          <h2 id="menu-heading" class="panel-title">
+            <span class="panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1.5-4 4-4 8h4" />
+              </svg>
+            </span>
+            Menu
+          </h2>
+          <button type="button" class="btn btn-outline-primary" (click)="openOpenItem()">+ Open item</button>
         </div>
 
-        <div class="category-strip" role="group" aria-label="Categories">
+        <div class="category-grid" role="group" aria-label="Categories">
           @for (c of categories(); track c.CategoryId) {
             <button
               type="button"
-              class="category-chip"
+              class="category-btn"
+              [attr.data-cat]="categoryColour(c.CategoryName)"
               [class.active]="c.CategoryId.trim() === categoryId()"
               [attr.aria-pressed]="c.CategoryId.trim() === categoryId()"
               (click)="categoryId.set(c.CategoryId.trim())"
             >
               <app-fo-thumb size="sm" [url]="categoryImages()[c.CategoryId]" [name]="c.CategoryName" />
-              <span>{{ c.CategoryName }}</span>
+              <span class="category-name">{{ c.CategoryName }}</span>
             </button>
           }
         </div>
 
-        <h3 class="visually-hidden">{{ category()?.CategoryName }}</h3>
+        <div class="items-head">
+          <h3 class="h6 mb-0">{{ category()?.CategoryName }}</h3>
+          <span class="count-pill">{{ items().length }} {{ items().length === 1 ? 'item' : 'items' }}</span>
+        </div>
         <div class="item-grid">
           @for (item of items(); track item.ItemId; let i = $index) {
-            <button type="button" class="item-tile" [style.--i]="i" (click)="onItem(item)">
-              <app-fo-thumb [url]="itemImages()[item.ItemId]" [name]="item.ItemName" />
-              <span class="item-name">{{ item.ItemName }}</span>
-              <span class="item-price">
-                @if (item.OptionsPriced) {
-                  Priced by options
-                } @else {
-                  {{ price(item) | number: '1.2-2' }}
-                  @if (isItemHappyHour(item)) {
-                    <s class="text-muted-club ms-1">{{ item.RegularPrice | number: '1.2-2' }}</s>
-                  }
+            <button type="button" class="item-tile" [attr.data-tone]="tone(item.ItemName)" [style.--i]="i" (click)="onItem(item)">
+              <span class="item-art">
+                <app-fo-thumb size="xl" [url]="itemImages()[item.ItemId]" [name]="item.ItemName" />
+                @if (item.HasOptions) {
+                  <span class="item-flag">Options</span>
                 }
               </span>
-              @if (item.HasOptions) {
-                <span class="item-flag">Options</span>
-              }
+              <span class="item-body">
+                <span class="item-name">{{ item.ItemName }}</span>
+                <span class="item-foot">
+                  <span class="item-price">
+                    @if (item.OptionsPriced) {
+                      Priced by options
+                    } @else {
+                      {{ price(item) | number: '1.2-2' }}
+                      @if (isItemHappyHour(item)) {
+                        <s class="item-was">{{ item.RegularPrice | number: '1.2-2' }}</s>
+                      }
+                    }
+                  </span>
+                </span>
+              </span>
             </button>
           } @empty {
             <p class="text-muted-club mb-0">No items in this category.</p>
@@ -104,18 +82,27 @@
 
     <!-- Order -->
     <div class="col-lg-6 col-xxl-5">
-      <section class="club-card p-3 h-100 d-flex flex-column" aria-labelledby="order-heading">
-        <h2 id="order-heading" class="h5 mb-2">Order</h2>
+      <section class="club-card panel p-3 h-100 d-flex flex-column" aria-labelledby="order-heading">
+        <div class="panel-head">
+          <h2 id="order-heading" class="panel-title">
+            <span class="panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3h12l-1 18-2.5-1.5L12 21l-2.5-1.5L7 21z" />
+                <path d="M9.5 8h5M9.5 12h5" />
+              </svg>
+            </span>
+            Order
+          </h2>
+          <span class="count-pill">{{ s.lines.length }} {{ s.lines.length === 1 ? 'line' : 'lines' }}</span>
+        </div>
 
         <div class="order-grid-wrap">
-          <table class="table table-sm align-middle mb-0 order-grid">
+          <table class="table align-middle mb-0 order-grid">
             <thead>
               <tr>
                 <th scope="col">Item</th>
-                <th scope="col" class="text-end">Rate</th>
-                <th scope="col" class="text-end">Qty</th>
+                <th scope="col" class="text-center">Qty</th>
                 <th scope="col" class="text-end">Amount</th>
-                <th scope="col" class="text-center"><abbr title="Priority">P</abbr></th>
               </tr>
             </thead>
             <tbody>
@@ -126,27 +113,48 @@
                   (click)="store.select(row.rowKey)"
                 >
                   <td>
-                    <button
-                      type="button"
-                      class="row-select"
-                      [attr.aria-pressed]="row.rowKey === s.selectedRowKey"
-                      (click)="store.select(row.rowKey); $event.stopPropagation()"
-                    >{{ row.name }}</button>
-                    @if (row.hasInstruction) {
-                      <span class="badge rounded-pill instruction-badge ms-1">Note</span>
-                    }
-                    @if (row.isHappyHour && row.kind === 'item') {
-                      <span class="badge rounded-pill happy-pill ms-1">HH</span>
-                    }
+                    <div class="line-main">
+                      @if (row.kind !== 'item') {
+                        <span class="line-marker" aria-hidden="true">{{ row.kind === 'addon' ? '+' : '–' }}</span>
+                      }
+                      <button
+                        type="button"
+                        class="row-select"
+                        [attr.aria-pressed]="row.rowKey === s.selectedRowKey"
+                        (click)="store.select(row.rowKey); $event.stopPropagation()"
+                      >
+                        @if (row.kind !== 'item') {
+                          <span class="visually-hidden">{{ row.kind === 'addon' ? 'Addon' : 'Option' }}: </span>
+                        }
+                        {{ rowLabel(row) }}
+                      </button>
+                      @if (row.hasInstruction) {
+                        <span class="badge rounded-pill instruction-badge">Note</span>
+                      }
+                      @if (row.isHappyHour && row.kind === 'item') {
+                        <span class="badge rounded-pill happy-pill">HH</span>
+                      }
+                      @if (row.priority) {
+                        <span class="badge rounded-pill priority-pill">Priority {{ row.priority }}</span>
+                      }
+                    </div>
+                    <div class="line-rate">@ {{ row.rpu | number: '1.2-2' }}</div>
                   </td>
-                  <td class="text-end">{{ row.rpu | number: '1.2-2' }}</td>
-                  <td class="text-end">{{ row.qty }}</td>
-                  <td class="text-end">{{ row.amount | number: '1.2-2' }}</td>
-                  <td class="text-center">{{ row.priority }}</td>
+                  <td class="text-center"><span class="qty-chip">{{ row.qty }}</span></td>
+                  <td class="text-end line-amount">{{ row.amount | number: '1.2-2' }}</td>
                 </tr>
               } @empty {
-                <tr>
-                  <td colspan="5" class="text-center text-muted-club py-4">No items yet. Choose items from the menu.</td>
+                <tr class="row-empty">
+                  <td colspan="3">
+                    <div class="empty-cart">
+                      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 6h24l-2 36-4-3-4 3-4-3-4 3-4-3-2 3z" />
+                        <path d="M18 16h12M18 23h12M18 30h7" />
+                      </svg>
+                      <span class="fw-semibold">No items yet</span>
+                      <span class="small">Choose items from the menu.</span>
+                    </div>
+                  </td>
                 </tr>
               }
             </tbody>
@@ -154,49 +162,68 @@
         </div>
 
         <div class="line-actions" role="toolbar" aria-label="Line actions">
-          <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Select previous line" (click)="store.moveSelection(-1)">↑</button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Select next line" (click)="store.moveSelection(1)">↓</button>
-          <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Quantity plus one" (click)="change(1)">+</button>
-          <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Quantity minus one" (click)="change(-1)">−</button>
-          <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Set quantity" (click)="openQtyKeypad()">++</button>
-          <button type="button" class="btn btn-sm btn-outline-primary" (click)="edit()">Edit</button>
-          <button type="button" class="btn btn-sm btn-outline-primary" (click)="openAddons()">Addons</button>
-          <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Cooking instruction" (click)="openInstruction()">..</button>
-          <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Priority" (click)="openPriority()">P</button>
-          <button type="button" class="btn btn-sm btn-outline-danger" (click)="remove()">Remove</button>
+          <div class="btn-group" role="group" aria-label="Select line">
+            <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Select previous line" (click)="store.moveSelection(-1)">↑</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Select next line" (click)="store.moveSelection(1)">↓</button>
+          </div>
+          <div class="btn-group" role="group" aria-label="Quantity">
+            <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Quantity minus one" (click)="change(-1)">−</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Quantity plus one" (click)="change(1)">+</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Qty: set quantity" (click)="openQtyKeypad()">Qty</button>
+          </div>
+          <div class="btn-group" role="group" aria-label="Line details">
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="edit()">Edit</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="openAddons()">Addons</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Note: cooking instruction" (click)="openInstruction()">Note</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="openPriority()">Priority</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-danger ms-auto remove-btn" (click)="remove()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+            </svg>
+            Remove
+          </button>
         </div>
 
         @if (message()) {
           <div class="alert alert-danger text-pre-line py-2 mt-2 mb-0" role="alert">{{ message() }}</div>
         }
 
-        <dl class="totals mt-2">
-          <div><dt>Sub total</dt><dd>{{ totals.subTotal | number: '1.2-2' }}</dd></div>
-          <div><dt>Service charge ({{ s.serviceChargePercent }}%)</dt><dd>{{ totals.serviceCharge | number: '1.2-2' }}</dd></div>
-          <div><dt>VAT</dt><dd>{{ totals.vat | number: '1.2-2' }}</dd></div>
-          <div><dt>SD</dt><dd>{{ totals.sd | number: '1.2-2' }}</dd></div>
-          <div class="total-net"><dt>Net amount</dt><dd>{{ totals.netAmount | number: '1.2-2' }}</dd></div>
-          <div><dt>Member total</dt><dd>{{ totals.memberTotal | number: '1.2-2' }}</dd></div>
-        </dl>
+        <section class="bill" aria-label="Bill">
+          <dl class="totals">
+            <div><dt>Sub total</dt><dd>{{ totals.subTotal | number: '1.2-2' }}</dd></div>
+            <div><dt>Service charge ({{ s.serviceChargePercent }}%)</dt><dd>{{ totals.serviceCharge | number: '1.2-2' }}</dd></div>
+            <div><dt>VAT</dt><dd>{{ totals.vat | number: '1.2-2' }}</dd></div>
+            <div><dt>SD</dt><dd>{{ totals.sd | number: '1.2-2' }}</dd></div>
+            <div class="total-net"><dt>Net amount</dt><dd>{{ totals.netAmount | number: '1.2-2' }}</dd></div>
+            <div class="total-member"><dt>Member total</dt><dd>{{ totals.memberTotal | number: '1.2-2' }}</dd></div>
+          </dl>
 
-        <div class="d-flex flex-wrap gap-2 mt-auto pt-2">
-          <button
-            type="button"
-            class="btn btn-primary flex-grow-1"
-            [disabled]="isChecking()"
-            [attr.aria-busy]="isChecking()"
-            (click)="submit()"
-          >
-            @if (isChecking()) {
-              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-              Checking…
-            } @else {
-              Submit
-            }
-          </button>
-          <button type="button" class="btn btn-outline-danger" (click)="cancel()">Cancel</button>
-          <button type="button" class="btn btn-outline-secondary" (click)="exit()">Exit</button>
-        </div>
+          <div class="order-buttons">
+            <button
+              type="button"
+              class="btn btn-primary submit-btn"
+              [disabled]="isChecking()"
+              [attr.aria-busy]="isChecking()"
+              (click)="submit()"
+            >
+              @if (isChecking()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Checking…
+              } @else {
+                <span class="submit-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                  Submit
+                </span>
+                <span class="submit-amount">{{ totals.netAmount | number: '1.2-2' }}</span>
+              }
+            </button>
+            <button type="button" class="btn btn-outline-danger" (click)="cancel()">Cancel</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="exit()">Exit</button>
+          </div>
+        </section>
       </section>
     </div>
   </div>
@@ -259,45 +286,75 @@
   />
 
   <app-fo-dialog title="Order review" size="lg" [open]="reviewOpen()" [closable]="!isSending()" (closed)="modifyOrder()">
-    <p class="mb-3">
-      <span class="fw-semibold">{{ s.member?.CusName }}</span>
-      <span class="text-muted-club">· {{ s.areaName }} · {{ s.tableName }} · chairs {{ s.chairNames.join(', ') }}</span>
-    </p>
-    <div class="table-responsive">
-      <table class="table table-sm align-middle">
-        <thead>
-          <tr>
-            <th scope="col">Item</th>
-            <th scope="col" class="text-end">Rate</th>
-            <th scope="col" class="text-end">Qty</th>
-            <th scope="col" class="text-end">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of store.rows(); track row.rowKey) {
-            <tr [class]="'row-' + row.kind">
-              <td>{{ row.name }}</td>
-              <td class="text-end">{{ row.rpu | number: '1.2-2' }}</td>
-              <td class="text-end">{{ row.qty }}</td>
-              <td class="text-end">{{ row.amount | number: '1.2-2' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <div class="review-header">
+      <div class="order-member">
+        <app-fo-thumb size="md" [url]="memberPhoto()" [name]="s.member?.CusName ?? '?'" />
+        <div>
+          <div class="fw-semibold">{{ s.member?.CusName }}</div>
+          <div class="small text-muted-club">{{ s.member?.CardNo }} / {{ s.member?.MembershipNo }} · {{ s.member?.CusCategory }}</div>
+        </div>
+      </div>
+      <dl class="order-figures">
+        <div><dt>Area</dt><dd>{{ s.areaName }}</dd></div>
+        <div><dt>Table</dt><dd>{{ s.tableName }}</dd></div>
+        <div><dt>{{ s.chairNames.length === 1 ? 'Chair' : 'Chairs' }}</dt><dd>{{ s.chairNames.join(', ') }}</dd></div>
+        <div><dt>Waiter</dt><dd>{{ waiterName() }}</dd></div>
+      </dl>
     </div>
-    <dl class="totals">
-      <div><dt>Sub total</dt><dd>{{ totals.subTotal | number: '1.2-2' }}</dd></div>
-      <div><dt>Service charge</dt><dd>{{ totals.serviceCharge | number: '1.2-2' }}</dd></div>
-      <div><dt>VAT</dt><dd>{{ totals.vat | number: '1.2-2' }}</dd></div>
-      <div><dt>SD</dt><dd>{{ totals.sd | number: '1.2-2' }}</dd></div>
-      <div class="total-net"><dt>Net amount</dt><dd>{{ totals.netAmount | number: '1.2-2' }}</dd></div>
-    </dl>
-    <p class="small text-muted-club mb-0">The server prices the order again when it is sent; the invoice shows the final amounts.</p>
+
+    <div class="review-layout">
+      <div class="review-lines" role="region" tabindex="0" aria-label="Order items">
+        <table class="table table-sm align-middle mb-0 review-table">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col" class="text-end">Rate</th>
+              <th scope="col" class="text-end">Qty</th>
+              <th scope="col" class="text-end">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of store.rows(); track row.rowKey) {
+              <tr [class]="'row-' + row.kind">
+                <td>
+                  @if (row.kind !== 'item') {
+                    <span class="line-marker me-1" aria-hidden="true">{{ row.kind === 'addon' ? '+' : '–' }}</span>
+                    <span class="visually-hidden">{{ row.kind === 'addon' ? 'Addon' : 'Option' }}: </span>
+                  }
+                  {{ rowLabel(row) }}
+                  @if (row.hasInstruction) {
+                    <span class="badge rounded-pill instruction-badge ms-1">Note</span>
+                  }
+                  @if (row.isHappyHour && row.kind === 'item') {
+                    <span class="badge rounded-pill happy-pill ms-1">HH</span>
+                  }
+                </td>
+                <td class="text-end">{{ row.rpu | number: '1.2-2' }}</td>
+                <td class="text-end">{{ row.qty }}</td>
+                <td class="text-end">{{ row.amount | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <section class="review-summary" aria-labelledby="review-summary-heading">
+        <h3 id="review-summary-heading" class="h6 mb-3">Bill summary</h3>
+        <dl class="review-totals">
+          <div><dt>Sub total</dt><dd>{{ totals.subTotal | number: '1.2-2' }}</dd></div>
+          <div><dt>Service charge</dt><dd>{{ totals.serviceCharge | number: '1.2-2' }}</dd></div>
+          <div><dt>VAT</dt><dd>{{ totals.vat | number: '1.2-2' }}</dd></div>
+          <div><dt>SD</dt><dd>{{ totals.sd | number: '1.2-2' }}</dd></div>
+          <div class="review-net"><dt>Net amount</dt><dd>{{ totals.netAmount | number: '1.2-2' }}</dd></div>
+        </dl>
+        <p class="small text-muted-club mt-2 mb-0">The invoice shows the final amounts.</p>
+      </section>
+    </div>
     @if (reviewError()) {
       <div class="alert alert-danger text-pre-line mt-3 mb-0" role="alert">{{ reviewError() }}</div>
     }
-    <div dialogFooter>
-      <button type="button" class="btn btn-outline-secondary" [disabled]="isSending()" (click)="printReview()">Print review</button>
+    <div dialogFooter class="w-100">
+      <button type="button" class="btn btn-outline-secondary me-auto" [disabled]="isSending()" (click)="printReview()">Print review</button>
       <button type="button" class="btn btn-outline-secondary" [disabled]="isSending()" (click)="modifyOrder()">Modify order</button>
       <button type="button" class="btn btn-primary" [disabled]="isSending()" [attr.aria-busy]="isSending()" (click)="sendKot()">
         @if (isSending()) {

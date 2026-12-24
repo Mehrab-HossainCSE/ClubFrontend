@@ -14,6 +14,9 @@ import { displayDate, displayPeriod, isoDate } from '../shared/report-format';
 import { ReportSheetComponent } from '../shared/report-sheet/report-sheet.component';
 import { ALL_ID, RawMaterialConsumptionRow, ReportFilter, StockReportLookups } from '../shared/report.models';
 import { StockReportApiService } from '../shared/stock-report-api.service';
+import { GridDirective } from '../shared/grid/grid.directive';
+import { GridPagerComponent } from '../shared/grid/grid-pager.component';
+import { groupedRows } from '../shared/grid/grouped-rows';
 
 const FORBIDDEN = 'Your account does not have access to this report.';
 /** Members listed at once under the find box; type more to narrow it. */
@@ -62,7 +65,7 @@ function periodValidator(group: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-member-wise-consumption-report',
-  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent],
+  imports: [ReactiveFormsModule, DecimalPipe, ReportSheetComponent, GridDirective, GridPagerComponent],
   templateUrl: './member-wise-consumption-report.component.html',
 })
 export class MemberWiseConsumptionReportComponent implements OnInit {
@@ -140,6 +143,9 @@ export class MemberWiseConsumptionReportComponent implements OnInit {
     }
     return [...byInvoice.values()];
   });
+
+  /** The rows of every group in one list, for the pages. */
+  readonly reportRows = computed(() => groupedRows(this.invoices(), (group) => group.rows));
 
   /** Summary: legacy groups by sold item, raw material, unit and sale price. */
   readonly summaryItems = computed<SummaryItem[]>(() => {
