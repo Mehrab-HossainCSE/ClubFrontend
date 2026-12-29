@@ -4,7 +4,15 @@ import { FormsModule } from '@angular/forms';
 import { apiErrorMessage } from '../../core/services/api-error';
 import { ConfirmService } from '../../front-office/shared/confirm.service';
 import { BackOfficeApiService } from '../shared/back-office-api.service';
-import { ExcelStockRow, ExcelStockRowRequest, RawMaterialExcelInfo } from '../shared/back-office.models';
+import {
+  ExcelRawMaterialRow,
+  ExcelRawMaterialRowRequest,
+  ExcelRecipeRow,
+  ExcelRecipeRowRequest,
+  ExcelStockRow,
+  ExcelStockRowRequest,
+  RawMaterialExcelInfo,
+} from '../shared/back-office.models';
 import { GridDirective } from '../shared/grid/grid.directive';
 import { GridPagerComponent } from '../shared/grid/grid-pager.component';
 
@@ -14,6 +22,8 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const STORE_SHOP_ID = '9999';
 
 type RowFilter = 'all' | 'qty' | 'problems';
+type BulkFilter = 'all' | 'problems';
+type Tab = 'stock' | 'rawmaterial' | 'itemrecipe' | 'optionrecipe';
 
 /** Today as yyyyMMdd in local time, for the downloaded file's name. */
 function stamp(): string {
@@ -21,12 +31,34 @@ function stamp(): string {
   return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function extension(name: string): string {
+  const dot = name.lastIndexOf('.');
+  return dot >= 0 ? name.slice(dot).toLowerCase() : '';
+}
+
+function fileProblem(file: File): string {
+  const ext = extension(file.name);
+  if (ext !== '.xlsx' && ext !== '.xls') return 'Please choose .xls or .xlsx file only.';
+  if (file.size > MAX_FILE_BYTES) return 'The file can be at most 5 MB.';
+  return '';
+}
+
+function saveBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /**
- * Raw Material Setup > Excel Upload: legacy frmRawMaterialExcelDataUpload, for opening stock.
- * Download the format (every raw material, BAL_QTY 0), fill in the quantities, choose the file: the API reads and
- * checks each row, nothing is saved yet. "Warehouse upload" receives every row with a quantity into the store as one
- * receiving challan from the chosen supplier; "Kitchen upload" then issues the kitchen rows (ShopId = a kitchen's id)
- * from the store. Each upload runs once per chosen file, and the API checks every row again before it posts.
+ * Raw Material Setup > Excel Upload: legacy frmRawMaterialExcelDataUpload, four sheets on one page.
+ *  * Opening Stock      → one receiving challan (Warehouse) and/or one kitchen issue (Kitchen).
+ *  * Raw Material Info  → creates many raw materials at once (looks up GroupName/UnitName/ReceipeUnitName).
+ *  * Item Recipe        → creates item recipes (looks up ItemName, RawMaterialName, UnitName).
+ *  * Option Recipe      → creates option recipes (looks up OptionsName, RawMaterialName, UnitName).
+ * Each sheet is read, every row is checked against the database, and the whole sheet is saved in one transaction.
  */
 @Component({
   selector: 'app-raw-material-excel-upload',
@@ -36,8 +68,14 @@ function stamp(): string {
 export class RawMaterialExcelUploadComponent implements OnInit {
   private readonly api = inject(BackOfficeApiService);
   private readonly confirm = inject(ConfirmService);
-  private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  private readonly stockFileInput = viewChild<ElementRef<HTMLInputElement>>('stockFile');
+  private readonly rmFileInput = viewChild<ElementRef<HTMLInputElement>>('rmFile');
+  private readonly irFileInput = viewChild<ElementRef<HTMLInputElement>>('irFile');
+  private readonly orFileInput = viewChild<ElementRef<HTMLInputElement>>('orFile');
 
+  readonly tab = signal<Tab>('stock');
+
+  // ---------- Opening stock ----------
   readonly info = signal<RawMaterialExcelInfo | null>(null);
   readonly isLoading = signal(true);
   readonly loadError = signal('');
@@ -53,15 +91,12 @@ export class RawMaterialExcelUploadComponent implements OnInit {
   readonly filter = signal<RowFilter>('qty');
 
   readonly isPosting = signal<'warehouse' | 'kitchen' | null>(null);
-  /** Set once an upload of this file has gone through, so the same sheet is not posted twice. */
   readonly warehouseDone = signal(false);
   readonly kitchenDone = signal(false);
   readonly message = signal('');
   readonly error = signal('');
 
-  /** Rows the warehouse upload posts: every row with a quantity other than 0. */
   readonly warehouseRows = computed(() => this.rows().filter((r) => r.Qty !== 0));
-  /** Rows the kitchen upload posts: rows with a quantity whose shop is not the store. */
   readonly kitchenRows = computed(() => this.rows().filter((r) => r.Qty !== 0 && r.ShopId.trim() !== STORE_SHOP_ID));
   readonly warehouseProblems = computed(() => this.warehouseRows().filter((r) => r.Problem).length);
   readonly kitchenProblems = computed(() => this.kitchenRows().filter((r) => r.Problem).length);
@@ -79,8 +114,60 @@ export class RawMaterialExcelUploadComponent implements OnInit {
     }
   });
 
+  // ---------- Raw Material Information (bulk create) ----------
+  readonly rmIsDownloading = signal(false);
+  readonly rmIsReading = signal(false);
+  readonly rmFileName = signal('');
+  readonly rmFileError = signal('');
+  readonly rmRows = signal<ExcelRawMaterialRow[]>([]);
+  readonly rmFilter = signal<BulkFilter>('all');
+  readonly rmIsPosting = signal(false);
+  readonly rmDone = signal(false);
+  readonly rmMessage = signal('');
+  readonly rmError = signal('');
+  readonly rmProblems = computed(() => this.rmRows().filter((r) => r.Problem).length);
+  readonly rmShown = computed(() =>
+    this.rmFilter() === 'problems' ? this.rmRows().filter((r) => r.Problem) : this.rmRows(),
+  );
+
+  // ---------- Item Recipe (bulk) ----------
+  readonly irIsDownloading = signal(false);
+  readonly irIsReading = signal(false);
+  readonly irFileName = signal('');
+  readonly irFileError = signal('');
+  readonly irRows = signal<ExcelRecipeRow[]>([]);
+  readonly irFilter = signal<BulkFilter>('all');
+  readonly irIsPosting = signal(false);
+  readonly irDone = signal(false);
+  readonly irMessage = signal('');
+  readonly irError = signal('');
+  readonly irProblems = computed(() => this.irRows().filter((r) => r.Problem).length);
+  readonly irShown = computed(() =>
+    this.irFilter() === 'problems' ? this.irRows().filter((r) => r.Problem) : this.irRows(),
+  );
+
+  // ---------- Option Recipe (bulk) ----------
+  readonly orIsDownloading = signal(false);
+  readonly orIsReading = signal(false);
+  readonly orFileName = signal('');
+  readonly orFileError = signal('');
+  readonly orRows = signal<ExcelRecipeRow[]>([]);
+  readonly orFilter = signal<BulkFilter>('all');
+  readonly orIsPosting = signal(false);
+  readonly orDone = signal(false);
+  readonly orMessage = signal('');
+  readonly orError = signal('');
+  readonly orProblems = computed(() => this.orRows().filter((r) => r.Problem).length);
+  readonly orShown = computed(() =>
+    this.orFilter() === 'problems' ? this.orRows().filter((r) => r.Problem) : this.orRows(),
+  );
+
   ngOnInit(): void {
     this.load();
+  }
+
+  setTab(tab: Tab): void {
+    this.tab.set(tab);
   }
 
   load(): void {
@@ -101,21 +188,18 @@ export class RawMaterialExcelUploadComponent implements OnInit {
     });
   }
 
+  // =============================================================
+  //  Opening stock
+  // =============================================================
+
   downloadTemplate(): void {
-    if (this.isDownloading()) {
-      return;
-    }
+    if (this.isDownloading()) return;
     this.isDownloading.set(true);
     this.clearStatus();
     this.api.downloadRawMaterialExcelTemplate().subscribe({
       next: (blob) => {
         this.isDownloading.set(false);
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `RawMaterialStockList${stamp()}.xlsx`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        saveBlob(blob, `RawMaterialStockList${stamp()}.xlsx`);
       },
       error: (error) => {
         this.isDownloading.set(false);
@@ -124,7 +208,6 @@ export class RawMaterialExcelUploadComponent implements OnInit {
     });
   }
 
-  /** Legacy's "Upload": read the chosen sheet into the grid. */
   onFileChosen(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -134,16 +217,10 @@ export class RawMaterialExcelUploadComponent implements OnInit {
     this.warehouseDone.set(false);
     this.kitchenDone.set(false);
     this.fileName.set(file?.name ?? '');
-    if (!file) {
-      return;
-    }
-    const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
-    if (extension !== '.xlsx' && extension !== '.xls') {
-      this.fileError.set('Please choose .xls or .xlsx file only.');
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      this.fileError.set('The file can be at most 5 MB.');
+    if (!file) return;
+    const problem = fileProblem(file);
+    if (problem) {
+      this.fileError.set(problem);
       return;
     }
 
@@ -161,12 +238,9 @@ export class RawMaterialExcelUploadComponent implements OnInit {
     });
   }
 
-  /** Clear the chosen file, to choose another (or the same one again). */
   chooseAgain(): void {
-    const input = this.fileInput()?.nativeElement;
-    if (input) {
-      input.value = '';
-    }
+    const input = this.stockFileInput()?.nativeElement;
+    if (input) input.value = '';
     this.fileName.set('');
     this.fileError.set('');
     this.rows.set([]);
@@ -191,9 +265,7 @@ export class RawMaterialExcelUploadComponent implements OnInit {
       document.getElementById('excel-supplier')?.focus();
       return;
     }
-    if (!this.canPostWarehouse()) {
-      return;
-    }
+    if (!this.canPostWarehouse()) return;
     const count = this.warehouseRows().length;
     const last = this.info()?.LastWarehouseUpload;
     const yes = await this.confirm.ask(
@@ -201,9 +273,7 @@ export class RawMaterialExcelUploadComponent implements OnInit {
         (last ? ` An Excel upload was already received on ${last}.` : ''),
       { title: 'Warehouse upload', yesLabel: 'Upload', noLabel: 'Cancel' },
     );
-    if (!yes) {
-      return;
-    }
+    if (!yes) return;
     this.clearStatus();
     this.isPosting.set('warehouse');
     this.api.postRawMaterialExcelWarehouse(supplierId, this.requestRows(this.warehouseRows())).subscribe({
@@ -221,9 +291,7 @@ export class RawMaterialExcelUploadComponent implements OnInit {
   }
 
   async postKitchen(): Promise<void> {
-    if (!this.canPostKitchen()) {
-      return;
-    }
+    if (!this.canPostKitchen()) return;
     const count = this.kitchenRows().length;
     const last = this.info()?.LastKitchenUpload;
     const yes = await this.confirm.ask(
@@ -231,9 +299,7 @@ export class RawMaterialExcelUploadComponent implements OnInit {
         (last ? ` An Excel upload was already issued to the kitchens on ${last}.` : ''),
       { title: 'Kitchen upload', yesLabel: 'Upload', noLabel: 'Cancel' },
     );
-    if (!yes) {
-      return;
-    }
+    if (!yes) return;
     this.clearStatus();
     this.isPosting.set('kitchen');
     this.api.postRawMaterialExcelKitchen(this.requestRows(this.kitchenRows())).subscribe({
@@ -272,5 +338,310 @@ export class RawMaterialExcelUploadComponent implements OnInit {
   private clearStatus(): void {
     this.message.set('');
     this.error.set('');
+  }
+
+  // =============================================================
+  //  Raw Material Information (bulk create)
+  // =============================================================
+
+  downloadRmTemplate(): void {
+    if (this.rmIsDownloading()) return;
+    this.rmIsDownloading.set(true);
+    this.clearRmStatus();
+    this.api.downloadRawMaterialBulkTemplate().subscribe({
+      next: (blob) => {
+        this.rmIsDownloading.set(false);
+        saveBlob(blob, `RawMaterialList${stamp()}.xlsx`);
+      },
+      error: (error) => {
+        this.rmIsDownloading.set(false);
+        this.rmError.set(apiErrorMessage(error, "Couldn't download the format. Try again.", FORBIDDEN));
+      },
+    });
+  }
+
+  onRmFileChosen(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.clearRmStatus();
+    this.rmFileError.set('');
+    this.rmRows.set([]);
+    this.rmDone.set(false);
+    this.rmFileName.set(file?.name ?? '');
+    if (!file) return;
+    const problem = fileProblem(file);
+    if (problem) {
+      this.rmFileError.set(problem);
+      return;
+    }
+
+    this.rmIsReading.set(true);
+    this.api.readRawMaterialBulk(file).subscribe({
+      next: (result) => {
+        this.rmIsReading.set(false);
+        this.rmRows.set(result.Data?.Rows ?? []);
+        this.rmFilter.set(this.rmProblems() > 0 ? 'problems' : 'all');
+      },
+      error: (error) => {
+        this.rmIsReading.set(false);
+        this.rmFileError.set(apiErrorMessage(error, "Couldn't read the file. Try again.", FORBIDDEN));
+      },
+    });
+  }
+
+  chooseRmAgain(): void {
+    const input = this.rmFileInput()?.nativeElement;
+    if (input) input.value = '';
+    this.rmFileName.set('');
+    this.rmFileError.set('');
+    this.rmRows.set([]);
+    this.rmDone.set(false);
+    this.clearRmStatus();
+    input?.focus();
+  }
+
+  canPostRm(): boolean {
+    return this.rmRows().length > 0 && this.rmProblems() === 0 && !this.rmDone() && !this.rmIsPosting();
+  }
+
+  async postRm(): Promise<void> {
+    if (!this.canPostRm()) return;
+    const count = this.rmRows().length;
+    const yes = await this.confirm.ask(
+      `Create ${count} ${count === 1 ? 'raw material' : 'raw materials'} from this sheet?`,
+      { title: 'Upload raw materials', yesLabel: 'Upload', noLabel: 'Cancel' },
+    );
+    if (!yes) return;
+    this.clearRmStatus();
+    this.rmIsPosting.set(true);
+    const rows: ExcelRawMaterialRowRequest[] = this.rmRows().map((r) => ({
+      RowNumber: r.RowNumber,
+      Name: r.Name,
+      GroupName: r.GroupName,
+      UnitTypeName: r.UnitTypeName,
+      Cpu: r.Cpu,
+      RecipeUnitTypeName: r.RecipeUnitTypeName,
+      ConversionRate: r.ConversionRate,
+    }));
+    this.api.postRawMaterialBulk(rows).subscribe({
+      next: (result) => {
+        this.rmIsPosting.set(false);
+        this.rmDone.set(true);
+        this.rmMessage.set(result.Messages?.[0] ?? 'Data Saved Successfully');
+      },
+      error: (error) => {
+        this.rmIsPosting.set(false);
+        this.rmError.set(apiErrorMessage(error, "Couldn't upload the raw materials. Try again.", FORBIDDEN));
+      },
+    });
+  }
+
+  private clearRmStatus(): void {
+    this.rmMessage.set('');
+    this.rmError.set('');
+  }
+
+  // =============================================================
+  //  Item Recipe (bulk)
+  // =============================================================
+
+  downloadIrTemplate(): void {
+    if (this.irIsDownloading()) return;
+    this.irIsDownloading.set(true);
+    this.clearIrStatus();
+    this.api.downloadItemRecipeTemplate().subscribe({
+      next: (blob) => {
+        this.irIsDownloading.set(false);
+        saveBlob(blob, `ItemRecipeList${stamp()}.xlsx`);
+      },
+      error: (error) => {
+        this.irIsDownloading.set(false);
+        this.irError.set(apiErrorMessage(error, "Couldn't download the format. Try again.", FORBIDDEN));
+      },
+    });
+  }
+
+  onIrFileChosen(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.clearIrStatus();
+    this.irFileError.set('');
+    this.irRows.set([]);
+    this.irDone.set(false);
+    this.irFileName.set(file?.name ?? '');
+    if (!file) return;
+    const problem = fileProblem(file);
+    if (problem) {
+      this.irFileError.set(problem);
+      return;
+    }
+
+    this.irIsReading.set(true);
+    this.api.readItemRecipeBulk(file).subscribe({
+      next: (result) => {
+        this.irIsReading.set(false);
+        this.irRows.set(result.Data?.Rows ?? []);
+        this.irFilter.set(this.irProblems() > 0 ? 'problems' : 'all');
+      },
+      error: (error) => {
+        this.irIsReading.set(false);
+        this.irFileError.set(apiErrorMessage(error, "Couldn't read the file. Try again.", FORBIDDEN));
+      },
+    });
+  }
+
+  chooseIrAgain(): void {
+    const input = this.irFileInput()?.nativeElement;
+    if (input) input.value = '';
+    this.irFileName.set('');
+    this.irFileError.set('');
+    this.irRows.set([]);
+    this.irDone.set(false);
+    this.clearIrStatus();
+    input?.focus();
+  }
+
+  canPostIr(): boolean {
+    return this.irRows().length > 0 && this.irProblems() === 0 && !this.irDone() && !this.irIsPosting();
+  }
+
+  irOwners = computed(() => new Set(this.irRows().map((r) => r.OwnerName.trim().toLowerCase())).size);
+
+  async postIr(): Promise<void> {
+    if (!this.canPostIr()) return;
+    const count = this.irRows().length;
+    const owners = this.irOwners();
+    const yes = await this.confirm.ask(
+      `Save ${count} ${count === 1 ? 'row' : 'rows'} across ${owners} ${owners === 1 ? 'item' : 'items'}? Each item's existing recipe is replaced.`,
+      { title: 'Upload item recipes', yesLabel: 'Upload', noLabel: 'Cancel' },
+    );
+    if (!yes) return;
+    this.clearIrStatus();
+    this.irIsPosting.set(true);
+    const rows: ExcelRecipeRowRequest[] = this.irRows().map((r) => ({
+      RowNumber: r.RowNumber,
+      OwnerName: r.OwnerName,
+      RawMaterialName: r.RawMaterialName,
+      RecipeQty: r.RecipeQty,
+      UnitName: r.UnitName,
+    }));
+    this.api.postItemRecipeBulk(rows).subscribe({
+      next: (result) => {
+        this.irIsPosting.set(false);
+        this.irDone.set(true);
+        this.irMessage.set(result.Messages?.[0] ?? 'Data Saved Successfully');
+      },
+      error: (error) => {
+        this.irIsPosting.set(false);
+        this.irError.set(apiErrorMessage(error, "Couldn't upload the item recipes. Try again.", FORBIDDEN));
+      },
+    });
+  }
+
+  private clearIrStatus(): void {
+    this.irMessage.set('');
+    this.irError.set('');
+  }
+
+  // =============================================================
+  //  Option Recipe (bulk)
+  // =============================================================
+
+  downloadOrTemplate(): void {
+    if (this.orIsDownloading()) return;
+    this.orIsDownloading.set(true);
+    this.clearOrStatus();
+    this.api.downloadOptionRecipeTemplate().subscribe({
+      next: (blob) => {
+        this.orIsDownloading.set(false);
+        saveBlob(blob, `OptionRecipeList${stamp()}.xlsx`);
+      },
+      error: (error) => {
+        this.orIsDownloading.set(false);
+        this.orError.set(apiErrorMessage(error, "Couldn't download the format. Try again.", FORBIDDEN));
+      },
+    });
+  }
+
+  onOrFileChosen(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.clearOrStatus();
+    this.orFileError.set('');
+    this.orRows.set([]);
+    this.orDone.set(false);
+    this.orFileName.set(file?.name ?? '');
+    if (!file) return;
+    const problem = fileProblem(file);
+    if (problem) {
+      this.orFileError.set(problem);
+      return;
+    }
+
+    this.orIsReading.set(true);
+    this.api.readOptionRecipeBulk(file).subscribe({
+      next: (result) => {
+        this.orIsReading.set(false);
+        this.orRows.set(result.Data?.Rows ?? []);
+        this.orFilter.set(this.orProblems() > 0 ? 'problems' : 'all');
+      },
+      error: (error) => {
+        this.orIsReading.set(false);
+        this.orFileError.set(apiErrorMessage(error, "Couldn't read the file. Try again.", FORBIDDEN));
+      },
+    });
+  }
+
+  chooseOrAgain(): void {
+    const input = this.orFileInput()?.nativeElement;
+    if (input) input.value = '';
+    this.orFileName.set('');
+    this.orFileError.set('');
+    this.orRows.set([]);
+    this.orDone.set(false);
+    this.clearOrStatus();
+    input?.focus();
+  }
+
+  canPostOr(): boolean {
+    return this.orRows().length > 0 && this.orProblems() === 0 && !this.orDone() && !this.orIsPosting();
+  }
+
+  orOwners = computed(() => new Set(this.orRows().map((r) => r.OwnerName.trim().toLowerCase())).size);
+
+  async postOr(): Promise<void> {
+    if (!this.canPostOr()) return;
+    const count = this.orRows().length;
+    const owners = this.orOwners();
+    const yes = await this.confirm.ask(
+      `Save ${count} ${count === 1 ? 'row' : 'rows'} across ${owners} ${owners === 1 ? 'option' : 'options'}? Each option's existing recipe is replaced.`,
+      { title: 'Upload option recipes', yesLabel: 'Upload', noLabel: 'Cancel' },
+    );
+    if (!yes) return;
+    this.clearOrStatus();
+    this.orIsPosting.set(true);
+    const rows: ExcelRecipeRowRequest[] = this.orRows().map((r) => ({
+      RowNumber: r.RowNumber,
+      OwnerName: r.OwnerName,
+      RawMaterialName: r.RawMaterialName,
+      RecipeQty: r.RecipeQty,
+      UnitName: r.UnitName,
+    }));
+    this.api.postOptionRecipeBulk(rows).subscribe({
+      next: (result) => {
+        this.orIsPosting.set(false);
+        this.orDone.set(true);
+        this.orMessage.set(result.Messages?.[0] ?? 'Data Saved Successfully');
+      },
+      error: (error) => {
+        this.orIsPosting.set(false);
+        this.orError.set(apiErrorMessage(error, "Couldn't upload the option recipes. Try again.", FORBIDDEN));
+      },
+    });
+  }
+
+  private clearOrStatus(): void {
+    this.orMessage.set('');
+    this.orError.set('');
   }
 }

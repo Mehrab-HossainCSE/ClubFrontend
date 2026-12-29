@@ -13,231 +13,662 @@
     <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
   </div>
 } @else if (info(); as inf) {
-  <div class="row g-3">
-    <div class="col-xl-5">
-      <section class="club-card p-4 h-100" aria-labelledby="excel-sheet-heading">
-        <h2 id="excel-sheet-heading" class="h5 mb-3">Sheet</h2>
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" [class.active]="tab() === 'stock'" (click)="setTab('stock')" role="tab" [attr.aria-selected]="tab() === 'stock'">Opening Stock</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" [class.active]="tab() === 'rawmaterial'" (click)="setTab('rawmaterial')" role="tab" [attr.aria-selected]="tab() === 'rawmaterial'">Raw Material Information</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" [class.active]="tab() === 'itemrecipe'" (click)="setTab('itemrecipe')" role="tab" [attr.aria-selected]="tab() === 'itemrecipe'">Item Recipe</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" [class.active]="tab() === 'optionrecipe'" (click)="setTab('optionrecipe')" role="tab" [attr.aria-selected]="tab() === 'optionrecipe'">Option Recipe</button>
+    </li>
+  </ul>
 
-        <div class="mb-3">
-          <button type="button" class="btn btn-outline-primary" [disabled]="isDownloading()" [attr.aria-busy]="isDownloading()" (click)="downloadTemplate()">
-            @if (isDownloading()) {
-              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-              Downloading…
-            } @else {
-              Download format
-            }
-          </button>
-        </div>
+  <!-- ================= Opening Stock ================= -->
+  @if (tab() === 'stock') {
+    <div class="row g-3">
+      <div class="col-xl-5">
+        <section class="club-card p-4 h-100" aria-labelledby="excel-sheet-heading">
+          <h2 id="excel-sheet-heading" class="h5 mb-3">Sheet</h2>
 
-        <div class="mb-3">
-          <label for="excel-file" class="form-label">Excel file</label>
-          <input
-            #fileInput
-            id="excel-file"
-            type="file"
-            class="form-control"
-            accept=".xlsx,.xls"
-            [disabled]="isReading() || !!isPosting()"
-            [class.is-invalid]="!!fileError()"
-            [attr.aria-invalid]="!!fileError()"
-            [attr.aria-describedby]="fileError() ? 'excel-file-hint excel-file-error' : 'excel-file-hint'"
-            (change)="onFileChosen($event)"
-          />
-          @if (fileError()) {
-            <div id="excel-file-error" class="invalid-feedback text-pre-line">{{ fileError() }}</div>
-          }
-          <div id="excel-file-hint" class="form-text">
-            ShopId 9999 is the store; any other ShopId is a kitchen's id.
-            @if (!inf.TracksExpiry) {
-              ExpireDate is not read: raw material expiry is off.
-            }
-          </div>
-        </div>
-
-        @if (isReading()) {
-          <div class="d-flex align-items-center gap-2 mb-3" role="status">
-            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
-            Reading {{ fileName() }}…
-          </div>
-        }
-
-        @if (rows().length > 0) {
-          <dl class="row small mb-3">
-            <dt class="col-7 fw-normal text-muted-club">Rows in the sheet</dt>
-            <dd class="col-5 text-end mb-1">{{ rows().length }}</dd>
-            <dt class="col-7 fw-normal text-muted-club">Rows with BAL_QTY</dt>
-            <dd class="col-5 text-end mb-1">{{ warehouseRows().length }}</dd>
-            <dt class="col-7 fw-normal text-muted-club">Kitchen rows with BAL_QTY</dt>
-            <dd class="col-5 text-end mb-1">{{ kitchenRows().length }}</dd>
-            <dt class="col-7 fw-normal text-muted-club">Rows with problems</dt>
-            <dd class="col-5 text-end mb-0" [class.text-danger]="problemCount() > 0" [class.fw-semibold]="problemCount() > 0">{{ problemCount() }}</dd>
-          </dl>
-
-          <h3 class="h6 mt-4 mb-2">Warehouse upload</h3>
           <div class="mb-3">
-            <label for="excel-supplier" class="form-label">Supplier</label>
-            <select
-              id="excel-supplier"
-              class="form-select"
-              [ngModel]="supplierId()"
-              (ngModelChange)="supplierId.set($event)"
-              (blur)="supplierTouched.set(true)"
-              [disabled]="!!isPosting()"
-              [class.is-invalid]="supplierInvalid()"
-              [attr.aria-invalid]="supplierInvalid()"
-              aria-describedby="excel-supplier-error"
-            >
-              <option [ngValue]="null" disabled>Select</option>
-              @for (s of inf.Suppliers; track s.Id) {
-                <option [ngValue]="s.Id">{{ s.Name }}</option>
-              }
-            </select>
-            @if (supplierInvalid()) {
-              <div id="excel-supplier-error" class="invalid-feedback">Choose the supplier.</div>
-            }
-          </div>
-          <div class="d-flex flex-wrap gap-2">
-            <button
-              type="button"
-              class="btn btn-primary"
-              [disabled]="!canPostWarehouse()"
-              [attr.aria-busy]="isPosting() === 'warehouse'"
-              [attr.aria-describedby]="'excel-warehouse-state'"
-              (click)="postWarehouse()"
-            >
-              @if (isPosting() === 'warehouse') {
+            <button type="button" class="btn btn-outline-primary" [disabled]="isDownloading()" [attr.aria-busy]="isDownloading()" (click)="downloadTemplate()">
+              @if (isDownloading()) {
                 <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-                Uploading…
+                Downloading…
               } @else {
-                Warehouse upload
+                Download format
               }
             </button>
-            <button
-              type="button"
-              class="btn btn-outline-primary"
-              [disabled]="!canPostKitchen()"
-              [attr.aria-busy]="isPosting() === 'kitchen'"
-              [attr.aria-describedby]="'excel-kitchen-state'"
-              (click)="postKitchen()"
-            >
-              @if (isPosting() === 'kitchen') {
-                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-                Uploading…
-              } @else {
-                Kitchen upload
-              }
-            </button>
-            <button type="button" class="btn btn-outline-secondary ms-auto" [disabled]="!!isPosting()" (click)="chooseAgain()">Choose another file</button>
           </div>
-          <p id="excel-warehouse-state" class="small text-muted-club mt-2 mb-0">
-            @if (warehouseDone()) {
-              This sheet has been received into the store.
-            } @else if (warehouseRows().length === 0) {
-              No row has a BAL_QTY above 0.
-            } @else if (warehouseProblems() > 0) {
-              Fix the {{ warehouseProblems() }} {{ warehouseProblems() === 1 ? 'row' : 'rows' }} marked below, then choose the file again.
+
+          <div class="mb-3">
+            <label for="excel-file" class="form-label">Excel file</label>
+            <input
+              #stockFile
+              id="excel-file"
+              type="file"
+              class="form-control"
+              accept=".xlsx,.xls"
+              [disabled]="isReading() || !!isPosting()"
+              [class.is-invalid]="!!fileError()"
+              [attr.aria-invalid]="!!fileError()"
+              [attr.aria-describedby]="fileError() ? 'excel-file-hint excel-file-error' : 'excel-file-hint'"
+              (change)="onFileChosen($event)"
+            />
+            @if (fileError()) {
+              <div id="excel-file-error" class="invalid-feedback text-pre-line">{{ fileError() }}</div>
             }
-          </p>
-          <p id="excel-kitchen-state" class="small text-muted-club mt-1 mb-0">
-            @if (kitchenDone()) {
-              This sheet's kitchen rows have been issued.
-            } @else if (kitchenRows().length === 0) {
-              No kitchen row (ShopId other than 9999) has a BAL_QTY above 0.
-            } @else if (kitchenProblems() > 0) {
-              Kitchen upload: {{ kitchenProblems() }} {{ kitchenProblems() === 1 ? 'kitchen row needs' : 'kitchen rows need' }} fixing.
-            }
-          </p>
-        }
-
-        @if (message()) {
-          <div class="alert alert-success mt-3 mb-0" role="status">{{ message() }}</div>
-        }
-        @if (error()) {
-          <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ error() }}</div>
-        }
-      </section>
-    </div>
-
-    <div class="col-xl-7">
-      <section class="club-card p-4 h-100" aria-labelledby="excel-rows-heading">
-        <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
-          <h2 id="excel-rows-heading" class="h5 mb-0">Rows</h2>
-          @if (rows().length > 0) {
-            <span class="small text-muted-club" aria-live="polite">{{ shown().length }} of {{ rows().length }}</span>
-          }
-        </div>
-
-        @if (rows().length === 0) {
-          <p class="text-muted-club mb-0">No sheet chosen yet.</p>
-        } @else {
-          <fieldset class="mb-3">
-            <legend class="form-label fs-6 mb-1">Show</legend>
-            <div class="btn-group btn-group-sm" role="group">
-              <input type="radio" class="btn-check" name="excel-filter" id="excel-filter-qty" [checked]="filter() === 'qty'" (change)="filter.set('qty')" />
-              <label class="btn btn-outline-primary" for="excel-filter-qty">With BAL_QTY</label>
-              <input type="radio" class="btn-check" name="excel-filter" id="excel-filter-problems" [checked]="filter() === 'problems'" (change)="filter.set('problems')" />
-              <label class="btn btn-outline-primary" for="excel-filter-problems">With problems ({{ problemCount() }})</label>
-              <input type="radio" class="btn-check" name="excel-filter" id="excel-filter-all" [checked]="filter() === 'all'" (change)="filter.set('all')" />
-              <label class="btn btn-outline-primary" for="excel-filter-all">All</label>
+            <div id="excel-file-hint" class="form-text">
+              ShopId 9999 is the store; any other ShopId is a kitchen's id.
+              @if (!inf.TracksExpiry) {
+                ExpireDate is not read: raw material expiry is off.
+              }
             </div>
-          </fieldset>
+          </div>
 
-          @if (shown().length === 0) {
-            <p class="text-muted-club mb-0">No rows to show.</p>
+          @if (isReading()) {
+            <div class="d-flex align-items-center gap-2 mb-3" role="status">
+              <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+              Reading {{ fileName() }}…
+            </div>
+          }
+
+          @if (rows().length > 0) {
+            <dl class="row small mb-3">
+              <dt class="col-7 fw-normal text-muted-club">Rows in the sheet</dt>
+              <dd class="col-5 text-end mb-1">{{ rows().length }}</dd>
+              <dt class="col-7 fw-normal text-muted-club">Rows with BAL_QTY</dt>
+              <dd class="col-5 text-end mb-1">{{ warehouseRows().length }}</dd>
+              <dt class="col-7 fw-normal text-muted-club">Kitchen rows with BAL_QTY</dt>
+              <dd class="col-5 text-end mb-1">{{ kitchenRows().length }}</dd>
+              <dt class="col-7 fw-normal text-muted-club">Rows with problems</dt>
+              <dd class="col-5 text-end mb-0" [class.text-danger]="problemCount() > 0" [class.fw-semibold]="problemCount() > 0">{{ problemCount() }}</dd>
+            </dl>
+
+            <h3 class="h6 mt-4 mb-2">Warehouse upload</h3>
+            <div class="mb-3">
+              <label for="excel-supplier" class="form-label">Supplier</label>
+              <select
+                id="excel-supplier"
+                class="form-select"
+                [ngModel]="supplierId()"
+                (ngModelChange)="supplierId.set($event)"
+                (blur)="supplierTouched.set(true)"
+                [disabled]="!!isPosting()"
+                [class.is-invalid]="supplierInvalid()"
+                [attr.aria-invalid]="supplierInvalid()"
+                aria-describedby="excel-supplier-error"
+              >
+                <option [ngValue]="null" disabled>Select</option>
+                @for (s of inf.Suppliers; track s.Id) {
+                  <option [ngValue]="s.Id">{{ s.Name }}</option>
+                }
+              </select>
+              @if (supplierInvalid()) {
+                <div id="excel-supplier-error" class="invalid-feedback">Choose the supplier.</div>
+              }
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="!canPostWarehouse()"
+                [attr.aria-busy]="isPosting() === 'warehouse'"
+                [attr.aria-describedby]="'excel-warehouse-state'"
+                (click)="postWarehouse()"
+              >
+                @if (isPosting() === 'warehouse') {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  Uploading…
+                } @else {
+                  Warehouse upload
+                }
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-primary"
+                [disabled]="!canPostKitchen()"
+                [attr.aria-busy]="isPosting() === 'kitchen'"
+                [attr.aria-describedby]="'excel-kitchen-state'"
+                (click)="postKitchen()"
+              >
+                @if (isPosting() === 'kitchen') {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  Uploading…
+                } @else {
+                  Kitchen upload
+                }
+              </button>
+              <button type="button" class="btn btn-outline-secondary ms-auto" [disabled]="!!isPosting()" (click)="chooseAgain()">Choose another file</button>
+            </div>
+            <p id="excel-warehouse-state" class="small text-muted-club mt-2 mb-0">
+              @if (warehouseDone()) {
+                This sheet has been received into the store.
+              } @else if (warehouseRows().length === 0) {
+                No row has a BAL_QTY above 0.
+              } @else if (warehouseProblems() > 0) {
+                Fix the {{ warehouseProblems() }} {{ warehouseProblems() === 1 ? 'row' : 'rows' }} marked below, then choose the file again.
+              }
+            </p>
+            <p id="excel-kitchen-state" class="small text-muted-club mt-1 mb-0">
+              @if (kitchenDone()) {
+                This sheet's kitchen rows have been issued.
+              } @else if (kitchenRows().length === 0) {
+                No kitchen row (ShopId other than 9999) has a BAL_QTY above 0.
+              } @else if (kitchenProblems() > 0) {
+                Kitchen upload: {{ kitchenProblems() }} {{ kitchenProblems() === 1 ? 'kitchen row needs' : 'kitchen rows need' }} fixing.
+              }
+            </p>
+          }
+
+          @if (message()) {
+            <div class="alert alert-success mt-3 mb-0" role="status">{{ message() }}</div>
+          }
+          @if (error()) {
+            <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ error() }}</div>
+          }
+        </section>
+      </div>
+
+      <div class="col-xl-7">
+        <section class="club-card p-4 h-100" aria-labelledby="excel-rows-heading">
+          <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+            <h2 id="excel-rows-heading" class="h5 mb-0">Rows</h2>
+            @if (rows().length > 0) {
+              <span class="small text-muted-club" aria-live="polite">{{ shown().length }} of {{ rows().length }}</span>
+            }
+          </div>
+
+          @if (rows().length === 0) {
+            <p class="text-muted-club mb-0">No sheet chosen yet.</p>
           } @else {
-            <div [appGrid]="shown()" [resetPageOn]="[filter()]" #grid="appGrid">
-              <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Sheet rows">
-                <table class="table table-hover align-middle">
-                  <thead>
-                    <tr>
-                      <th scope="col">Row</th>
-                      <th scope="col">Shop</th>
-                      <th scope="col">Raw material</th>
-                      <th scope="col" class="text-end">CPU</th>
-                      <th scope="col" class="text-end">BAL_QTY</th>
-                      <th scope="col" class="text-end">Stock qty</th>
-                      @if (inf.TracksExpiry) {
-                        <th scope="col">Expire date</th>
-                      }
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (r of grid.pageRows(); track r.RowNumber) {
-                      <tr [class.table-danger]="!!r.Problem">
-                        <td class="text-muted-club">{{ r.RowNumber }}</td>
-                        <td class="text-nowrap">{{ r.ShopName || r.ShopId || '—' }}</td>
-                        <td>
-                          <div class="fw-semibold">{{ r.RawMaterialName || r.RawMaterialId || '—' }}</div>
-                          @if (r.Problem) {
-                            <div class="small text-danger">{{ r.Problem }}</div>
-                          }
-                        </td>
-                        <td class="text-end text-nowrap">{{ r.Cpu == null ? '—' : (r.Cpu | number: '1.2-4') }}</td>
-                        <td class="text-end text-nowrap">
-                          {{ r.Qty == null ? '—' : (r.Qty | number: '1.0-4') }}
-                          @if (r.UnitName) {
-                            <span class="text-muted-club">{{ r.UnitName }}</span>
-                          }
-                        </td>
-                        <td class="text-end text-nowrap">
-                          {{ r.StockQty | number: '1.0-4' }}
-                          @if (r.RecipeUnitName) {
-                            <span class="text-muted-club">{{ r.RecipeUnitName }}</span>
-                          }
-                        </td>
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6 mb-1">Show</legend>
+              <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="excel-filter" id="excel-filter-qty" [checked]="filter() === 'qty'" (change)="filter.set('qty')" />
+                <label class="btn btn-outline-primary" for="excel-filter-qty">With BAL_QTY</label>
+                <input type="radio" class="btn-check" name="excel-filter" id="excel-filter-problems" [checked]="filter() === 'problems'" (change)="filter.set('problems')" />
+                <label class="btn btn-outline-primary" for="excel-filter-problems">With problems ({{ problemCount() }})</label>
+                <input type="radio" class="btn-check" name="excel-filter" id="excel-filter-all" [checked]="filter() === 'all'" (change)="filter.set('all')" />
+                <label class="btn btn-outline-primary" for="excel-filter-all">All</label>
+              </div>
+            </fieldset>
+
+            @if (shown().length === 0) {
+              <p class="text-muted-club mb-0">No rows to show.</p>
+            } @else {
+              <div [appGrid]="shown()" [resetPageOn]="[filter()]" #grid="appGrid">
+                <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Sheet rows">
+                  <table class="table table-hover align-middle">
+                    <thead>
+                      <tr>
+                        <th scope="col">Row</th>
+                        <th scope="col">Shop</th>
+                        <th scope="col">Raw material</th>
+                        <th scope="col" class="text-end">CPU</th>
+                        <th scope="col" class="text-end">BAL_QTY</th>
+                        <th scope="col" class="text-end">Stock qty</th>
                         @if (inf.TracksExpiry) {
-                          <td class="text-nowrap">{{ r.ExpireDate || '—' }}</td>
+                          <th scope="col">Expire date</th>
                         }
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      @for (r of grid.pageRows(); track r.RowNumber) {
+                        <tr [class.table-danger]="!!r.Problem">
+                          <td class="text-muted-club">{{ r.RowNumber }}</td>
+                          <td class="text-nowrap">{{ r.ShopName || r.ShopId || '—' }}</td>
+                          <td>
+                            <div class="fw-semibold">{{ r.RawMaterialName || r.RawMaterialId || '—' }}</div>
+                            @if (r.Problem) {
+                              <div class="small text-danger">{{ r.Problem }}</div>
+                            }
+                          </td>
+                          <td class="text-end text-nowrap">{{ r.Cpu == null ? '—' : (r.Cpu | number: '1.2-4') }}</td>
+                          <td class="text-end text-nowrap">
+                            {{ r.Qty == null ? '—' : (r.Qty | number: '1.0-4') }}
+                            @if (r.UnitName) {
+                              <span class="text-muted-club">{{ r.UnitName }}</span>
+                            }
+                          </td>
+                          <td class="text-end text-nowrap">
+                            {{ r.StockQty | number: '1.0-4' }}
+                            @if (r.RecipeUnitName) {
+                              <span class="text-muted-club">{{ r.RecipeUnitName }}</span>
+                            }
+                          </td>
+                          @if (inf.TracksExpiry) {
+                            <td class="text-nowrap">{{ r.ExpireDate || '—' }}</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-grid-pager label="Sheet rows" />
               </div>
-              <app-grid-pager label="Sheet rows" />
+            }
+          }
+        </section>
+      </div>
+    </div>
+  }
+
+  <!-- ================= Raw Material Information ================= -->
+  @if (tab() === 'rawmaterial') {
+    <div class="row g-3">
+      <div class="col-xl-5">
+        <section class="club-card p-4 h-100" aria-labelledby="rm-sheet-heading">
+          <h2 id="rm-sheet-heading" class="h5 mb-3">Sheet</h2>
+          <div class="mb-3">
+            <button type="button" class="btn btn-outline-primary" [disabled]="rmIsDownloading()" (click)="downloadRmTemplate()">
+              @if (rmIsDownloading()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Downloading…
+              } @else {
+                Download format
+              }
+            </button>
+          </div>
+          <div class="mb-3">
+            <label for="rm-file" class="form-label">Excel file</label>
+            <input
+              #rmFile
+              id="rm-file"
+              type="file"
+              class="form-control"
+              accept=".xlsx,.xls"
+              [disabled]="rmIsReading() || rmIsPosting()"
+              [class.is-invalid]="!!rmFileError()"
+              (change)="onRmFileChosen($event)"
+            />
+            @if (rmFileError()) {
+              <div class="invalid-feedback text-pre-line">{{ rmFileError() }}</div>
+            }
+            <div class="form-text">
+              Columns: Name, GroupName, UnitTypeName, CPU, ReceipeUnitTypeName, ConversionRate. Group and unit names must already exist.
+            </div>
+          </div>
+          @if (rmIsReading()) {
+            <div class="d-flex align-items-center gap-2 mb-3" role="status">
+              <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+              Reading {{ rmFileName() }}…
             </div>
           }
-        }
-      </section>
+          @if (rmRows().length > 0) {
+            <dl class="row small mb-3">
+              <dt class="col-7 fw-normal text-muted-club">Rows in the sheet</dt>
+              <dd class="col-5 text-end mb-1">{{ rmRows().length }}</dd>
+              <dt class="col-7 fw-normal text-muted-club">Rows with problems</dt>
+              <dd class="col-5 text-end mb-0" [class.text-danger]="rmProblems() > 0" [class.fw-semibold]="rmProblems() > 0">{{ rmProblems() }}</dd>
+            </dl>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-primary" [disabled]="!canPostRm()" [attr.aria-busy]="rmIsPosting()" (click)="postRm()">
+                @if (rmIsPosting()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Uploading…
+                } @else {
+                  Raw Material upload
+                }
+              </button>
+              <button type="button" class="btn btn-outline-secondary ms-auto" [disabled]="rmIsPosting()" (click)="chooseRmAgain()">Choose another file</button>
+            </div>
+            <p class="small text-muted-club mt-2 mb-0">
+              @if (rmDone()) {
+                This sheet has been saved.
+              } @else if (rmProblems() > 0) {
+                Fix the {{ rmProblems() }} {{ rmProblems() === 1 ? 'row' : 'rows' }} marked below, then choose the file again.
+              }
+            </p>
+          }
+          @if (rmMessage()) {
+            <div class="alert alert-success mt-3 mb-0" role="status">{{ rmMessage() }}</div>
+          }
+          @if (rmError()) {
+            <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ rmError() }}</div>
+          }
+        </section>
+      </div>
+      <div class="col-xl-7">
+        <section class="club-card p-4 h-100" aria-labelledby="rm-rows-heading">
+          <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+            <h2 id="rm-rows-heading" class="h5 mb-0">Rows</h2>
+            @if (rmRows().length > 0) {
+              <span class="small text-muted-club" aria-live="polite">{{ rmShown().length }} of {{ rmRows().length }}</span>
+            }
+          </div>
+          @if (rmRows().length === 0) {
+            <p class="text-muted-club mb-0">No sheet chosen yet.</p>
+          } @else {
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6 mb-1">Show</legend>
+              <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="rm-filter" id="rm-filter-problems" [checked]="rmFilter() === 'problems'" (change)="rmFilter.set('problems')" />
+                <label class="btn btn-outline-primary" for="rm-filter-problems">With problems ({{ rmProblems() }})</label>
+                <input type="radio" class="btn-check" name="rm-filter" id="rm-filter-all" [checked]="rmFilter() === 'all'" (change)="rmFilter.set('all')" />
+                <label class="btn btn-outline-primary" for="rm-filter-all">All</label>
+              </div>
+            </fieldset>
+            @if (rmShown().length === 0) {
+              <p class="text-muted-club mb-0">No rows to show.</p>
+            } @else {
+              <div [appGrid]="rmShown()" [resetPageOn]="[rmFilter()]" #rmGrid="appGrid">
+                <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Raw material rows">
+                  <table class="table table-hover align-middle">
+                    <thead>
+                      <tr>
+                        <th scope="col">Row</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Group</th>
+                        <th scope="col">Unit</th>
+                        <th scope="col" class="text-end">CPU</th>
+                        <th scope="col">Recipe unit</th>
+                        <th scope="col" class="text-end">Conv. rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (r of rmGrid.pageRows(); track r.RowNumber) {
+                        <tr [class.table-danger]="!!r.Problem">
+                          <td class="text-muted-club">{{ r.RowNumber }}</td>
+                          <td>
+                            <div class="fw-semibold">{{ r.Name || '—' }}</div>
+                            @if (r.Problem) {
+                              <div class="small text-danger">{{ r.Problem }}</div>
+                            }
+                          </td>
+                          <td class="text-nowrap">{{ r.GroupName || '—' }}</td>
+                          <td class="text-nowrap">{{ r.UnitTypeName || '—' }}</td>
+                          <td class="text-end text-nowrap">{{ r.Cpu == null ? '—' : (r.Cpu | number: '1.2-4') }}</td>
+                          <td class="text-nowrap">{{ r.RecipeUnitTypeName || '—' }}</td>
+                          <td class="text-end text-nowrap">{{ r.ConversionRate == null ? '—' : (r.ConversionRate | number: '1.0-4') }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-grid-pager label="Raw material rows" />
+              </div>
+            }
+          }
+        </section>
+      </div>
     </div>
-  </div>
+  }
+
+  <!-- ================= Item Recipe ================= -->
+  @if (tab() === 'itemrecipe') {
+    <div class="row g-3">
+      <div class="col-xl-5">
+        <section class="club-card p-4 h-100" aria-labelledby="ir-sheet-heading">
+          <h2 id="ir-sheet-heading" class="h5 mb-3">Sheet</h2>
+          <div class="mb-3">
+            <button type="button" class="btn btn-outline-primary" [disabled]="irIsDownloading()" (click)="downloadIrTemplate()">
+              @if (irIsDownloading()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Downloading…
+              } @else {
+                Download format
+              }
+            </button>
+          </div>
+          <div class="mb-3">
+            <label for="ir-file" class="form-label">Excel file</label>
+            <input
+              #irFile
+              id="ir-file"
+              type="file"
+              class="form-control"
+              accept=".xlsx,.xls"
+              [disabled]="irIsReading() || irIsPosting()"
+              [class.is-invalid]="!!irFileError()"
+              (change)="onIrFileChosen($event)"
+            />
+            @if (irFileError()) {
+              <div class="invalid-feedback text-pre-line">{{ irFileError() }}</div>
+            }
+            <div class="form-text">
+              Columns: ItemName, RawMaterialName, RecipeQty, UnitName. Each item's existing recipe is replaced.
+            </div>
+          </div>
+          @if (irIsReading()) {
+            <div class="d-flex align-items-center gap-2 mb-3" role="status">
+              <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+              Reading {{ irFileName() }}…
+            </div>
+          }
+          @if (irRows().length > 0) {
+            <dl class="row small mb-3">
+              <dt class="col-7 fw-normal text-muted-club">Rows in the sheet</dt>
+              <dd class="col-5 text-end mb-1">{{ irRows().length }}</dd>
+              <dt class="col-7 fw-normal text-muted-club">Distinct items</dt>
+              <dd class="col-5 text-end mb-1">{{ irOwners() }}</dd>
+              <dt class="col-7 fw-normal text-muted-club">Rows with problems</dt>
+              <dd class="col-5 text-end mb-0" [class.text-danger]="irProblems() > 0" [class.fw-semibold]="irProblems() > 0">{{ irProblems() }}</dd>
+            </dl>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-primary" [disabled]="!canPostIr()" [attr.aria-busy]="irIsPosting()" (click)="postIr()">
+                @if (irIsPosting()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Uploading…
+                } @else {
+                  Item Recipe upload
+                }
+              </button>
+              <button type="button" class="btn btn-outline-secondary ms-auto" [disabled]="irIsPosting()" (click)="chooseIrAgain()">Choose another file</button>
+            </div>
+            <p class="small text-muted-club mt-2 mb-0">
+              @if (irDone()) {
+                This sheet has been saved.
+              } @else if (irProblems() > 0) {
+                Fix the {{ irProblems() }} {{ irProblems() === 1 ? 'row' : 'rows' }} marked below, then choose the file again.
+              }
+            </p>
+          }
+          @if (irMessage()) {
+            <div class="alert alert-success mt-3 mb-0" role="status">{{ irMessage() }}</div>
+          }
+          @if (irError()) {
+            <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ irError() }}</div>
+          }
+        </section>
+      </div>
+      <div class="col-xl-7">
+        <section class="club-card p-4 h-100" aria-labelledby="ir-rows-heading">
+          <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+            <h2 id="ir-rows-heading" class="h5 mb-0">Rows</h2>
+            @if (irRows().length > 0) {
+              <span class="small text-muted-club" aria-live="polite">{{ irShown().length }} of {{ irRows().length }}</span>
+            }
+          </div>
+          @if (irRows().length === 0) {
+            <p class="text-muted-club mb-0">No sheet chosen yet.</p>
+          } @else {
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6 mb-1">Show</legend>
+              <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="ir-filter" id="ir-filter-problems" [checked]="irFilter() === 'problems'" (change)="irFilter.set('problems')" />
+                <label class="btn btn-outline-primary" for="ir-filter-problems">With problems ({{ irProblems() }})</label>
+                <input type="radio" class="btn-check" name="ir-filter" id="ir-filter-all" [checked]="irFilter() === 'all'" (change)="irFilter.set('all')" />
+                <label class="btn btn-outline-primary" for="ir-filter-all">All</label>
+              </div>
+            </fieldset>
+            @if (irShown().length === 0) {
+              <p class="text-muted-club mb-0">No rows to show.</p>
+            } @else {
+              <div [appGrid]="irShown()" [resetPageOn]="[irFilter()]" #irGrid="appGrid">
+                <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Item recipe rows">
+                  <table class="table table-hover align-middle">
+                    <thead>
+                      <tr>
+                        <th scope="col">Row</th>
+                        <th scope="col">Item</th>
+                        <th scope="col">Raw material</th>
+                        <th scope="col" class="text-end">Qty</th>
+                        <th scope="col">Unit</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (r of irGrid.pageRows(); track r.RowNumber) {
+                        <tr [class.table-danger]="!!r.Problem">
+                          <td class="text-muted-club">{{ r.RowNumber }}</td>
+                          <td>
+                            <div class="fw-semibold">{{ r.OwnerName || '—' }}</div>
+                            @if (r.Problem) {
+                              <div class="small text-danger">{{ r.Problem }}</div>
+                            }
+                          </td>
+                          <td class="text-nowrap">{{ r.RawMaterialName || '—' }}</td>
+                          <td class="text-end text-nowrap">{{ r.RecipeQty == null ? '—' : (r.RecipeQty | number: '1.0-4') }}</td>
+                          <td class="text-nowrap">{{ r.UnitName || '—' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-grid-pager label="Item recipe rows" />
+              </div>
+            }
+          }
+        </section>
+      </div>
+    </div>
+  }
+
+  <!-- ================= Option Recipe ================= -->
+  @if (tab() === 'optionrecipe') {
+    <div class="row g-3">
+      <div class="col-xl-5">
+        <section class="club-card p-4 h-100" aria-labelledby="or-sheet-heading">
+          <h2 id="or-sheet-heading" class="h5 mb-3">Sheet</h2>
+          <div class="mb-3">
+            <button type="button" class="btn btn-outline-primary" [disabled]="orIsDownloading()" (click)="downloadOrTemplate()">
+              @if (orIsDownloading()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Downloading…
+              } @else {
+                Download format
+              }
+            </button>
+          </div>
+          <div class="mb-3">
+            <label for="or-file" class="form-label">Excel file</label>
+            <input
+              #orFile
+              id="or-file"
+              type="file"
+              class="form-control"
+              accept=".xlsx,.xls"
+              [disabled]="orIsReading() || orIsPosting()"
+              [class.is-invalid]="!!orFileError()"
+              (change)="onOrFileChosen($event)"
+            />
+            @if (orFileError()) {
+              <div class="invalid-feedback text-pre-line">{{ orFileError() }}</div>
+            }
+            <div class="form-text">
+              Columns: OptionsName, RawMaterialName, RecipeQty, UnitName. Each option's existing recipe is replaced.
+            </div>
+          </div>
+          @if (orIsReading()) {
+            <div class="d-flex align-items-center gap-2 mb-3" role="status">
+              <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+              Reading {{ orFileName() }}…
+            </div>
+          }
+          @if (orRows().length > 0) {
+            <dl class="row small mb-3">
+              <dt class="col-7 fw-normal text-muted-club">Rows in the sheet</dt>
+              <dd class="col-5 text-end mb-1">{{ orRows().length }}</dd>
+              <dt class="col-7 fw-normal text-muted-club">Distinct options</dt>
+              <dd class="col-5 text-end mb-1">{{ orOwners() }}</dd>
+              <dt class="col-7 fw-normal text-muted-club">Rows with problems</dt>
+              <dd class="col-5 text-end mb-0" [class.text-danger]="orProblems() > 0" [class.fw-semibold]="orProblems() > 0">{{ orProblems() }}</dd>
+            </dl>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-primary" [disabled]="!canPostOr()" [attr.aria-busy]="orIsPosting()" (click)="postOr()">
+                @if (orIsPosting()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Uploading…
+                } @else {
+                  Option Recipe upload
+                }
+              </button>
+              <button type="button" class="btn btn-outline-secondary ms-auto" [disabled]="orIsPosting()" (click)="chooseOrAgain()">Choose another file</button>
+            </div>
+            <p class="small text-muted-club mt-2 mb-0">
+              @if (orDone()) {
+                This sheet has been saved.
+              } @else if (orProblems() > 0) {
+                Fix the {{ orProblems() }} {{ orProblems() === 1 ? 'row' : 'rows' }} marked below, then choose the file again.
+              }
+            </p>
+          }
+          @if (orMessage()) {
+            <div class="alert alert-success mt-3 mb-0" role="status">{{ orMessage() }}</div>
+          }
+          @if (orError()) {
+            <div class="alert alert-danger mt-3 mb-0 text-pre-line" role="alert">{{ orError() }}</div>
+          }
+        </section>
+      </div>
+      <div class="col-xl-7">
+        <section class="club-card p-4 h-100" aria-labelledby="or-rows-heading">
+          <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+            <h2 id="or-rows-heading" class="h5 mb-0">Rows</h2>
+            @if (orRows().length > 0) {
+              <span class="small text-muted-club" aria-live="polite">{{ orShown().length }} of {{ orRows().length }}</span>
+            }
+          </div>
+          @if (orRows().length === 0) {
+            <p class="text-muted-club mb-0">No sheet chosen yet.</p>
+          } @else {
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6 mb-1">Show</legend>
+              <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="or-filter" id="or-filter-problems" [checked]="orFilter() === 'problems'" (change)="orFilter.set('problems')" />
+                <label class="btn btn-outline-primary" for="or-filter-problems">With problems ({{ orProblems() }})</label>
+                <input type="radio" class="btn-check" name="or-filter" id="or-filter-all" [checked]="orFilter() === 'all'" (change)="orFilter.set('all')" />
+                <label class="btn btn-outline-primary" for="or-filter-all">All</label>
+              </div>
+            </fieldset>
+            @if (orShown().length === 0) {
+              <p class="text-muted-club mb-0">No rows to show.</p>
+            } @else {
+              <div [appGrid]="orShown()" [resetPageOn]="[orFilter()]" #orGrid="appGrid">
+                <div class="table-responsive table-scroll" role="region" tabindex="0" aria-label="Option recipe rows">
+                  <table class="table table-hover align-middle">
+                    <thead>
+                      <tr>
+                        <th scope="col">Row</th>
+                        <th scope="col">Option</th>
+                        <th scope="col">Raw material</th>
+                        <th scope="col" class="text-end">Qty</th>
+                        <th scope="col">Unit</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (r of orGrid.pageRows(); track r.RowNumber) {
+                        <tr [class.table-danger]="!!r.Problem">
+                          <td class="text-muted-club">{{ r.RowNumber }}</td>
+                          <td>
+                            <div class="fw-semibold">{{ r.OwnerName || '—' }}</div>
+                            @if (r.Problem) {
+                              <div class="small text-danger">{{ r.Problem }}</div>
+                            }
+                          </td>
+                          <td class="text-nowrap">{{ r.RawMaterialName || '—' }}</td>
+                          <td class="text-end text-nowrap">{{ r.RecipeQty == null ? '—' : (r.RecipeQty | number: '1.0-4') }}</td>
+                          <td class="text-nowrap">{{ r.UnitName || '—' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-grid-pager label="Option recipe rows" />
+              </div>
+            }
+          }
+        </section>
+      </div>
+    </div>
+  }
 }

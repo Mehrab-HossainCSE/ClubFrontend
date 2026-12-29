@@ -435,6 +435,67 @@ export interface ExcelUploadResult {
   RowsSkipped: number;
 }
 
+// ---------- Raw Material Excel Upload: bulk Raw Material / Item Recipe / Option Recipe ----------
+
+/** One row of the Raw Material bulk-create sheet, checked by the API. */
+export interface ExcelRawMaterialRow {
+  RowNumber: number;
+  Name: string;
+  GroupName: string;
+  UnitTypeName: string;
+  Cpu: number | null;
+  RecipeUnitTypeName: string;
+  ConversionRate: number | null;
+  GroupId: number;
+  UnitTypeId: number;
+  RecipeUnitTypeId: number;
+  Problem: string;
+}
+
+export interface ExcelRawMaterialReadResponse {
+  Rows: ExcelRawMaterialRow[];
+}
+
+export interface ExcelRawMaterialRowRequest {
+  RowNumber: number;
+  Name: string;
+  GroupName: string;
+  UnitTypeName: string;
+  Cpu: number | null;
+  RecipeUnitTypeName: string;
+  ConversionRate: number | null;
+}
+
+/** One row of the Item Recipe or Option Recipe bulk sheet. */
+export interface ExcelRecipeRow {
+  RowNumber: number;
+  OwnerName: string;
+  OwnerId: string;
+  RawMaterialName: string;
+  RawMaterialId: number;
+  RecipeQty: number | null;
+  UnitName: string;
+  UnitId: number;
+  Problem: string;
+}
+
+export interface ExcelRecipeReadResponse {
+  Rows: ExcelRecipeRow[];
+}
+
+export interface ExcelRecipeRowRequest {
+  RowNumber: number;
+  OwnerName: string;
+  RawMaterialName: string;
+  RecipeQty: number | null;
+  UnitName: string;
+}
+
+export interface ExcelBulkUploadResult {
+  RowsPosted: number;
+  OwnersAffected: number;
+}
+
 // ---------- Credit Card Management ----------
 
 export interface CreditCard {

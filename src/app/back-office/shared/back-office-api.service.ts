@@ -33,7 +33,12 @@ import {
   Recipe,
   RecipeKind,
   RecipeSetupResponse,
+  ExcelBulkUploadResult,
   ExcelReadResponse,
+  ExcelRawMaterialReadResponse,
+  ExcelRawMaterialRowRequest,
+  ExcelRecipeReadResponse,
+  ExcelRecipeRowRequest,
   ExcelStockRowRequest,
   ExcelUploadResult,
   RawMaterial,
@@ -448,6 +453,50 @@ export class BackOfficeApiService {
 
   postRawMaterialExcelKitchen(rows: ExcelStockRowRequest[]): Observable<BackOfficeResult<ExcelUploadResult>> {
     return this.http.post<BackOfficeResult<ExcelUploadResult>>(`${this.apiUrl}RawMaterialExcelUpload/Kitchen`, { Rows: rows });
+  }
+
+  // ---------- Raw Material Excel Upload: bulk Raw Material / Item Recipe / Option Recipe ----------
+
+  downloadRawMaterialBulkTemplate(): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}RawMaterialExcelUpload/RawMaterialTemplate`, { responseType: 'blob' });
+  }
+
+  readRawMaterialBulk(file: File): Observable<BackOfficeResult<ExcelRawMaterialReadResponse>> {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    return this.http.post<BackOfficeResult<ExcelRawMaterialReadResponse>>(`${this.apiUrl}RawMaterialExcelUpload/ReadRawMaterials`, body);
+  }
+
+  postRawMaterialBulk(rows: ExcelRawMaterialRowRequest[]): Observable<BackOfficeResult<ExcelBulkUploadResult>> {
+    return this.http.post<BackOfficeResult<ExcelBulkUploadResult>>(`${this.apiUrl}RawMaterialExcelUpload/RawMaterials`, { Rows: rows });
+  }
+
+  downloadItemRecipeTemplate(): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}RawMaterialExcelUpload/ItemRecipeTemplate`, { responseType: 'blob' });
+  }
+
+  readItemRecipeBulk(file: File): Observable<BackOfficeResult<ExcelRecipeReadResponse>> {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    return this.http.post<BackOfficeResult<ExcelRecipeReadResponse>>(`${this.apiUrl}RawMaterialExcelUpload/ReadItemRecipes`, body);
+  }
+
+  postItemRecipeBulk(rows: ExcelRecipeRowRequest[]): Observable<BackOfficeResult<ExcelBulkUploadResult>> {
+    return this.http.post<BackOfficeResult<ExcelBulkUploadResult>>(`${this.apiUrl}RawMaterialExcelUpload/ItemRecipes`, { Rows: rows });
+  }
+
+  downloadOptionRecipeTemplate(): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}RawMaterialExcelUpload/OptionRecipeTemplate`, { responseType: 'blob' });
+  }
+
+  readOptionRecipeBulk(file: File): Observable<BackOfficeResult<ExcelRecipeReadResponse>> {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    return this.http.post<BackOfficeResult<ExcelRecipeReadResponse>>(`${this.apiUrl}RawMaterialExcelUpload/ReadOptionRecipes`, body);
+  }
+
+  postOptionRecipeBulk(rows: ExcelRecipeRowRequest[]): Observable<BackOfficeResult<ExcelBulkUploadResult>> {
+    return this.http.post<BackOfficeResult<ExcelBulkUploadResult>>(`${this.apiUrl}RawMaterialExcelUpload/OptionRecipes`, { Rows: rows });
   }
 
   // ---------- Item ----------
